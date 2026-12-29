@@ -23,7 +23,7 @@ The bank environment is still a gameplay blockout, but a separate OBJ source kit
 2. Clone or download this repository, then open UE5/BadThefAuto.uproject.
 3. Let Unreal generate project files and compile the C++ module.
 4. Open the editor and press Play. The game mode creates the first bank blockout at runtime.
-5. The included Python scripts can create /Game/Maps/BankPrologue and import the bank OBJ kit from UE5/ArtSource into /Game/Environment/BankProps. Run them from Tools > Execute Python Script. After creating the map, set it as the Game Default Map before packaging.
+5. Run UE5/Content/Python/CreateBankPrologueMap.py from Tools > Execute Python Script to create /Game/Maps/BankPrologue. Set it as the Game Default Map before packaging.\n6. With BankPrologue open, run UE5/Content/Python/BuildBankPrologueProps.py. It merges the 128 source-kit parts into 10 assembled Static Mesh assets, places 17 decorative prop actors in the bank, disables their collision and shadow casting, and saves the level. The existing C++ blockout keeps responsibility for gameplay collision. Re-run the script safely to replace its previously generated prop actors.
 
 ## Controls
 
@@ -45,7 +45,7 @@ The GitHub runner used for the previous browser prototype does not contain Unrea
 
 ## Blender Mobile asset bridge
 
-The starter source kit is in UE5/ArtSource/BankPropsPack.obj and BankPropsPack.mtl. Run UE5/Content/Python/ImportBankProps.py in the Unreal Editor to import the grouped objects. Blender Mobile can be used to adjust or extend static OBJ props where its importer/exporter supports the workflow. OBJ carries mesh geometry but not a rig or animation; animated characters require rigged FBX assets and animation retargeting.
+The starter source kit is in UE5/ArtSource/BankPropsPack.obj and BankPropsPack.mtl. Run UE5/Content/Python/ImportBankProps.py to inspect the individual editable parts, or run UE5/Content/Python/BuildBankPrologueProps.py to build and place the assembled bank props used by the prologue. Blender Mobile can be used to adjust or extend static OBJ props where its importer/exporter supports the workflow. OBJ carries mesh geometry but not a rig or animation; animated characters require rigged FBX assets and animation retargeting.
 
 ## Scope
 
