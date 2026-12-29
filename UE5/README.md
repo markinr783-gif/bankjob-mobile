@@ -23,7 +23,7 @@ The bank environment is still a gameplay blockout, but a separate OBJ source kit
 2. Clone or download this repository, then open UE5/BadThefAuto.uproject.
 3. Let Unreal generate project files and compile the C++ module.
 4. Open the editor and press Play. The game mode creates the first bank blockout at runtime.
-5. Run UE5/Content/Python/CreateBankPrologueMap.py from Tools > Execute Python Script to create /Game/Maps/BankPrologue. Set it as the Game Default Map before packaging.\n6. With BankPrologue open, run UE5/Content/Python/BuildBankPrologueProps.py. It merges the 128 source-kit parts into 10 assembled Static Mesh assets, places 17 decorative prop actors in the bank, disables their collision and shadow casting, and saves the level. The existing C++ blockout keeps responsibility for gameplay collision. Re-run the script safely to replace its previously generated prop actors.
+5. Run UE5/Content/Python/CreateBankPrologueMap.py from Tools > Execute Python Script to create /Game/Maps/BankPrologue. Set it as the Game Default Map before packaging.\n6. With BankPrologue open, run UE5/Content/Python/BuildBankPrologueProps.py. It merges the 128 source-kit parts into 10 assembled Static Mesh assets, places 17 decorative prop actors in the bank, disables their collision and shadow casting, and saves the level. The existing C++ blockout keeps responsibility for gameplay collision and hides only the duplicate visuals when the kit is present. The C++ prologue also animates the tagged vault/staff doors and hides the tagged cash pile when collected. Re-run the script safely to replace its previously generated prop actors.
 
 ## Controls
 
