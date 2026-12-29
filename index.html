@@ -427,7 +427,7 @@ function batchStaticWorld(){
  }));
 }
 const renderSolids=batchStaticWorld();
-const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,vaultBlastTimer:0,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
 const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
 const HEROES=[{name:'МАЙКЛ',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'}];
@@ -454,7 +454,7 @@ function getPlayer(){return state.driving?state.van:getActiveHero();}
 function nearRect(x,z,cx,cz,sx,sz,r=.45){const qx=Math.max(cx-sx/2,Math.min(x,cx+sx/2)),qz=Math.max(cz-sz/2,Math.min(z,cz+sz/2));return Math.hypot(x-qx,z-qz)<r;}
 function blockedPlayer(x,z){
   // Entrance piers and outer walls.
-  if(z>13.6&&z<14.8&&Math.abs(x)>4.6)return true;
+  if(z>13.6&&z<14.8&&Math.abs(x)>4.6&&Math.abs(x)<10.3)return true;
   if(z>33.2)return true;
   if(z>14.1&&z<33.2&&Math.abs(x)>9.15){
     const openRearLane=state.backDoorBlown&&x>9.15&&z>20.0&&z<24.1;
@@ -479,7 +479,7 @@ function interact(){
   state.guard.surrendered=true;setStage(2);showToast('Охранник сдался. Путь к хранилищу открыт.');return;
  }
  if(state.stage===2&&Math.hypot(p.x,p.z-32.0)<4.2){
-  state.vaultOpen=true;setStage(3);showToast('Дверь хранилища открыта. Забирайте деньги!');return;
+  state.vaultOpen=true;state.vaultBlastTimer=1.0;setStage(3);showToast('Дверь хранилища выбита! Забирайте деньги!');return;
  }
  if(state.stage===3&&state.vaultOpen&&Math.hypot(p.x,p.z-32.45)<3.1){
   state.cashCollected=true;state.michaelGrappled=true;state.michaelMaskRemoved=true;
@@ -504,7 +504,7 @@ function interact(){
 }
 function shootGuard(){
  if(state.stage!==4){showToast('Сейчас стрелять не нужно.');return;}
- if(state.selectedHero!==1){selectHero(1);return;}
+ if(state.selectedHero!==1){showToast('Переключись на Тревора.');selectHero(1);return;}
  state.escapeGuard.down=true;state.escapeGuard.active=false;state.michaelGrappled=false;
  state.shotFlashTimer=.22;state.player.x=-1.05;state.player.z=30.7;state.player.yaw=0;
  setStage(5);showToast('Тревор выстрелил — охранник отпустил Майкла. Выходите через чёрную дверь!');
@@ -525,6 +525,7 @@ function vehicleAction(){
 function update(dt,now){if(!state.started)return;
   if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
   if(state.explosionTimer>0)state.explosionTimer=Math.max(0,state.explosionTimer-dt);
+  if(state.vaultBlastTimer>0)state.vaultBlastTimer=Math.max(0,state.vaultBlastTimer-dt);
   if(state.shotFlashTimer>0)state.shotFlashTimer=Math.max(0,state.shotFlashTimer-dt);
   if(state.stage===9){modeEl.textContent='ПРОЛОГ';return;}
   if(state.stage===6){
@@ -656,6 +657,11 @@ function drawVaultDoor(){
   const a=i*Math.PI/4;
   draw(S,[x+Math.cos(a)*1.25,1.75+Math.sin(a)*1.25,31.78],[.15,.15,.12],'#d5dce0',yaw);
  }
+ if(state.vaultBlastTimer>0){
+  const pulse=1.1+(1.0-state.vaultBlastTimer)*1.1;
+  draw(S,[0,1.75,31.8],[pulse,pulse,pulse],'#e98b42');
+  draw(S,[0,2.4,31.7],[pulse*.75,pulse*.8,pulse*.75],'#57534e');
+ }
 }
 function drawVaultLoot(){
  if(!state.vaultOpen||state.cashCollected)return;
@@ -740,14 +746,14 @@ bindStick('leftStick','left');bindStick('rightStick','right');
 function bindHold(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;el.classList.add('pressed');el.setPointerCapture(e.pointerId);});const up=()=>{input[key]=false;el.classList.remove('pressed');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
 bindHold('gas','gas');bindHold('brake','brake');
 function bindTap(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');});el.addEventListener('pointerup',e=>{e.preventDefault();el.classList.remove('pressed');fn();});el.addEventListener('pointercancel',()=>el.classList.remove('pressed'));}
-bindTap('interact',interact);bindTap('vehicle',vehicleAction);bindTap('heroSwitch',switchHero);
+bindTap('interact',interact);bindTap('vehicle',vehicleAction);bindTap('heroSwitch',switchHero);bindTap('shoot',shootGuard);
 document.querySelectorAll('.heroPick').forEach(button=>{
   button.addEventListener('pointerup',e=>{
     e.preventDefault();
     selectHero(Number(button.dataset.hero));
   });
 });
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(e.code==='KeyR'&&!e.repeat)shootGuard();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
 refreshHeroUI();
 document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Ограбление началось внутри банка. Переключайся между Майклом и Тревором кнопкой «СМЕНА». Брэд остаётся с командой.');});
 document.getElementById('restart').addEventListener('click',()=>{location.reload();});
