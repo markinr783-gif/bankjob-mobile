@@ -39,6 +39,10 @@ jobs:
               "Source/BadThefAuto/Private/HeistGameMode.cpp",
               "Source/BadThefAuto/Private/HeistHUD.cpp",
               "Source/BadThefAuto/Private/HeistTouchWidget.cpp",
+              "Source/BadThefAuto/Private/HeistVanPawn.cpp",
+              "Source/BadThefAuto/Public/HeistVanPawn.h",
+              "Source/BadThefAuto/Private/HeistPoliceCar.cpp",
+              "Source/BadThefAuto/Public/HeistPoliceCar.h",
               "Source/BadThefAuto/Public/HeistCharacter.h",
               "Source/BadThefAuto/Public/BankPrologueDirector.h",
               "Source/BadThefAuto/Public/HeistGameMode.h",
@@ -57,6 +61,10 @@ jobs:
           director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
           game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
           touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
+          van = (root / "Source/BadThefAuto/Private/HeistVanPawn.cpp").read_text()
+          van_header = (root / "Source/BadThefAuto/Public/HeistVanPawn.h").read_text()
+          police = (root / "Source/BadThefAuto/Private/HeistPoliceCar.cpp").read_text()
+          police_header = (root / "Source/BadThefAuto/Public/HeistPoliceCar.h").read_text()
           engine_ini = (root / "Config/DefaultEngine.ini").read_text()
           input_ini = (root / "Config/DefaultInput.ini").read_text()
 
@@ -99,7 +107,18 @@ jobs:
           assert "StaffDoorTarget(520.0f, 1600.0f" in director, "Staff door interaction position missing"
           assert "EPrologueBeat::TrevorRescuesMichael" in director
           assert "EPrologueBeat::BradAtRearExit" in director
+          assert "GM->EnterVan(InteractingCharacter)" in director and "EPrologueBeat::PoliceChase" in director
+          assert "GetVan()->" not in director or "GetVan()" in director
+          assert "GetSpeedKmh() > 35.0f" in director and "DistanceFromBank > 7600.0f" in director
+          assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van and "SetCollisionProfileName(TEXT(\"BlockAll\"))" in van
+          assert "BindAxis(TEXT(\"MoveForward\")" in van and "BindAxis(TEXT(\"MoveRight\")" in van
+          assert "BindAction(TEXT(\"Brake\")" in van and "TouchBrake()" in van_header
+          assert "Activate(GM->GetVan())" in director and "Deactivate()" in director
+          assert "TargetVan->GetActorLocation()" in police and "RInterpTo" in police
+          assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
+          assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
+          assert "ActionName=\"Brake\"" in input_ini
           assert "DefaultTouchInterface=" in engine_ini
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
           assert "TargetSDKVersion=36" in engine_ini
