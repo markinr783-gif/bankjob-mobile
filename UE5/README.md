@@ -9,10 +9,12 @@ This folder contains the **native Unreal Engine C++ project**. It is separate fr
 - Michael and Trevor are the only possessable characters; Q switches between them.
 - Collision-enabled bank shell, walls, teller counters, furniture, service door and vault blockout.
 - Prologue director for Brad's hostage threat, Trevor knocking, Michael calming staff, the guard opening the service door, Trevor knocking the guard down, Michael binding him, vault, cash, Trevor rescuing Michael, Brad's rear exit, chase and Brad's ending.
-- Basic HUD objective text.
+- Basic HUD objective text and active hero/speed display.
+- Arcade-style controllable getaway van with swept collision movement, follow camera, gas/steering, boost and brake.
+- Police pursuit car with red/blue flashing beacons that follows the van during the escape.
 - Default virtual joystick configuration for Android testing.
 
-The bank environment is still a gameplay blockout, but a separate OBJ source kit now contains 128 grouped low-poly prop meshes (teller counter, ATM, vault door, bench, queue posts, ceiling light, cash shelf, staff door, planter and sign) with an MTL material library. Character visuals are procedural primitive blockouts with separate clothing details; final skeletal meshes, proper Animation Blueprints, sound, vehicle physics and a saved UMAP still need production work. The native project has passed static source/asset checks, but has not yet been compiled or run inside Unreal Editor.
+The bank environment is still a gameplay blockout, but a separate OBJ source kit now contains 128 grouped low-poly prop meshes (teller counter, ATM, vault door, bench, queue posts, ceiling light, cash shelf, staff door, planter and sign) with an MTL material library. Character visuals are procedural primitive blockouts with separate clothing details; final skeletal meshes, proper Animation Blueprints, sound, realistic vehicle physics and a saved UMAP still need production work. The getaway van and police pursuer are arcade-style gameplay blockouts, not simulation-grade vehicles. The native project has passed static source/asset checks, but has not yet been compiled or run inside Unreal Editor.
 
 ## Open in Unreal Engine
 
@@ -30,8 +32,9 @@ The bank environment is still a gameplay blockout, but a separate OBJ source kit
 - E: interact
 - Q: switch Michael / Trevor
 - Left mouse: Trevor's rescue action during the scripted rescue beat
+- In van: left joystick/WASD = throttle and steering; Space = brake; Left Shift = boost; E = exit when stopped
 - Gamepad equivalents are configured in DefaultInput.ini.
-- Android virtual joysticks are enabled in DefaultEngine.ini. A native UMG touch overlay adds Interact, Trevor's action, Switch Hero and Sprint buttons.
+- Android virtual joysticks are enabled in DefaultEngine.ini. A native UMG touch overlay adds Interact, Trevor's action, Switch Hero, Sprint/Boost and Brake buttons.
 
 ## Android packaging
 
