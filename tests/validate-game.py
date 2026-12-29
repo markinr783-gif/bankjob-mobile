@@ -24,8 +24,8 @@ require("const objectives=[" in js and "const hints=[" in js,
 objectives = re.search(r"const objectives=\[(.*?)\];", js, re.S)
 hints = re.search(r"const hints=\[(.*?)\];", js, re.S)
 require(objectives and hints, "Mission sequences can be inspected")
-objective_count = len(re.findall(r'"(?:\\.|[^"\\])*"', objectives.group(1)))
-hint_count = len(re.findall(r'"(?:\\.|[^"\\])*"', hints.group(1)))
+objective_count = objectives.group(1).count("'") // 2
+hint_count = hints.group(1).count("'") // 2
 require(objective_count == 10 and hint_count == 10,
         "All ten prologue stages have matching objectives and hints")
 for marker, label in [
