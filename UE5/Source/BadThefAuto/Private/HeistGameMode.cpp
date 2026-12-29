@@ -32,6 +32,8 @@ void ABadThefAutoGameMode::BeginPlay()
         }
     }
 
+    PossessRole(EHeistRole::Michael);
+
     if (Director)
     {
         Director->Initialize(Michael, Trevor, Brad);
@@ -67,10 +69,14 @@ void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
     if (Role == EHeistRole::Michael && Michael)
     {
         PC->Possess(Michael);
+        Michael->SetFollowTarget(nullptr);
+        if (Trevor) Trevor->SetFollowTarget(Michael);
     }
     else if (Role == EHeistRole::Trevor && Trevor)
     {
         PC->Possess(Trevor);
+        Trevor->SetFollowTarget(nullptr);
+        if (Michael) Michael->SetFollowTarget(Trevor);
     }
 }
 
