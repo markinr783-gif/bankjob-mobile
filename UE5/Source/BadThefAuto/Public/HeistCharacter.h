@@ -86,6 +86,9 @@ private:
     TArray<TObjectPtr<UStaticMeshComponent>> ArmParts;
 
     UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> LegParts;
+
+    UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
     UPROPERTY()
