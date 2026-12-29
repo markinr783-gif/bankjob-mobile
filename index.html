@@ -55,9 +55,8 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
   <div id="mission" class="panel"><strong>BAD THEF AUTO / ПРОЛОГ</strong><div id="objective">МИССИЯ: Ограбление банка</div><div id="hint">Команда уже внутри. Заложники в зале, охранник у служебной зоны.</div></div>
   <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАКС</div></div>
   <div id="heroStrip" class="panel" aria-label="Выбор героя">
-    <button class="heroPick active" data-hero="0">МАЙК</button>
+    <button class="heroPick active" data-hero="0">МАЙКЛ</button>
     <button class="heroPick" data-hero="1">ТРЕВОР</button>
-    <button class="heroPick" data-hero="2">БРЭД</button>
   </div>
   <div id="controls">
     <div id="leftStick" class="stick"><div class="knob"></div></div>
@@ -73,9 +72,9 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
     <div class="eyebrow">МОБИЛЬНАЯ БРАУЗЕРНАЯ ВЕРСИЯ</div>
     <h1>BAD THEF AUTO</h1>
     <div style="font-weight:800;color:#dce7f1">Ограбление банка. Три сообщника. Один выход.</div>
-    <p class="sub">Пролог начинается внутри банка: Майк, Тревор и Брэд контролируют зал, рядом заложники и охранник. Найди путь к хранилищу и выберись из города.</p>
+    <p class="sub">Пролог начинается внутри банка. Переключайся между Майклом и Тревором. Брэд остаётся членом команды, но в финале пролога его убивают.</p>
     <button id="startBtn">НАЧАТЬ ОГРАБЛЕНИЕ</button>
-    <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, F — машина, Q — следующий герой, 1/2/3 — выбрать героя, Shift — бег.</div>
+    <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, F — машина, Q — следующий герой, 1/2/3 — выбрать героя, Shift — бег. Переключение только между Майклом и Тревором.</div>
   </div>
 </div>
 <script>
@@ -229,21 +228,21 @@ function drawQueuePost(x,z){
   box('queuePostBase'+x+'_'+z,x,.08,z,.42,.14,.42,'#626a6e');
 }
 buildWorld();
-const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},vaultOpen:false,hostagesFreed:0,hostages:[],crew:[],escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},vaultOpen:false,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
 const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
-state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0},{x:2.8,z:22,homeX:2.8,homeZ:22,phase:2,tx:2.8,tz:22,next:0}];
-const HEROES=[{name:'МАЙК',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'},{name:'БРЭД',shirt:'#7b3e38'}];
-function getActiveHero(){return state.selectedHero===0?state.player:state.crew[state.selectedHero-1];}
+state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
+const HEROES=[{name:'МАЙКЛ',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'}];
+function getActiveHero(){return state.selectedHero===0?state.player:state.crew[0];}
 function refreshHeroUI(){
   heroNameEl.textContent=HEROES[state.selectedHero].name;
   document.querySelectorAll('.heroPick').forEach(button=>{
     button.classList.toggle('active',Number(button.dataset.hero)===state.selectedHero);
   });
 }
-function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[index-1];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
-function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%HEROES.length);}
-const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Доберись до машины','МИССИЯ: Оторвись от полиции','ПРОЛОГ ЗАВЕРШЁН — Команда скрылась!'];
-const hints=['Ты уже внутри банка. Команда держит зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к двери хранилища и нажми «ДЕЙСТВИЕ».','Машина ждёт снаружи. Выйди через главный вход и нажми «МАШИНА».','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Пролог завершён. Команда выбралась из города.'];
+function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.stage===5){showToast('Пролог завершён. Майкл и Тревор скрылись.');return;}if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[0];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
+function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%2);}
+const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Доберись до машины','МИССИЯ: Оторвись от полиции','ПРОЛОГ ЗАВЕРШЁН — БРЭД ПОГИБ'];
+const hints=['Ты уже внутри банка. Майкл, Тревор и Брэд держат зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к двери хранилища и нажми «ДЕЙСТВИЕ».','Машина ждёт снаружи. Выйди через главный вход и нажми «МАШИНА».','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Брэд погиб во время отхода. Майкл и Тревор выжили и скрылись.'];
 let hintOverride='';
 const keys={};
 const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false};
@@ -276,13 +275,24 @@ function exitVan(){if(!state.driving)return;state.driving=false;const p=getActiv
 function vehicleAction(){if(state.driving){exitVan();return;}if((state.stage===3||state.stage===4)&&dist(getActiveHero(),state.van)<4.5){if(state.stage===3){enterVan();return;}state.driving=true;state.van.speed=0;modeEl.textContent='ЗА РУЛЁМ';showToast('Ты снова за рулём. Продолжай уходить от полиции.');return;}if(state.stage<3)showToast('Сначала выполни задание в банке.');else showToast('Подойди ближе к фургону.');}
 function update(dt,now){if(!state.started)return;
   if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
-  for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),i,dt);}
+  for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),0,dt);}
+  if(state.selectedHero===1&&!state.driving)followHero(state.player,getActiveHero(),0,dt);
+  if(!state.brad.dead)followHero(state.brad,getActiveHero(),1,dt);
   for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
   if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*1.7;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
     const v=state.van;let steer=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);steer=Math.max(-1,Math.min(1,steer));let accel=input.gas||keys.KeyW||keys.ArrowUp;let brake=input.brake||keys.KeyS||keys.ArrowDown;if(accel)v.speed+=16.5*dt;else if(brake)v.speed-=23*dt;else v.speed*=Math.max(0,1-1.6*dt);v.speed=Math.max(-7,Math.min(28,v.speed));const ratio=Math.min(1,Math.abs(v.speed)/20);v.yaw=wrapAngle(v.yaw+steer*dt*(.6+ratio*.8)*(v.speed<-.2?-1:1));const dx=Math.sin(v.yaw)*v.speed*dt,dz=Math.cos(v.yaw)*v.speed*dt;const nx=Math.max(-7.2,Math.min(7.2,v.x+dx)),nz=Math.max(-145,Math.min(16.0,v.z+dz));v.x=nx;v.z=nz;
     const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const targetYaw=Math.atan2(tx,tz);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeSpeed=dd>20?13.5:10.2;p.x+=Math.sin(p.yaw)*policeSpeed*dt;p.z+=Math.cos(p.yaw)*policeSpeed*dt;p.x=Math.max(-7,Math.min(7,p.x));if(p.z< -150)p.z=-150;
-    const separation=dist(v,p);if(v.z< -62&&separation>26){state.escapeTimer+=dt;if(state.escapeTimer>2.8){setStage(5);state.driving=false;state.van.speed=0;modeEl.textContent='ВЫПОЛНЕНО';showToast('Погоня закончена! Команда скрылась.');}}else state.escapeTimer=0;
+    const separation=dist(v,p);if(v.z< -62&&separation>26){state.escapeTimer+=dt;if(state.escapeTimer>2.8){
+        state.driving=false;state.van.speed=0;
+        // Final non-graphic story beat: Brad is lost during the getaway.
+        state.player.x=v.x-1.55;state.player.z=v.z+2.35;state.player.yaw=v.yaw;
+        state.crew[0].x=v.x+1.55;state.crew[0].z=v.z+2.35;state.crew[0].yaw=v.yaw;
+        state.brad.x=v.x;state.brad.z=v.z+4.65;state.brad.yaw=v.yaw;state.brad.dead=true;
+        state.selectedHero=0;state.cameraYaw=v.yaw;state.cameraPitch=.52;refreshHeroUI();
+        setStage(5);modeEl.textContent='ПРОЛОГ';
+        showToast('Брэд погиб. Майкл и Тревор скрылись.');
+      }}else state.escapeTimer=0;
   }
   const speed=state.driving?Math.abs(state.van.speed)*7:0;speedEl.textContent=Math.round(speed)+' км/ч';if(state.stage!==4&&state.stage!==5)modeEl.textContent='ПЕШКОМ';
   if(!hintOverride&&hintEl.textContent!==hints[state.stage])hintEl.textContent=hints[state.stage];
@@ -323,13 +333,21 @@ function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){
   }
   if(role==='guard')draw(C,[x,2.16+bob,z],[.62,.14,.5],'#20364c',yaw);
 }
+function drawFallenHuman(x,z,yaw,shirt){
+  // Non-graphic prone silhouette for the prologue ending.
+  draw(C,[x,.31,z],[.84,.24,.38],shirt,yaw+Math.PI/2);
+  draw(S,[x+Math.sin(yaw)*.48,.34,z+Math.cos(yaw)*.48],[.28,.25,.28],'#c99775',yaw);
+  draw(C,[x-Math.sin(yaw)*.27,.31,z-Math.cos(yaw)*.27],[.28,.18,.52],'#252d35',yaw+Math.PI/2);
+}
 function drawVan(){const v=state.van;const x=v.x,z=v.z,yaw=v.yaw;draw(C,[x,.55,z],[2.0,.9,4.35],'#d2d7d2',yaw);draw(C,[x,1.23,z-.12],[1.82,.92,2.25],'#7e9da7',yaw);draw(C,[x,1.29,z+.92],[1.5,.72,.12],'#425966',yaw);draw(C,[x,1.28,z-1.13],[1.5,.68,.12],'#344653',yaw);draw(C,[x-.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x+.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x-.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);draw(C,[x+.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.98:.98),wz=z+(i<2?1.35:-1.35);draw(Y,[wx,.37,wz],[.42,.72,.42],'#181c22',yaw+(i<2?Math.max(-.3,Math.min(.3,input.left.x*.35)):0)+Math.PI/2);draw(Y,[wx,.37,wz],[.2,.75,.2],'#68727a',yaw+Math.PI/2);}}
 function drawPolice(){const p=state.police,x=p.x,z=p.z,y=p.yaw;draw(C,[x,.48,z],[1.96,.78,4.15],'#18365b',y);draw(C,[x,1.05,z-.1],[1.55,.67,1.95],'#73909e',y);draw(C,[x-.38,1.48,z-.1],[.42,.17,.34],'#d94745',y);draw(C,[x+.38,1.48,z-.1],[.42,.17,.34],'#3e82e0',y);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.94:.94),wz=z+(i<2?1.2:-1.2);draw(Y,[wx,.32,wz],[.42,.68,.42],'#171b20',y+Math.PI/2);}}
 function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(1.5,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);gl.viewport(0,0,canvas.width,canvas.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);perspective(projection,Math.PI/3,canvas.width/canvas.height,.1,240);
   const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:5.8;const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
   for(const o of solids)draw(o.mesh,o.p,o.s,o.col,o.yaw||0);
-  // Crew members outside the bank.
+  // Michael and Trevor are the only playable characters; Brad remains an NPC.
   for(let i=0;i<state.crew.length;i++){if(i+1===state.selectedHero)continue;const n=state.crew[i];drawHuman(n.x,n.z,n.yaw||0,HEROES[i+1].shirt,i*2,'robber');}
+  if(state.brad.dead)drawFallenHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38');
+  else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,'robber');
   // Bank staff and hostages.
   drawHuman(state.guard.x,state.guard.z,state.guard.surrendered?0:Math.PI,'#25425d',1,'guard',state.guard.surrendered);
   for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'hostage');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
@@ -351,13 +369,13 @@ document.querySelectorAll('.heroPick').forEach(button=>{
     selectHero(Number(button.dataset.hero));
   });
 });
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);if(!e.repeat&&e.code==='Digit3')selectHero(2);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
 refreshHeroUI();
-document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Ограбление началось внутри банка. Переключайся между Майком, Тревором и Брэдом кнопкой «СМЕНА».');});
+document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Ограбление началось внутри банка. Переключайся между Майклом и Тревором кнопкой «СМЕНА». Брэд остаётся с командой.');});
 document.getElementById('restart').addEventListener('click',()=>{location.reload();});
 document.getElementById('sound').addEventListener('click',()=>{showToast('Звуковая система пока отключена.');});
 window.addEventListener('contextmenu',e=>e.preventDefault());
-window.__game={state,interact,vehicleAction,getState:()=>({stage:state.stage,driving:state.driving,player:{...state.player},van:{...state.van},police:{...state.police},hostagesFreed:state.hostagesFreed,gl:!!gl})};
+window.__game={state,interact,vehicleAction,selectHero,getState:()=>({stage:state.stage,selectedHero:state.selectedHero,heroes:HEROES.map(h=>h.name),brad:{...state.brad},driving:state.driving,player:{...state.player},van:{...state.van},police:{...state.police},hostagesFreed:state.hostagesFreed,gl:!!gl})};
 })();
 </script>
 </body>
