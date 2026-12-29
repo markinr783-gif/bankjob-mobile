@@ -336,6 +336,8 @@ void ABankPrologueDirector::BuildBankInterior()
     CashPile = AddBox(TEXT("CashBundles"), FVector(-720, 1630, 175), FVector(420, 70, 95), FLinearColor(0.23f, 0.45f, 0.27f), false);
 
     RearExitDoor = AddBox(TEXT("BlackExitDoor"), FVector(1360, 0, 150), FVector(45, 500, 300), FLinearColor(0.025f, 0.035f, 0.045f));
+    ChargeProp = AddBox(TEXT("BradChargeProp"), FVector(1305, -12, 72), FVector(28, 38, 22), FLinearColor(0.68f, 0.12f, 0.08f), false);
+    if (ChargeProp) ChargeProp->SetVisibility(false, true);
     AddBox(TEXT("VanBody"), FVector(700, -2040, 85), FVector(230, 470, 160), FLinearColor(0.74f, 0.77f, 0.74f));
     AddBox(TEXT("VanCabin"), FVector(700, -1945, 188), FVector(205, 260, 100), FLinearColor(0.22f, 0.33f, 0.37f), false);
 }
@@ -446,6 +448,9 @@ void ABankPrologueDirector::BlowRearExit()
         RearExitDoor->SetVisibility(false, true);
         RearExitDoor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
+    if (ChargeProp) ChargeProp->SetVisibility(false, true);
+    AddBox(TEXT("ExitDebrisLeft"), FVector(1330, -235, 32), FVector(115, 120, 55), FLinearColor(0.22f, 0.23f, 0.25f), false);
+    AddBox(TEXT("ExitDebrisRight"), FVector(1330, 235, 32), FVector(105, 130, 48), FLinearColor(0.18f, 0.20f, 0.22f), false);
 }
 
 void ABankPrologueDirector::FinishBradBeat()
