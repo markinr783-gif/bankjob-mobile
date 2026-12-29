@@ -8,6 +8,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 AHeistCharacter::AHeistCharacter()
@@ -46,8 +48,12 @@ AHeistCharacter::AHeistCharacter()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
     if (SphereAsset.Succeeded()) SphereMesh = SphereAsset.Object;
+    if (CylinderAsset.Succeeded()) CylinderMesh = CylinderAsset.Object;
+    if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
 
     RebuildVisuals();
 }
@@ -109,21 +115,45 @@ void AHeistCharacter::SetBound(bool bIsBound)
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
+void AHeistCharacter::SetGrappled(bool bIsGrappled)
+{
+    SetPose(bIsGrappled ? EHeistPose::Grappled : EHeistPose::Neutral);
+    if (bIsGrappled)
+    {
+        SetFollowTarget(nullptr);
+        GetCharacterMovement()->StopMovementImmediately();
+        GetCharacterMovement()->DisableMovement();
+    }
+    else
+    {
+        GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    }
+}
+
 UStaticMeshComponent* AHeistCharacter::AddVisualPart(
     const TCHAR* PartName,
     const FVector& RelativeLocation,
     const FVector& DimensionsCm,
     const FLinearColor& Color,
-    bool bUseSphere)
+    bool bUseSphere,
+    bool bUseCylinder)
 {
     UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, FName(PartName));
     Part->SetupAttachment(GetCapsuleComponent());
-    Part->SetStaticMesh(bUseSphere ? SphereMesh : CubeMesh);
+    Part->SetStaticMesh(bUseSphere ? SphereMesh : (bUseCylinder ? CylinderMesh : CubeMesh));
     Part->SetRelativeLocation(RelativeLocation);
     Part->SetRelativeScale3D(DimensionsCm / 100.0f);
     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Part->SetGenerateOverlapEvents(false);
-    Part->SetVectorParameterValueOnMaterials(TEXT("Color"), Color);
+    if (BaseShapeMaterial)
+    {
+        UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (DynamicMaterial)
+        {
+            DynamicMaterial->SetVectorParameterValue(TEXT("Color"), Color);
+            Part->SetMaterial(0, DynamicMaterial);
+        }
+    }
     Part->RegisterComponent();
     VisualParts.Add(Part);
     const FString PartLabel(PartName);
@@ -239,19 +269,19 @@ void AHeistCharacter::RebuildVisuals()
     {
         UStaticMeshComponent* UpperArm = AddVisualPart(
             Side < 0 ? TEXT("UpperArmL") : TEXT("UpperArmR"),
-            FVector(0, Side * 39, 132), FVector(24, 19, 42), Shirt);
+            FVector(0, Side * 39, 132), FVector(21, 21, 42), Shirt, false, true);
         UStaticMeshComponent* Forearm = AddVisualPart(
             Side < 0 ? TEXT("ForearmL") : TEXT("ForearmR"),
-            FVector(7, Side * 43, 99), FVector(21, 17, 34), Shirt);
+            FVector(7, Side * 43, 99), FVector(18, 18, 34), Shirt, false, true);
         ArmParts.Add(UpperArm);
         ArmParts.Add(Forearm);
 
         AddVisualPart(Side < 0 ? TEXT("HandL") : TEXT("HandR"),
             FVector(16, Side * 43, 80), FVector(14, 14, 15), Skin, true);
         LegParts.Add(AddVisualPart(Side < 0 ? TEXT("ThighL") : TEXT("ThighR"),
-            FVector(0, Side * 15, 52), FVector(25, 22, 44), Pants));
+            FVector(0, Side * 15, 52), FVector(24, 24, 44), Pants, false, true));
         LegParts.Add(AddVisualPart(Side < 0 ? TEXT("ShinL") : TEXT("ShinR"),
-            FVector(2, Side * 15, 20), FVector(21, 19, 31), Pants));
+            FVector(2, Side * 15, 20), FVector(20, 20, 31), Pants, false, true));
         LegParts.Add(AddVisualPart(Side < 0 ? TEXT("BootL") : TEXT("BootR"),
             FVector(13, Side * 15, 7), FVector(38, 22, 13), FLinearColor(0.025f, 0.025f, 0.03f)));
     }
