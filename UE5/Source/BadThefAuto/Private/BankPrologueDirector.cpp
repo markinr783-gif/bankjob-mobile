@@ -7,6 +7,8 @@
 #include "Components/PointLightComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 ABankPrologueDirector::ABankPrologueDirector()
@@ -17,11 +19,13 @@ ABankPrologueDirector::ABankPrologueDirector()
 
     UDirectionalLightComponent* MainLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("BankMainLight"));
     MainLight->SetupAttachment(RootComponent);
-    MainLight->SetIntensity(4.0f);
+    MainLight->SetIntensity(3500.0f);
     MainLight->SetRelativeRotation(FRotator(-42.0f, -28.0f, 0.0f));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
+    if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
 }
 
 void ABankPrologueDirector::Initialize(
@@ -105,7 +109,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
     if (!InteractingCharacter) return;
 
     const EHeistRole Role = InteractingCharacter->GetRole();
-    const FVector StaffDoorTarget(520.0f, 1320.0f, 100.0f);
+    const FVector StaffDoorTarget(520.0f, 1600.0f, 100.0f);
     const FVector VaultTarget(-720.0f, 1450.0f, 100.0f);
     const FVector CashTarget(-720.0f, 1630.0f, 100.0f);
     const FVector RearExitTarget(1250.0f, 0.0f, 100.0f);
@@ -200,7 +204,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 if (CashPile) CashPile->SetVisibility(false, true);
                 if (Michael)
                 {
-                    Michael->SetPose(EHeistPose::Grappled);
+                    Michael->SetGrappled(true);
                     Michael->SetMaskVisible(false);
                 }
                 if (MainGuard)
@@ -260,7 +264,7 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
         MainGuard->SetActorLocation(FVector(-520.0f, 1540.0f, 100.0f));
     }
 
-    if (Michael) Michael->SetPose(EHeistPose::Neutral);
+    if (Michael) Michael->SetGrappled(false);
 
     SetBeat(
         EPrologueBeat::BradAtRearExit,
@@ -375,7 +379,15 @@ UStaticMeshComponent* ABankPrologueDirector::AddBox(
     Mesh->SetRelativeScale3D(Dimensions / 100.0f);
     Mesh->SetCollisionEnabled(bBlockPlayers ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
     Mesh->SetCollisionProfileName(bBlockPlayers ? TEXT("BlockAll") : TEXT("NoCollision"));
-    Mesh->SetVectorParameterValueOnMaterials(TEXT("Color"), Color);
+    if (BaseShapeMaterial)
+    {
+        UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (DynamicMaterial)
+        {
+            DynamicMaterial->SetVectorParameterValue(TEXT("Color"), Color);
+            Mesh->SetMaterial(0, DynamicMaterial);
+        }
+    }
     Mesh->RegisterComponent();
     return Mesh;
 }
