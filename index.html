@@ -45,6 +45,11 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
 #help{color:#93a9bf;font-size:11px;line-height:1.5;margin-top:13px}
 #toast{position:absolute;left:50%;bottom:calc(192px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 13px;background:rgba(4,11,19,.78);border:1px solid var(--line);border-radius:11px;font-size:12px;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1}
+#ending{display:none;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 32px));padding:20px 24px;text-align:center;background:rgba(8,12,19,.9);border:1px solid rgba(226,66,66,.65);border-radius:16px;box-shadow:0 16px 55px rgba(0,0,0,.5);pointer-events:none}
+#ending.show{display:block;animation:endingReveal .7s ease-out both}
+#ending strong{display:block;color:#ff5858;font-size:clamp(25px,6vw,42px);font-weight:1000;letter-spacing:.08em}
+#ending span{display:block;color:#f4f6fb;font-size:clamp(13px,3vw,18px);font-weight:850;margin-top:8px;letter-spacing:.08em}
+@keyframes endingReveal{from{opacity:0;transform:translate(-50%,-44%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @media (orientation:portrait){#mission{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}#status{top:105px}#controls{opacity:.94}#rightStick{right:14px;bottom:calc(160px + env(safe-area-inset-bottom))}.actionGroup{right:14px;bottom:calc(280px + env(safe-area-inset-bottom))}#toast{bottom:calc(178px + env(safe-area-inset-bottom))}}
 @media (max-height:430px){.stick{width:108px;height:108px}.actionGroup{bottom:calc(136px + env(safe-area-inset-bottom))}.controlBtn{min-height:44px}.pedalGroup{bottom:calc(10px + env(safe-area-inset-bottom))}#gas,#brake{min-height:52px;min-width:52px}#toast{bottom:145px}}
 </style>
@@ -53,6 +58,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
 <canvas id="game" aria-label="3D game scene"></canvas>
 <div id="hud">
   <div id="mission" class="panel"><strong>BAD THEF AUTO / ПРОЛОГ</strong><div id="objective">МИССИЯ: Ограбление банка</div><div id="hint">Команда уже внутри. Заложники в зале, охранник у служебной зоны.</div></div>
+  <div id="ending" aria-live="polite"><strong>БРЭД ПОГИБ</strong><span>МАЙКЛ И ТРЕВОР СКРЫЛИСЬ</span></div>
   <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАЙКЛ</div></div>
   <div id="heroStrip" class="panel" aria-label="Выбор героя">
     <button class="heroPick active" data-hero="0">МАЙКЛ</button>
@@ -292,6 +298,7 @@ function update(dt,now){if(!state.started)return;
         state.brad.x=v.x;state.brad.z=v.z+4.65;state.brad.yaw=v.yaw;state.brad.dead=true;
         state.selectedHero=0;state.cameraYaw=v.yaw;state.cameraPitch=.52;refreshHeroUI();
         setStage(5);modeEl.textContent='ПРОЛОГ';
+        document.getElementById('ending').classList.add('show');
         showToast('Брэд погиб. Майкл и Тревор скрылись.');
       }}else state.escapeTimer=0;
   }
