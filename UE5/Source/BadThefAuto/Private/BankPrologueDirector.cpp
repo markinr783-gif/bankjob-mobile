@@ -350,7 +350,7 @@ void ABankPrologueDirector::SpawnBankPeople()
     }
 
     Hostage = SpawnPerson(EHeistRole::Hostage, FVector(-690, -230, 100));
-    if (Hostage) Hostage->SetPose(EHeistPose::Down);
+    if (Hostage) Hostage->SetDowned(true);
 
     BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(180, 810, 100)));
     BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(470, 850, 100)));
