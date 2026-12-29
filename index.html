@@ -20,6 +20,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;col
 #speed{font-size:clamp(17px,3vw,24px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 #mode{font-size:10px;letter-spacing:.15em;color:var(--cyan);font-weight:800}
 #heroName{font-size:10px;letter-spacing:.12em;color:var(--gold);font-weight:900;margin-top:4px}
+#heroStrip{position:absolute;right:12px;top:calc(112px + env(safe-area-inset-top));display:flex;gap:4px;padding:4px;pointer-events:auto}
+.heroPick{border:1px solid rgba(255,255,255,.2);background:rgba(8,15,24,.76);color:#eaf1f8;padding:8px 10px;border-radius:9px;font-size:10px;font-weight:900;letter-spacing:.04em}
+.heroPick.active{background:rgba(229,184,92,.94);border-color:#f5d894;color:#17202a}
+.heroPick:active{transform:scale(.97)}
 #controls{position:absolute;inset:0;pointer-events:none}
 .stick{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:clamp(112px,24vw,168px);height:clamp(112px,24vw,168px);border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(8,15,24,.25);pointer-events:auto;touch-action:none;box-shadow:inset 0 0 28px rgba(0,0,0,.22)}
 #leftStick{left:clamp(14px,4vw,38px)}#rightStick{right:clamp(132px,18vw,200px)}
@@ -50,6 +54,11 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
 <div id="hud">
   <div id="mission" class="panel"><strong>BAD THEF AUTO / ПРОЛОГ</strong><div id="objective">МИССИЯ: Ограбление банка</div><div id="hint">Команда уже внутри. Заложники в зале, охранник у служебной зоны.</div></div>
   <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАКС</div></div>
+  <div id="heroStrip" class="panel" aria-label="Выбор героя">
+    <button class="heroPick active" data-hero="0">МАЙК</button>
+    <button class="heroPick" data-hero="1">ТРЕВОР</button>
+    <button class="heroPick" data-hero="2">БРЭД</button>
+  </div>
   <div id="controls">
     <div id="leftStick" class="stick"><div class="knob"></div></div>
     <div id="rightStick" class="stick"><div class="knob"></div></div>
@@ -225,7 +234,12 @@ const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],home
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0},{x:2.8,z:22,homeX:2.8,homeZ:22,phase:2,tx:2.8,tz:22,next:0}];
 const HEROES=[{name:'МАЙК',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'},{name:'БРЭД',shirt:'#7b3e38'}];
 function getActiveHero(){return state.selectedHero===0?state.player:state.crew[state.selectedHero-1];}
-function refreshHeroUI(){heroNameEl.textContent=HEROES[state.selectedHero].name;}
+function refreshHeroUI(){
+  heroNameEl.textContent=HEROES[state.selectedHero].name;
+  document.querySelectorAll('.heroPick').forEach(button=>{
+    button.classList.toggle('active',Number(button.dataset.hero)===state.selectedHero);
+  });
+}
 function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[index-1];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
 function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%HEROES.length);}
 const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Доберись до машины','МИССИЯ: Оторвись от полиции','ПРОЛОГ ЗАВЕРШЁН — Команда скрылась!'];
@@ -317,6 +331,12 @@ function bindHold(id,key){const el=document.getElementById(id);el.addEventListen
 bindHold('gas','gas');bindHold('brake','brake');
 function bindTap(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');});el.addEventListener('pointerup',e=>{e.preventDefault();el.classList.remove('pressed');fn();});el.addEventListener('pointercancel',()=>el.classList.remove('pressed'));}
 bindTap('interact',interact);bindTap('vehicle',vehicleAction);bindTap('heroSwitch',switchHero);
+document.querySelectorAll('.heroPick').forEach(button=>{
+  button.addEventListener('pointerup',e=>{
+    e.preventDefault();
+    selectHero(Number(button.dataset.hero));
+  });
+});
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);if(!e.repeat&&e.code==='Digit3')selectHero(2);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
 refreshHeroUI();
 document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Ограбление началось внутри банка. Переключайся между Майком, Тревором и Брэдом кнопкой «СМЕНА».');});
