@@ -306,6 +306,20 @@ function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){
   if(role==='robber'){
     draw(C,[x,1.89+bob,z+.23],[.55,.16,.13],'#1b2028',yaw);
     draw(C,[x,1.48+bob,z-.19],[.48,.08,.3],'#a9a69c',yaw);
+    // Small visual differences keep the three playable silhouettes readable.
+    if(shirt==='#29394d'){
+      draw(C,[x,2.12+bob,z],[.34,.08,.34],'#34302c',yaw);
+      draw(C,[x,1.47+bob,z-.205],[.09,.34,.075],'#151c25',yaw);
+      draw(C,[x,1.28+bob,z-.215],[.22,.05,.08],'#b7a16b',yaw);
+    }else if(shirt==='#e0d9c8'){
+      draw(C,[x,2.11+bob,z],[.36,.07,.34],'#6a5747',yaw);
+      draw(C,[x,1.08+bob,z-.19],[.5,.1,.08],'#3e3831',yaw);
+      draw(C,[x,1.52+bob,z-.21],[.42,.09,.07],'#5d554b',yaw);
+    }else{
+      draw(C,[x,2.12+bob,z],[.36,.08,.34],'#302b29',yaw);
+      draw(C,[x,1.28+bob,z-.22],[.42,.06,.08],'#4c2928',yaw);
+      draw(C,[x-.18,1.49+bob,z-.21],[.08,.2,.08],'#d2b58d',yaw);
+    }
   }
   if(role==='guard')draw(C,[x,2.16+bob,z],[.62,.14,.5],'#20364c',yaw);
 }
