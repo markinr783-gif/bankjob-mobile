@@ -84,6 +84,17 @@ private:
     TObjectPtr<UStaticMeshComponent> CashPile;
 
     UPROPERTY()
+    TObjectPtr<AActor> VaultVisualActor;
+
+    UPROPERTY()
+    TObjectPtr<AActor> StaffDoorVisualActor;
+
+    UPROPERTY()
+    TObjectPtr<AActor> CashVisualActor;
+
+    bool bUseArtKit = false;
+
+    UPROPERTY()
     TObjectPtr<UStaticMeshComponent> ChargeProp;
 
     UPROPERTY()
