@@ -23,9 +23,9 @@ void ABadThefAutoGameMode::BeginPlay()
     Director = GetWorld()->SpawnActor<ABankPrologueDirector>(
         ABankPrologueDirector::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
 
-    Michael = SpawnCharacter(EHeistRole::Michael, FVector(0.0f, -650.0f, 100.0f));
-    Trevor = SpawnCharacter(EHeistRole::Trevor, FVector(-340.0f, -520.0f, 100.0f));
-    Brad = SpawnCharacter(EHeistRole::Brad, FVector(-760.0f, -180.0f, 100.0f));
+    Michael = SpawnCharacter(EHeistRole::Michael, FVector(0.0f, -650.0f, 87.0f));
+    Trevor = SpawnCharacter(EHeistRole::Trevor, FVector(-340.0f, -520.0f, 87.0f));
+    Brad = SpawnCharacter(EHeistRole::Brad, FVector(-760.0f, -180.0f, 87.0f));
 
     if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
     {
