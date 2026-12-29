@@ -12,7 +12,7 @@ This folder contains the **native Unreal Engine C++ project**. It is separate fr
 - Basic HUD objective text.
 - Default virtual joystick configuration for Android testing.
 
-Character visuals and the bank environment are temporary engine-primitive blockouts. Final skeletal meshes, animation blueprints, materials, sound, touch action buttons, vehicle physics and a saved UMAP still need production work.
+The bank environment is still a gameplay blockout, but a separate OBJ source kit now contains 128 grouped low-poly prop meshes (teller counter, ATM, vault door, bench, queue posts, ceiling light, cash shelf, staff door, planter and sign) with an MTL material library. Character visuals are procedural primitive blockouts with separate clothing details; final skeletal meshes, proper Animation Blueprints, sound, vehicle physics and a saved UMAP still need production work. The native project has passed static source/asset checks, but has not yet been compiled or run inside Unreal Editor.
 
 ## Open in Unreal Engine
 
@@ -20,7 +20,7 @@ Character visuals and the bank environment are temporary engine-primitive blocko
 2. Clone or download this repository, then open UE5/BadThefAuto.uproject.
 3. Let Unreal generate project files and compile the C++ module.
 4. Open the editor and press Play. The game mode creates the first bank blockout at runtime.
-5. The included Python script can create and save /Game/Maps/BankPrologue from inside the editor. After it runs, set this map as the Game Default Map before packaging.
+5. The included Python scripts can create /Game/Maps/BankPrologue and import the bank OBJ kit from UE5/ArtSource into /Game/Environment/BankProps. Run them from Tools > Execute Python Script. After creating the map, set it as the Game Default Map before packaging.
 
 ## Controls
 
@@ -35,13 +35,13 @@ Character visuals and the bank environment are temporary engine-primitive blocko
 
 ## Android packaging
 
-This repository folder is **not an APK**. To create one, open the project in UE 5.9, install the UE 5.9 Android toolchain (Android SDK 36 recommended, NDK r27c, Build Tools 36.0.0 and Java 21), configure Android SDK in Project Settings, then use Platforms > Android > Package Project. The project is set to target API 36 for current Google Play new-app/update requirements.
+This repository folder is **not an APK**. To create one, open the project in UE 5.9, install the UE 5.9 Android toolchain (Android SDK 36 recommended, NDK r27c, Build Tools 36.0.0 and Java 21), configure Android SDK in Project Settings, then use Platforms > Android > Package Project. The project is configured for target API 36 because UE 5.9 lists SDK 36 as its recommended Android SDK. Store target-API policies can change independently and should be checked again when publishing.
 
 The GitHub runner used for the previous browser prototype does not contain Unreal Engine 5.9 or the matching Android toolchain. A successful HTML/WebView build cannot be represented as a native Unreal APK.
 
 ## Blender Mobile asset bridge
 
-Use Blender Mobile to create and export OBJ props for the bank, then import them into Unreal's Content Browser under Content/Environment. Replace the primitive blockout meshes with these assets. OBJ carries mesh geometry but not a rig or animation; character animation requires rigged FBX assets and animation retargeting.
+The starter source kit is in UE5/ArtSource/BankPropsPack.obj and BankPropsPack.mtl. Run UE5/Content/Python/ImportBankProps.py in the Unreal Editor to import the grouped objects. Blender Mobile can be used to adjust or extend static OBJ props where its importer/exporter supports the workflow. OBJ carries mesh geometry but not a rig or animation; animated characters require rigged FBX assets and animation retargeting.
 
 ## Scope
 
