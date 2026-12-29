@@ -5,6 +5,7 @@
 #include "HeistVanPawn.generated.h"
 
 class UCameraComponent;
+class UBoxComponent;
 class USpringArmComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -31,6 +32,9 @@ protected:
     virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(VisibleAnywhere, Category="Vehicle")
+    TObjectPtr<UBoxComponent> CollisionBody;
+
     UPROPERTY(VisibleAnywhere, Category="Vehicle")
     TObjectPtr<UStaticMeshComponent> VehicleBody;
 
