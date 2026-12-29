@@ -8,6 +8,7 @@
 class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
+class AHeistPoliceCar;
 
 UENUM(BlueprintType)
 enum class EPrologueBeat : uint8
@@ -84,6 +85,9 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> ChargeProp;
+
+    UPROPERTY()
+    TObjectPtr<AHeistPoliceCar> PoliceCar;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
