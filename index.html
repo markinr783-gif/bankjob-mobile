@@ -191,7 +191,14 @@ function buildWorld(){
   box('bankFloor',0,.02,24,19.5,.24,20,'#bcb6a9');
   box('bankBack',0,2.8,34,20,5.6,.6,'#a69f91');
   box('bankLeft',-9.8,2.8,24,.55,5.6,20,'#a69f91');
-  box('bankRight',9.8,2.8,24,.55,5.6,20,'#a69f91');
+  // Right-side wall is split around the service exit.
+  box('bankRightFront',9.8,2.8,16.3,.55,5.6,7.2,'#a69f91');
+  box('bankRightRear',9.8,2.8,28.3,.55,5.6,7.2,'#a69f91');
+  box('rearExitFrameFront',9.55,1.55,20.05,.28,3.1,.24,'#353f46');
+  box('rearExitFrameBack',9.55,1.55,24.05,.28,3.1,.24,'#353f46');
+  box('rearExitHeader',9.55,3.08,22.05,.3,.2,4.2,'#4e5960');
+  box('rearExitSign',9.35,3.38,22.05,.08,.28,1.2,'#b33c35');
+  box('rearExitThreshold',9.62,.12,22.05,.55,.18,4.0,'#656b70');
   box('frontLeft',-7.35,2.8,14,5,5.6,.6,'#a69f91');
   box('frontRight',7.35,2.8,14,5,5.6,.6,'#a69f91');
   box('bankCanopy',0,4.7,13.4,11,.35,2.2,'#263444');
