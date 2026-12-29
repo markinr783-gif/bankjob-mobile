@@ -1,0 +1,187 @@
+#include "HeistVanPawn.h"
+
+#include "HeistGameMode.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "UObject/ConstructorHelpers.h"
+
+AHeistVanPawn::AHeistVanPawn()
+{
+    PrimaryActorTick.bCanEverTick = true;
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+    if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
+    if (CylinderAsset.Succeeded()) CylinderMesh = CylinderAsset.Object;
+    if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
+
+    VehicleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleCollisionBody"));
+    SetRootComponent(VehicleBody);
+    VehicleBody->SetStaticMesh(CubeMesh);
+    VehicleBody->SetRelativeScale3D(FVector(4.8f, 2.2f, 1.25f));
+    VehicleBody->SetCollisionProfileName(TEXT("BlockAll"));
+    VehicleBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    VehicleBody->SetSimulatePhysics(false);
+
+    CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("VehicleCameraBoom"));
+    CameraBoom->SetupAttachment(RootComponent);
+    CameraBoom->SetRelativeLocation(FVector(0.0f, 0.0f, 165.0f));
+    CameraBoom->TargetArmLength = 760.0f;
+    CameraBoom->SocketOffset = FVector(0.0f, 90.0f, 115.0f);
+    CameraBoom->bUsePawnControlRotation = true;
+    CameraBoom->bEnableCameraLag = true;
+    CameraBoom->CameraLagSpeed = 5.0f;
+
+    FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("VehicleFollowCamera"));
+    FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
+    FollowCamera->bUsePawnControlRotation = false;
+
+    // Vehicle is deliberately arcade-style and swept against collision geometry.
+    AddVehiclePart(TEXT("VanCabin"), FVector(100.0f, 0.0f, 76.0f),
+        FVector(225.0f, 205.0f, 88.0f), FLinearColor(0.18f, 0.26f, 0.29f));
+    AddVehiclePart(TEXT("Windshield"), FVector(212.0f, 0.0f, 108.0f),
+        FVector(8.0f, 180.0f, 55.0f), FLinearColor(0.12f, 0.25f, 0.29f));
+    AddVehiclePart(TEXT("RearWindow"), FVector(-180.0f, 0.0f, 112.0f),
+        FVector(6.0f, 165.0f, 48.0f), FLinearColor(0.12f, 0.25f, 0.29f));
+
+    for (int32 Side : {-1, 1})
+    {
+        AddVehiclePart(Side < 0 ? TEXT("FrontWheelL") : TEXT("FrontWheelR"),
+            FVector(150.0f, Side * 112.0f, -55.0f), FVector(72.0f, 38.0f, 72.0f),
+            FLinearColor(0.025f, 0.027f, 0.03f), true, FRotator(90.0f, 0.0f, 0.0f));
+        AddVehiclePart(Side < 0 ? TEXT("RearWheelL") : TEXT("RearWheelR"),
+            FVector(-150.0f, Side * 112.0f, -55.0f), FVector(72.0f, 38.0f, 72.0f),
+            FLinearColor(0.025f, 0.027f, 0.03f), true, FRotator(90.0f, 0.0f, 0.0f));
+        AddVehiclePart(Side < 0 ? TEXT("HeadlightL") : TEXT("HeadlightR"),
+            FVector(238.0f, Side * 72.0f, 4.0f), FVector(12.0f, 42.0f, 22.0f),
+            FLinearColor(0.92f, 0.82f, 0.58f));
+        AddVehiclePart(Side < 0 ? TEXT("TailLightL") : TEXT("TailLightR"),
+            FVector(-238.0f, Side * 72.0f, 8.0f), FVector(10.0f, 36.0f, 24.0f),
+            FLinearColor(0.55f, 0.055f, 0.035f));
+    }
+
+    AddVehiclePart(TEXT("FrontBumper"), FVector(246.0f, 0.0f, -20.0f),
+        FVector(18.0f, 225.0f, 22.0f), FLinearColor(0.15f, 0.17f, 0.18f));
+    AddVehiclePart(TEXT("RearBumper"), FVector(-246.0f, 0.0f, -20.0f),
+        FVector(18.0f, 225.0f, 22.0f), FLinearColor(0.15f, 0.17f, 0.18f));
+}
+
+void AHeistVanPawn::BeginPlay()
+{
+    Super::BeginPlay();
+}
+
+UStaticMeshComponent* AHeistVanPawn::AddVehiclePart(
+    const TCHAR* Name,
+    const FVector& Location,
+    const FVector& Dimensions,
+    const FLinearColor& Color,
+    bool bCylinder,
+    const FRotator& Rotation)
+{
+    UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, FName(Name));
+    Part->SetupAttachment(RootComponent);
+    Part->SetStaticMesh(bCylinder ? CylinderMesh : CubeMesh);
+    Part->SetRelativeLocation(Location);
+    Part->SetRelativeRotation(Rotation);
+    Part->SetRelativeScale3D(Dimensions / 100.0f);
+    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    if (BaseShapeMaterial)
+    {
+        UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (DynamicMaterial)
+        {
+            DynamicMaterial->SetVectorParameterValue(TEXT("Color"), Color);
+            Part->SetMaterial(0, DynamicMaterial);
+        }
+    }
+
+    Part->RegisterComponent();
+    VehicleParts.Add(Part);
+    return Part;
+}
+
+void AHeistVanPawn::Tick(float DeltaSeconds)
+{
+    Super::Tick(DeltaSeconds);
+
+    const float MaxSpeed = bBoost ? 2450.0f : 1760.0f;
+    const float DesiredSpeed = bBrake ? 0.0f : ThrottleInput * MaxSpeed;
+    const float InterpSpeed = bBrake ? 5.0f : (FMath::IsNearlyZero(ThrottleInput) ? 1.35f : 2.1f);
+
+    SpeedCmPerSecond = FMath::FInterpTo(SpeedCmPerSecond, DesiredSpeed, DeltaSeconds, InterpSpeed);
+
+    const float SpeedRatio = FMath::Clamp(FMath::Abs(SpeedCmPerSecond) / MaxSpeed, 0.12f, 1.0f);
+    if (!FMath::IsNearlyZero(SteeringInput) && !FMath::IsNearlyZero(SpeedCmPerSecond))
+    {
+        const float Direction = FMath::Sign(SpeedCmPerSecond);
+        AddActorLocalRotation(FRotator(0.0f, SteeringInput * 78.0f * SpeedRatio * Direction * DeltaSeconds, 0.0f));
+    }
+
+    if (!FMath::IsNearlyZero(SpeedCmPerSecond))
+    {
+        FHitResult Hit;
+        AddActorWorldOffset(GetActorForwardVector() * SpeedCmPerSecond * DeltaSeconds, true, &Hit);
+        if (Hit.IsValidBlockingHit())
+        {
+            SpeedCmPerSecond = 0.0f;
+        }
+    }
+}
+
+void AHeistVanPawn::MoveThrottle(float Value)
+{
+    ThrottleInput = FMath::Clamp(Value, -1.0f, 1.0f);
+}
+
+void AHeistVanPawn::Steer(float Value)
+{
+    SteeringInput = FMath::Clamp(Value, -1.0f, 1.0f);
+}
+
+void AHeistVanPawn::TurnCamera(float Value)
+{
+    AddControllerYawInput(Value);
+}
+
+void AHeistVanPawn::LookCamera(float Value)
+{
+    AddControllerPitchInput(Value);
+}
+
+void AHeistVanPawn::StartBrake() { bBrake = true; }
+void AHeistVanPawn::StopBrake() { bBrake = false; }
+void AHeistVanPawn::StartBoost() { bBoost = true; }
+void AHeistVanPawn::StopBoost() { bBoost = false; }
+
+void AHeistVanPawn::Interact()
+{
+    if (ABadThefAutoGameMode* GM = GetWorld() ? Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
+    {
+        GM->ExitVan();
+    }
+}
+
+void AHeistVanPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+    Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+    PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &AHeistVanPawn::MoveThrottle);
+    PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &AHeistVanPawn::Steer);
+    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &AHeistVanPawn::TurnCamera);
+    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AHeistVanPawn::LookCamera);
+
+    PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AHeistVanPawn::Interact);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AHeistVanPawn::StartBoost);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AHeistVanPawn::StopBoost);
+    PlayerInputComponent->BindAction(TEXT("Brake"), IE_Pressed, this, &AHeistVanPawn::StartBrake);
+    PlayerInputComponent->BindAction(TEXT("Brake"), IE_Released, this, &AHeistVanPawn::StopBrake);
+}
