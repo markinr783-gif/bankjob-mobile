@@ -1,0 +1,85 @@
+#include "HeistGameMode.h"
+
+#include "BankPrologueDirector.h"
+#include "HeistHUD.h"
+
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+
+ABadThefAutoGameMode::ABadThefAutoGameMode()
+{
+    DefaultPawnClass = AHeistCharacter::StaticClass();
+    HUDClass = AHeistHUD::StaticClass();
+}
+
+void ABadThefAutoGameMode::BeginPlay()
+{
+    Super::BeginPlay();
+
+    Director = GetWorld()->SpawnActor<ABankPrologueDirector>(
+        ABankPrologueDirector::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+
+    Michael = SpawnCharacter(EHeistRole::Michael, FVector(0.0f, -650.0f, 100.0f));
+    Trevor = SpawnCharacter(EHeistRole::Trevor, FVector(-340.0f, -520.0f, 100.0f));
+    Brad = SpawnCharacter(EHeistRole::Brad, FVector(-760.0f, -180.0f, 100.0f));
+
+    if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+    {
+        if (Michael)
+        {
+            PC->Possess(Michael);
+            PC->SetControlRotation(FRotator(-8.0f, 0.0f, 0.0f));
+        }
+    }
+
+    if (Director)
+    {
+        Director->Initialize(Michael, Trevor, Brad);
+    }
+}
+
+AHeistCharacter* ABadThefAutoGameMode::SpawnCharacter(EHeistRole Role, const FVector& Location)
+{
+    AHeistCharacter* Character = GetWorld()->SpawnActor<AHeistCharacter>(
+        AHeistCharacter::StaticClass(), Location, FRotator::ZeroRotator);
+    if (Character) Character->SetRole(Role);
+    return Character;
+}
+
+void ABadThefAutoGameMode::SwitchHero()
+{
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    if (!PC) return;
+
+    AHeistCharacter* Current = Cast<AHeistCharacter>(PC->GetPawn());
+    if (!Current) return;
+
+    PossessRole(Current->GetRole() == EHeistRole::Michael
+        ? EHeistRole::Trevor
+        : EHeistRole::Michael);
+}
+
+void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
+{
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    if (!PC) return;
+
+    if (Role == EHeistRole::Michael && Michael)
+    {
+        PC->Possess(Michael);
+    }
+    else if (Role == EHeistRole::Trevor && Trevor)
+    {
+        PC->Possess(Trevor);
+    }
+}
+
+FString ABadThefAutoGameMode::GetObjective() const
+{
+    return Director ? Director->GetObjective() : TEXT("BAD THEF AUTO");
+}
+
+FString ABadThefAutoGameMode::GetHint() const
+{
+    return Director ? Director->GetHint() : TEXT("Ограбление начинается.");
+}
