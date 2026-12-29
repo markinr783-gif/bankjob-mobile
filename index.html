@@ -201,6 +201,7 @@ function buildWorld(){
   box('rearExitHeader',9.55,3.08,22.05,.3,.2,4.2,'#4e5960');
   box('rearExitSign',9.35,3.38,22.05,.08,.28,1.2,'#b33c35');
   box('rearExitThreshold',9.62,.12,22.05,.55,.18,4.0,'#656b70');
+  box('rearExitWarningStripe',9.27,.14,22.05,.05,.1,3.6,'#c7a34f');
   box('frontLeft',-7.35,2.8,14,5,5.6,.6,'#a69f91');
   box('frontRight',7.35,2.8,14,5,5.6,.6,'#a69f91');
   box('bankCanopy',0,4.7,13.4,11,.35,2.2,'#263444');
@@ -243,8 +244,9 @@ function buildWorld(){
   box('infoDesk',0,.62,29.9,2.3,1.12,1.0,'#70513b');
   box('infoDeskTop',0,1.22,29.9,2.45,.12,1.08,'#b6a58c');
   box('vaultFrame',0,2.05,32.65,5.8,4.1,.75,'#333b45');
-  box('vaultDoor',0,1.75,32.12,3.8,3.35,.35,'#626c76');
-  box('vaultHandle',1.25,1.75,31.9,.18,.52,.13,'#d7ad55');
+  // The vault leaf and wheel are dynamic so the door can visibly swing open.
+  box('vaultHingeTop',-1.95,3.18,32.0,.22,.22,.34,'#a8b0b6');
+  box('vaultHingeBottom',-1.95,.32,32.0,.22,.22,.34,'#a8b0b6');
   box('securityDesk',7.15,.68,29.7,2.5,1.2,1.25,'#34414a');
   box('securityMonitor',7.15,1.55,29.5,1.1,.62,.12,'#1b2932');
   box('securityCabinet',7.2,1.25,32,1.45,2.1,.6,'#59616a');
