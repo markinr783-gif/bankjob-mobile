@@ -24,6 +24,8 @@ public:
     float GetSpeedKmh() const { return SpeedCmPerSecond * 0.036f; }
     void TouchInteract() { Interact(); }
     void TouchBoost() { bBoost = !bBoost; }
+    void TouchBrake() { bBrake = !bBrake; }
+    void StopVehicle() { ThrottleInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = true; bBoost = false; }
 
 protected:
     virtual void BeginPlay() override;
