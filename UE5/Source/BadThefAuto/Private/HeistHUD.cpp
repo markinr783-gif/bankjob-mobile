@@ -28,4 +28,12 @@ void AHeistHUD::DrawHUD()
     FCanvasTextItem Hint(FVector2D(38.0f, 110.0f), FText::FromString(GM->GetHint()), GEngine->GetSmallFont(), White);
     Hint.Scale = FVector2D(1.0f, 1.0f);
     Canvas->DrawItem(Hint);
+
+    FCanvasTextItem ActiveHero(
+        FVector2D(Canvas->ClipX - 240.0f, 34.0f),
+        FText::FromString(GM->GetActiveHeroLabel()),
+        Font,
+        Gold);
+    ActiveHero.Scale = FVector2D(0.9f, 0.9f);
+    Canvas->DrawItem(ActiveHero);
 }
