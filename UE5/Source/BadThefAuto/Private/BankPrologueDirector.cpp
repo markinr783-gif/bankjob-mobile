@@ -1,6 +1,7 @@
 #include "BankPrologueDirector.h"
 
 #include "HeistGameMode.h"
+#include "HeistVanPawn.h"
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -74,6 +75,24 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         }
     }
 
+    if (Beat == EPrologueBeat::PoliceChase)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                const float DistanceFromBank = FVector::Dist2D(Van->GetActorLocation(), FVector(0.0f, 0.0f, 0.0f));
+                if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 7600.0f)
+                {
+                    Van->StopVehicle();
+                    FinishBradBeat();
+                    GM->ExitVan();
+                }
+            }
+        }
+        return;
+    }
+
     if (BeatTimer <= 0.0f) return;
     BeatTimer -= DeltaSeconds;
     if (BeatTimer > 0.0f) return;
@@ -124,7 +143,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
     const FVector VaultTarget(-720.0f, 1450.0f, 100.0f);
     const FVector CashTarget(-720.0f, 1630.0f, 100.0f);
     const FVector RearExitTarget(1250.0f, 0.0f, 100.0f);
-    const FVector VanTarget(700.0f, -2040.0f, 100.0f);
+    const FVector VanTarget(2500.0f, 0.0f, 87.0f);
 
     switch (Beat)
     {
@@ -254,13 +273,20 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             break;
 
         case EPrologueBeat::EscapeToVan:
-            if (IsNear(InteractingCharacter, VanTarget, 520.0f))
+            if (IsNear(InteractingCharacter, VanTarget, 620.0f))
             {
-                SetBeat(
-                    EPrologueBeat::PoliceChase,
-                    TEXT("ПОГОНЯ — УХОДИ ОТ ПОЛИЦИИ"),
-                    TEXT("Побег на фургоне — следующий игровой блок после этого прототипа."));
-                BeatTimer = 12.0f;
+                if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+                {
+                    GM->EnterVan(InteractingCharacter);
+                    SetBeat(
+                        EPrologueBeat::PoliceChase,
+                        TEXT("ПОГОНЯ — УХОДИ ОТ ПОЛИЦИИ"),
+                        TEXT("Левый джойстик — газ и поворот. Нажми «ТОРМОЗ», чтобы замедлиться. Уезжай по дороге."));
+                }
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Фургон ждёт на парковке справа от чёрного выхода."));
             }
             break;
 
@@ -300,6 +326,12 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
 void ABankPrologueDirector::BuildBankInterior()
 {
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
+    AddBox(TEXT("RearExitApron"), FVector(5600, 0, -55), FVector(9000, 2400, 100), FLinearColor(0.12f, 0.14f, 0.15f));
+    AddBox(TEXT("RearExitRoadStripe"), FVector(5600, 0, -2), FVector(9000, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
+    for (int32 X = 1900; X <= 7100; X += 900)
+    {
+        AddBox(TEXT("ParkingDivider"), FVector(X, 760, -2), FVector(360, 12, 4), FLinearColor(0.78f, 0.78f, 0.72f), false);
+    }
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
     AddBox(TEXT("RightWallFront"), FVector(1400, -1025, 300), FVector(80, 1550, 600), FLinearColor(0.31f, 0.32f, 0.33f));
@@ -362,8 +394,7 @@ void ABankPrologueDirector::BuildBankInterior()
     RearExitDoor = AddBox(TEXT("BlackExitDoor"), FVector(1360, 0, 150), FVector(45, 500, 300), FLinearColor(0.025f, 0.035f, 0.045f));
     ChargeProp = AddBox(TEXT("BradChargeProp"), FVector(1305, -12, 72), FVector(28, 38, 22), FLinearColor(0.68f, 0.12f, 0.08f), false);
     if (ChargeProp) ChargeProp->SetVisibility(false, true);
-    AddBox(TEXT("VanBody"), FVector(700, -2040, 85), FVector(230, 470, 160), FLinearColor(0.74f, 0.77f, 0.74f));
-    AddBox(TEXT("VanCabin"), FVector(700, -1945, 188), FVector(205, 260, 100), FLinearColor(0.22f, 0.33f, 0.37f), false);
+    // The getaway van is spawned as AHeistVanPawn by the game mode.
 }
 
 void ABankPrologueDirector::SpawnBankPeople()
@@ -492,7 +523,13 @@ void ABankPrologueDirector::FinishBradBeat()
     if (Brad)
     {
         Brad->SetDowned(true);
-        Brad->SetActorLocation(FVector(650.0f, -100.0f, 87.0f));
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                Brad->SetActorLocation(Van->GetActorLocation() - Van->GetActorForwardVector() * 520.0f);
+            }
+        }
     }
 
     SetBeat(
