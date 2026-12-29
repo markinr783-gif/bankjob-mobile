@@ -77,7 +77,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
   <div id="startCard">
     <div class="eyebrow">МОБИЛЬНАЯ БРАУЗЕРНАЯ ВЕРСИЯ</div>
     <h1>BAD THEF AUTO</h1>
-    <div style="font-weight:800;color:#dce7f1">Ограбление банка. Три сообщника. Один выход.</div>
+    <div style="font-weight:800;color:#dce7f1">Ограбление банка. Майкл и Тревор — два игровых героя.</div>
     <p class="sub">Пролог начинается внутри банка. Переключайся между Майклом и Тревором. Брэд остаётся членом команды, но в финале пролога его убивают.</p>
     <button id="startBtn">НАЧАТЬ ОГРАБЛЕНИЕ</button>
     <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, F — машина, Q — следующий герой, 1/2/3 — выбрать героя, Shift — бег. Переключение только между Майклом и Тревором.</div>
@@ -522,6 +522,10 @@ function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){
   if(role==='guard'){
     part(0,2.16,-.015,.62,.14,.5,'#20364c');
     part(0,1.68,.22,.28,.09,.04,'#d7c58c');
+    part(-.23,1.4,.205,.1,.1,.055,'#bca66c');
+    part(.23,1.4,.205,.1,.1,.055,'#bca66c');
+    part(.25,1.02,.205,.14,.12,.045,'#20272d');
+    part(-.28,1.04,.205,.13,.1,.045,'#4e5961');
   }
 }
 function drawFallenHuman(x,z,yaw,shirt){
@@ -544,6 +548,13 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
   for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'hostage');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
   if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,'robber');}
   drawVan();if(state.stage>=4)drawPolice();
+  // Floating objective marker points to the active mission target.
+  if(state.stage>=1&&state.stage<=3){
+    const target=state.stage===1?state.guard:(state.stage===2?{x:0,z:32.1}:state.van);
+    const bob=Math.sin(performance.now()/260)*.12;
+    draw(C,[target.x,3.08+bob,target.z],[.32,.32,.32],'#e5b85c',performance.now()/900);
+    draw(Y,[target.x,2.78+bob,target.z],[.055,.34,.055],'#e5b85c');
+  }
   // Lightweight reticle.
 }
 let last=0;
