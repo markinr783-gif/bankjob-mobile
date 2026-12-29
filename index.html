@@ -541,6 +541,10 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
   for(const o of solids)draw(o.mesh,o.p,o.s,o.col,o.yaw||0,o.pattern||0);
   // Michael and Trevor are the only playable characters; Brad remains an NPC.
   for(let i=0;i<state.crew.length;i++){if(i+1===state.selectedHero)continue;const n=state.crew[i];drawHuman(n.x,n.z,n.yaw||0,HEROES[i+1].shirt,i*2,'robber');}
+  if(state.selectedHero===1&&!state.driving){
+    const companion=state.player;
+    drawHuman(companion.x,companion.z,companion.yaw||0,HEROES[0].shirt,0,'robber');
+  }
   if(state.brad.dead)drawFallenHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38');
   else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,'robber');
   // Bank staff and hostages.
