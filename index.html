@@ -145,6 +145,27 @@ function box(name,x,y,z,sx,sy,sz,col,yaw=0){
  solids.push({name,p:[x,y,z],s:[sx,sy,sz],col,yaw,mesh:C,pattern});
 }
 function sphere(name,x,y,z,sx,sy,sz,col){solids.push({name,p:[x,y,z],s:[sx,sy,sz],col,mesh:S});}
+function pixelText(text,x,y,z,cell,col){
+ const font={
+  F:['11111','10000','10000','11110','10000','10000','10000'],
+  L:['10000','10000','10000','10000','10000','10000','11111'],
+  E:['11111','10000','10000','11110','10000','10000','11111'],
+  C:['01111','10000','10000','10000','10000','10000','01111'],
+  A:['01110','10001','10001','11111','10001','10001','10001'],
+  B:['11110','10001','10001','11110','10001','10001','11110'],
+  N:['10001','11001','10101','10101','10011','10001','10001'],
+  K:['10001','10010','10100','11000','10100','10010','10001']
+ };
+ const step=cell*6,total=(text.length-1)*step+cell*5;
+ let cursor=x-total/2;
+ for(const ch of text){
+  const glyph=font[ch];
+  if(glyph)for(let row=0;row<7;row++)for(let colIndex=0;colIndex<5;colIndex++){
+   if(glyph[row][colIndex]==='1')box('brandPixel',cursor+colIndex*cell+cell/2,y+(3-row)*cell,z,cell*.84,cell*.84,.055,col);
+  }
+  cursor+=step;
+ }
+}
 function buildWorld(){
   // Exterior street is kept for the getaway, but the playable opening starts inside the bank.
   box('ground',0,-.55,-30,180,1,230,'#66716e');
@@ -240,6 +261,120 @@ function buildWorld(){
     const z=8-i*22,x=i%2===0?-12.1:12.1;
     sphere('treeTop',x,2.2,z,1.5,1.9,1.5,'#526e59');
     box('treeTrunk',x,.7,z,.3,1.4,.3,'#594635');
+  }
+
+  // Premium bank identity wall: raised lettering and a lit stone feature panel.
+  box('brandPanel',0,3.9,33.62,9.3,2.4,.12,'#817765');
+  pixelText('FLEECA',0,4.42,33.51,.105,'#d9c39d');
+  pixelText('BANK',0,3.55,33.50,.105,'#e5d6b7');
+  for(const x of [-4.75,4.75]){
+    box('brandLight',x,4.05,33.38,.12,.9,.16,'#e8d9b2');
+    box('brandLightGlow',x,4.05,33.27,.28,1.08,.04,'#c7b38d');
+  }
+
+  // Glass entrance with metal mullions, paired sliding doors and pull handles.
+  for(const x of [-4.15,-3.15,-2.55,2.55,3.15,4.15]){
+    box('entranceGlass',x,1.42,14.12,.88,2.62,.055,'#7199a1');
+    box('entranceMullion',x-.46,1.42,14.02,.055,2.72,.09,'#566a70');
+  }
+  box('entranceHeader',0,2.83,14.0,8.7,.12,.2,'#55656b');
+  for(const x of [-.16,.16])box('doorPull',x,1.42,13.98,.055,.72,.07,'#d5c6a4');
+
+  // Marble floor joints and darker inlaid walkways.
+  for(let x=-8;x<=8;x+=2)box('tileJointX',x,.151,24,.025,.018,18,'#8e8b84');
+  for(let z=16;z<=32;z+=2)box('tileJointZ',0,.152,z,17.4,.018,.025,'#8e8b84');
+  box('walkwayRunner',0,.157,20.2,3.6,.02,8.4,'#aaa597');
+  for(const x of [-7.8,7.8])box('floorBorder',x,.157,24,.09,.025,17.2,'#807b72');
+
+  // Four stone columns and brass base collars frame the lobby.
+  for(const x of [-7.6,7.6])for(const z of [18.5,29.8]){
+    solids.push({name:'column',p:[x,2.55,z],s:[1.0,5.1,1.0],col:'#b9b09f',mesh:Y});
+    solids.push({name:'columnBase',p:[x,.28,z],s:[1.22,.55,1.22],col:'#786f61',mesh:C});
+    solids.push({name:'columnCap',p:[x,4.95,z],s:[1.2,.3,1.2],col:'#8c8375',mesh:C});
+    box('columnGoldBand',x,.62,z,1.06,.08,1.06,'#b99b63');
+  }
+
+  // Teller windows: layered stone counter fronts, brass trim, keyboards and task lights.
+  for(let i=0;i<4;i++){
+    const x=-6.1+i*4.05;
+    box('tellerWoodFront',x,.72,25,3.72,1.25,1.0,i%2?'#59422f':'#654b34');
+    box('tellerStoneTop',x,1.39,25,3.82,.16,1.12,'#c3b9a7');
+    box('tellerBrassTrim',x,.18,24.47,3.7,.07,.07,'#bca16c');
+    box('tellerMonitorBase',x,1.53,25.15,.62,.08,.42,'#26313b');
+    box('tellerMonitorScreen',x,1.82,25.15,.72,.48,.08,'#304b5a');
+    box('tellerKeyboard',x,1.49,24.74,.65,.045,.26,'#252c32');
+    box('tellerLampStem',x+1.35,1.65,25.05,.045,.42,.045,'#b99b63');
+    sphere('tellerLamp',x+1.35,1.88,25.05,.2,.07,.2,'#e6d9b7');
+    box('tellerDrawer',x,.42,25.55,.8,.2,.05,'#b49a72');
+    box('tellerGlassSide',x-1.83,2.0,24.95,.07,1.5,.1,'#7899a0');
+  }
+  // Queue rope rails and brass posts receive top caps and red velvet ropes.
+  for(let x=-3.8;x<=3.81;x+=1.9){
+    sphere('queuePostCap',x,.96,18.4,.13,.13,.13,'#c8ad76');
+    sphere('queuePostCap',x,.96,23.2,.13,.13,.13,'#c8ad76');
+  }
+  for(const z of [18.4,23.2])for(let x=-2.85;x<=2.86;x+=1.9)
+    box('queueRope',x,.76,z,.06,.07,1.82,'#762d2e');
+
+  // Waiting lounge: three padded seats, low tables and magazines.
+  for(const x of [-5.7,5.7]){
+    for(let i=0;i<3;i++){
+      const z=17.0+i*1.35;
+      box('loungeSeat',x,.48,z,1.45,.38,.82,'#343c43');
+      box('loungeBack',x,.92,z-.28,1.45,.62,.18,'#252e36');
+      box('loungeLeg',x-.55,.18,z,.09,.42,.09,'#8c826f');
+      box('loungeLeg',x+.55,.18,z,.09,.42,.09,'#8c826f');
+    }
+    box('coffeeTable',x,.42,21.8,1.45,.12,.72,'#594737');
+    box('magazine',x-.2,.5,21.8,.34,.025,.46,'#b6a071');
+    box('magazine',x+.2,.5,21.8,.34,.025,.46,'#486579');
+  }
+
+  // ATM details: keypad, card slot, display bezel and status lights.
+  for(const x of [-8.55,8.55]){
+    box('atmBezel',x,1.6,17.38,.88,1.42,.1,'#18252d');
+    box('atmDisplay',x,1.85,17.31,.68,.57,.035,'#69aeb9');
+    box('atmKeypad',x,1.08,17.29,.48,.32,.045,'#9b9d98');
+    box('atmCardSlot',x,1.32,17.28,.25,.06,.045,'#d1b46e');
+    box('atmReceipt',x+.29,.96,17.28,.12,.04,.045,'#d4d0c4');
+    sphere('atmLed',x-.28,1.08,17.26,.055,.055,.055,'#7fc98a');
+  }
+
+  // Vault wheel, radial locking bolts and reinforced circular door details.
+  sphere('vaultWheelHub',0,1.75,31.89,.38,.38,.12,'#d0b37b');
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    const px=Math.cos(a)*1.25,pz=31.86;
+    const py=1.75+Math.sin(a)*1.25;
+    sphere('vaultBolt',px,py,pz,.16,.16,.12,'#d7dce0');
+    box('vaultRadialBar',Math.cos(a)*.78,1.75+Math.sin(a)*.78,31.84,.1,.76,.1,'#aab3ba',a);
+  }
+  box('vaultDoorRim',0,1.75,31.82,4.25,3.78,.09,'#9ba5ab');
+
+  // Reception desk, security office and visible paperwork.
+  box('infoDeskMarble',0,1.23,29.35,2.5,.13,1.15,'#c8bea9');
+  box('infoScreen',0,1.66,29.15,.78,.62,.08,'#273b48');
+  box('infoScreenGlow',0,1.68,29.09,.61,.43,.025,'#6d9ca5');
+  for(const x of [-.55,.55])box('infoPaper',x,1.34,29.7,.34,.025,.42,'#e2dac7');
+  box('securityDeskTop',7.15,1.31,29.7,2.62,.14,1.34,'#b3a78f');
+  box('securityKeyboard',7.15,1.42,29.32,.56,.05,.22,'#20272d');
+  box('securityMonitorGlow',7.15,1.61,29.42,.84,.42,.04,'#527986');
+
+  // Suspended ceiling cross-beams and brighter inset light panels.
+  for(const z of [17.6,22.0,26.4,30.8]){
+    box('ceilingBeam',0,5.0,z,15.8,.16,.18,'#aaa79d');
+    for(const x of [-5.4,-1.8,1.8,5.4]){
+      box('ceilingPanel',x,5.13,z,2.7,.055,1.25,'#ede7d7');
+      box('ceilingPanelCore',x,5.09,z,1.85,.025,.62,'#fff2d1');
+    }
+  }
+
+  // Additional greenery gives the lobby softer silhouettes than plain cubes.
+  for(const [x,z] of [[-8.0,31],[8.0,31],[-7.9,17.5],[7.9,17.5]]){
+    box('plantPotRim',x,.94,z,.94,.12,.94,'#9a8060');
+    solids.push({name:'plantLeafA',p:[x-.27,2.05,z],s:[.55,1.05,.55],col:'#4a7655',mesh:S});
+    solids.push({name:'plantLeafB',p:[x+.22,2.2,z+.12],s:[.58,1.18,.58],col:'#557d59',mesh:S});
+    solids.push({name:'plantLeafC',p:[x,2.48,z-.2],s:[.46,1.12,.46],col:'#3f694b',mesh:S});
   }
 }
 function drawQueuePost(x,z){
