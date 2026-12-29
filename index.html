@@ -524,10 +524,20 @@ function vehicleAction(){
 }
 function update(dt,now){if(!state.started)return;
   if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
-  if(state.stage===5){modeEl.textContent='ПРОЛОГ';return;}
+  if(state.explosionTimer>0)state.explosionTimer=Math.max(0,state.explosionTimer-dt);
+  if(state.shotFlashTimer>0)state.shotFlashTimer=Math.max(0,state.shotFlashTimer-dt);
+  if(state.stage===9){modeEl.textContent='ПРОЛОГ';return;}
+  if(state.stage===6){
+    state.backBlastTimer-=dt;
+    if(state.backBlastTimer<=0){
+      state.backDoorBlown=true;state.chargePlaced=false;state.explosionTimer=1.35;
+      state.brad.x=9.7;state.brad.z=24.2;state.brad.yaw=Math.PI/2;
+      setStage(7);showToast('Дверь выбита! Чёрный выход открыт — к фургону!');
+    }
+  }
   for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),0,dt);}
-  if(state.selectedHero===1&&!state.driving)followHero(state.player,getActiveHero(),0,dt);
-  if(!state.brad.dead)followHero(state.brad,getActiveHero(),1,dt);
+  if(state.selectedHero===1&&!state.driving&&state.stage!==4)followHero(state.player,getActiveHero(),0,dt);
+  if(!state.brad.dead&&state.stage!==6)followHero(state.brad,getActiveHero(),1,dt);
   for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
   if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*1.7;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
@@ -540,12 +550,12 @@ function update(dt,now){if(!state.started)return;
         state.crew[0].x=v.x+1.55;state.crew[0].z=v.z+2.35;state.crew[0].yaw=v.yaw;
         state.brad.x=v.x;state.brad.z=v.z+4.65;state.brad.yaw=v.yaw;state.brad.dead=true;
         state.selectedHero=0;state.cameraYaw=v.yaw;state.cameraPitch=.52;refreshHeroUI();
-        setStage(5);modeEl.textContent='ПРОЛОГ';
+        setStage(9);modeEl.textContent='ПРОЛОГ';
         document.getElementById('ending').classList.add('show');
         showToast('Брэд погиб. Майкл и Тревор скрылись.');
       }}else state.escapeTimer=0;
   }
-  const speed=state.driving?Math.abs(state.van.speed)*7:0;speedEl.textContent=Math.round(speed)+' км/ч';if(state.stage!==4&&state.stage!==5)modeEl.textContent='ПЕШКОМ';
+  const speed=state.driving?Math.abs(state.van.speed)*7:0;speedEl.textContent=Math.round(speed)+' км/ч';if(state.stage!==8&&state.stage!==9)modeEl.textContent='ПЕШКОМ';
   if(!hintOverride&&hintEl.textContent!==hints[state.stage])hintEl.textContent=hints[state.stage];
 }
 function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){
@@ -646,10 +656,10 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
   drawHuman(state.guard.x,state.guard.z,state.guard.surrendered?0:Math.PI,'#25425d',1,'guard',state.guard.surrendered);
   for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'hostage');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
   if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,'robber');}
-  drawVan();if(state.stage>=4)drawPolice();
+  drawVan();if(state.stage===8)drawPolice();
   // Floating objective marker points to the active mission target.
-  if(state.stage>=1&&state.stage<=3){
-    const target=state.stage===1?state.guard:(state.stage===2?{x:0,z:32.1}:state.van);
+  if((state.stage>=1&&state.stage<=3)||state.stage===5||state.stage===7){
+    const target=state.stage===1?state.guard:(state.stage===2||state.stage===3?{x:0,z:32.35}:(state.stage===5?state.blackExit:state.van));
     const bob=Math.sin(performance.now()/260)*.12;
     draw(C,[target.x,3.08+bob,target.z],[.32,.32,.32],'#e5b85c',performance.now()/900);
     draw(Y,[target.x,2.78+bob,target.z],[.055,.34,.055],'#e5b85c');
