@@ -300,11 +300,37 @@ void AHeistCharacter::RebuildVisuals()
         MaskPart->SetVisibility(bMaskVisible, true);
 
         const bool bLongGun = Role != EHeistRole::Michael;
-        AddVisualPart(TEXT("WeaponReceiver"), FVector(38, 0, 120),
-            bLongGun ? FVector(78, 8, 10) : FVector(30, 8, 10),
-            FLinearColor(0.045f, 0.05f, 0.055f));
-        AddVisualPart(TEXT("WeaponGrip"), FVector(29, 0, 105),
-            FVector(12, 8, 18), FLinearColor(0.10f, 0.075f, 0.055f));
+        if (bLongGun)
+        {
+            AddVisualPart(TEXT("WeaponStock"), FVector(0, 0, 120),
+                FVector(34, 12, 17), FLinearColor(0.12f, 0.085f, 0.055f));
+            AddVisualPart(TEXT("WeaponReceiver"), FVector(39, 0, 120),
+                FVector(68, 9, 12), FLinearColor(0.045f, 0.05f, 0.055f));
+            AddVisualPart(TEXT("WeaponBarrel"), FVector(91, 0, 122),
+                FVector(44, 4, 5), FLinearColor(0.025f, 0.03f, 0.035f));
+            AddVisualPart(TEXT("WeaponMagazine"), FVector(40, 0, 103),
+                FVector(17, 8, 27), FLinearColor(0.07f, 0.075f, 0.08f));
+            AddVisualPart(TEXT("WeaponFrontGrip"), FVector(62, 0, 108),
+                FVector(9, 10, 22), FLinearColor(0.10f, 0.075f, 0.055f));
+            AddVisualPart(TEXT("WeaponSight"), FVector(40, 0, 132),
+                FVector(18, 8, 7), FLinearColor(0.13f, 0.14f, 0.15f));
+        }
+        else
+        {
+            AddVisualPart(TEXT("PistolSlide"), FVector(37, 0, 121),
+                FVector(39, 8, 9), FLinearColor(0.055f, 0.06f, 0.065f));
+            AddVisualPart(TEXT("PistolBarrel"), FVector(62, 0, 122),
+                FVector(17, 4, 5), FLinearColor(0.025f, 0.03f, 0.035f));
+            AddVisualPart(TEXT("PistolGrip"), FVector(30, 0, 106),
+                FVector(12, 8, 20), FLinearColor(0.10f, 0.075f, 0.055f));
+        }
+    }
+    else if (Role == EHeistRole::SecurityGuard)
+    {
+        AddVisualPart(TEXT("GuardPistolSlide"), FVector(36, 0, 120),
+            FVector(34, 7, 8), FLinearColor(0.045f, 0.05f, 0.055f));
+        AddVisualPart(TEXT("GuardPistolGrip"), FVector(29, 0, 105),
+            FVector(10, 7, 17), FLinearColor(0.09f, 0.065f, 0.045f));
     }
     ApplyPose();
 }
