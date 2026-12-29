@@ -32,7 +32,7 @@ void ABadThefAutoGameMode::BeginPlay()
         if (Michael)
         {
             PC->Possess(Michael);
-            PC->SetControlRotation(FRotator(-8.0f, 0.0f, 0.0f));
+            PC->SetControlRotation(FRotator(-8.0f, 90.0f, 0.0f));
         }
     }
 
@@ -57,7 +57,11 @@ AHeistCharacter* ABadThefAutoGameMode::SpawnCharacter(EHeistRole Role, const FVe
 {
     AHeistCharacter* Character = GetWorld()->SpawnActor<AHeistCharacter>(
         AHeistCharacter::StaticClass(), Location, FRotator::ZeroRotator);
-    if (Character) Character->SetRole(Role);
+    if (Character)
+    {
+        Character->SetRole(Role);
+        Character->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
+    }
     return Character;
 }
 
