@@ -576,7 +576,7 @@ function interact(){
   if(state.introBeat===10){
    state.michaelAimingWorkers=true;
    setIntroBeat(11,0,'МАЙКЛ ДЕРЖИТ РАБОТНИКОВ ПОД ПРИЦЕЛОМ','Охранник связан. Работники банка под контролем. Теперь двигайтесь к хранилищу.');
-   state.actionPose='aiming';state.actionHeroIndex=0;setStage(2);
+   state.actionPose='aiming';state.actionHeroIndex=0;state.introTimer=1.8;setStage(2);
    showToast('Майкл берёт работников банка под контроль. Проход к хранилищу открыт.');return;
   }
   showToast('Выполни текущее действие по подсказке.');return;
@@ -670,6 +670,9 @@ function update(dt,now){if(!state.started)return;
       state.actionPose='aiming';state.actionHeroIndex=0;
       showToast('Охранник связан. Майкл берёт работников банка под контроль.');
     }
+  }else if(state.introBeat===11){
+    state.introTimer-=dt;
+    if(state.introTimer<=0){state.introBeat=12;state.actionPose='';state.actionHeroIndex=-1;}
   }
   if(state.stage===9){modeEl.textContent='ПРОЛОГ';return;}
   if(state.stage===6){
@@ -687,7 +690,7 @@ function update(dt,now){if(!state.started)return;
   }
   for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),0,dt);}
   if(state.selectedHero===1&&!state.driving&&state.stage!==4)followHero(state.player,getActiveHero(),0,dt);
-  if(!state.brad.dead&&state.stage!==6)followHero(state.brad,getActiveHero(),1,dt);
+  if(!state.brad.dead&&state.stage!==6&&state.introBeat===0)followHero(state.brad,getActiveHero(),1,dt);
   for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
   if(!state.driving&&!([1,3,5,7,9,11].includes(state.introBeat)&&state.stage===0)){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=input.sprint||keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*2.15;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0&&state.introBeat===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
@@ -936,7 +939,7 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
     drawHuman(companion.x,companion.z,companion.yaw||0,HEROES[0].shirt,0,state.stage===4?'hostage':heroPose(0));
   }
   if(state.brad.dead)drawFallenHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38');
-  else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,state.introBeat===1?'threat':(state.stage===6?'person':'robber'));
+  else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,(state.introBeat>0&&state.introBeat<12)?'threat':(state.stage===6?'person':'robber'));
   if(state.shotFlashTimer>0){
     const t=state.crew[0];
     draw(S,[t.x,1.38,t.z+.86],[.24,.24,.34],'#f4c16b');
@@ -955,8 +958,8 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
   if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,heroPose(state.selectedHero));}
   drawVan();if(state.stage===8)drawPolice();
   // Floating objective marker points to the active mission target.
-  if((state.stage>=1&&state.stage<=3)||state.stage===5||state.stage===7){
-    const target=state.stage===1?state.guard:(state.stage===2||state.stage===3?{x:0,z:32.35}:(state.stage===5?state.blackExit:state.van));
+  if((state.stage>=1&&state.stage<=3)||state.stage===5||state.stage===7||(state.stage===0&&state.introBeat>0&&state.introBeat<12)){
+    const target=state.stage===0?(state.introBeat<=3?{x:5.25,z:31.65}:(state.introBeat<=5?{x:0,z:25.5}:state.guard)):(state.stage===1?state.guard:(state.stage===2||state.stage===3?{x:0,z:32.35}:(state.stage===5?state.blackExit:state.van)));
     const bob=Math.sin(performance.now()/260)*.12;
     draw(C,[target.x,3.08+bob,target.z],[.32,.32,.32],'#e5b85c',performance.now()/900);
     draw(Y,[target.x,2.78+bob,target.z],[.055,.34,.055],'#e5b85c');
