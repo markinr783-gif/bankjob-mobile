@@ -75,6 +75,9 @@ jobs:
           PY
           node --check /tmp/bad-thef-auto.js
 
+      - name: Run prologue and mobile-control regression checks
+        run: python3 tests/validate-game.py
+
       - name: Package current browser game into Android assets
         run: |
           mkdir -p app/src/main/assets
