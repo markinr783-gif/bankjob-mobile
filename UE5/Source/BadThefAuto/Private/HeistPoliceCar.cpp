@@ -40,12 +40,25 @@ AHeistPoliceCar::AHeistPoliceCar()
         FVector(42.0f, 48.0f, 17.0f), FLinearColor(0.75f, 0.035f, 0.025f));
     BlueBeacon = AddPart(TEXT("BlueSirenBeacon"), FVector(-12.0f, 44.0f, 98.0f),
         FVector(42.0f, 48.0f, 17.0f), FLinearColor(0.025f, 0.13f, 0.78f));
+    if (BaseShapeMaterial && RedBeacon && BlueBeacon)
+    {
+        RedBeaconMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        BlueBeaconMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (RedBeaconMaterial) RedBeacon->SetMaterial(0, RedBeaconMaterial);
+        if (BlueBeaconMaterial) BlueBeacon->SetMaterial(0, BlueBeaconMaterial);
+    }
 
     for (int32 Side : {-1, 1})
     {
         AddPart(Side < 0 ? TEXT("PoliceDoorL") : TEXT("PoliceDoorR"),
             FVector(-8.0f, Side * 107.0f, 22.0f),
             FVector(195.0f, 7.0f, 78.0f), FLinearColor(0.065f, 0.085f, 0.12f));
+        AddPart(Side < 0 ? TEXT("PoliceFrontWheelL") : TEXT("PoliceFrontWheelR"),
+            FVector(145.0f, Side * 112.0f, -55.0f), FVector(70.0f, 38.0f, 70.0f),
+            FLinearColor(0.02f, 0.025f, 0.03f));
+        AddPart(Side < 0 ? TEXT("PoliceRearWheelL") : TEXT("PoliceRearWheelR"),
+            FVector(-145.0f, Side * 112.0f, -55.0f), FVector(70.0f, 38.0f, 70.0f),
+            FLinearColor(0.02f, 0.025f, 0.03f));
     }
 }
 
@@ -100,12 +113,16 @@ void AHeistPoliceCar::Tick(float DeltaSeconds)
 
     SirenPhase += DeltaSeconds * 11.0f;
     const bool bRed = FMath::Sin(SirenPhase) > 0.0f;
-    SetPartColor(RedBeacon, bRed
-        ? FLinearColor(1.0f, 0.025f, 0.015f)
-        : FLinearColor(0.12f, 0.015f, 0.015f));
-    SetPartColor(BlueBeacon, bRed
-        ? FLinearColor(0.015f, 0.05f, 0.18f)
-        : FLinearColor(0.025f, 0.22f, 1.0f));
+    if (RedBeaconMaterial)
+    {
+        RedBeaconMaterial->SetVectorParameterValue(TEXT("Color"),
+            bRed ? FLinearColor(1.0f, 0.025f, 0.015f) : FLinearColor(0.12f, 0.015f, 0.015f));
+    }
+    if (BlueBeaconMaterial)
+    {
+        BlueBeaconMaterial->SetVectorParameterValue(TEXT("Color"),
+            bRed ? FLinearColor(0.015f, 0.05f, 0.18f) : FLinearColor(0.025f, 0.22f, 1.0f));
+    }
 
     const FVector DesiredLocation = TargetVan->GetActorLocation()
         - TargetVan->GetActorForwardVector() * 820.0f
