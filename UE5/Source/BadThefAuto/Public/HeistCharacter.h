@@ -1,0 +1,113 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "HeistCharacter.generated.h"
+
+class UCameraComponent;
+class USpringArmComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+
+UENUM(BlueprintType)
+enum class EHeistRole : uint8
+{
+    Michael,
+    Trevor,
+    Brad,
+    SecurityGuard,
+    Hostage,
+    BankEmployee
+};
+
+UENUM(BlueprintType)
+enum class EHeistPose : uint8
+{
+    Neutral,
+    Threatening,
+    HandsUp,
+    Knocking,
+    Calming,
+    Striking,
+    Binding,
+    Aiming,
+    Grappled,
+    Down,
+    Bound
+};
+
+UCLASS()
+class BADTHEFAUTO_API AHeistCharacter : public ACharacter
+{
+    GENERATED_BODY()
+
+public:
+    AHeistCharacter();
+
+    virtual void Tick(float DeltaSeconds) override;
+    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+    void SetRole(EHeistRole NewRole);
+    EHeistRole GetRole() const { return Role; }
+    void SetPose(EHeistPose NewPose);
+    EHeistPose GetPose() const { return Pose; }
+    void SetFollowTarget(AHeistCharacter* NewTarget);
+    void SetDowned(bool bIsDown);
+    void SetBound(bool bIsBound);
+
+protected:
+    virtual void BeginPlay() override;
+
+private:
+    UPROPERTY(VisibleAnywhere, Category="Camera")
+    TObjectPtr<USpringArmComponent> CameraBoom;
+
+    UPROPERTY(VisibleAnywhere, Category="Camera")
+    TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(EditAnywhere, Category="Character")
+    EHeistRole Role = EHeistRole::Michael;
+
+    UPROPERTY(VisibleAnywhere, Category="Character")
+    EHeistPose Pose = EHeistPose::Neutral;
+
+    UPROPERTY()
+    TObjectPtr<AHeistCharacter> FollowTarget;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> VisualParts;
+
+    UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> ArmParts;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> CubeMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> SphereMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> TorsoPart;
+
+    bool bSprinting = false;
+
+    UStaticMeshComponent* AddVisualPart(
+        const TCHAR* PartName,
+        const FVector& RelativeLocation,
+        const FVector& DimensionsCm,
+        const FLinearColor& Color,
+        bool bUseSphere = false);
+
+    void RebuildVisuals();
+    void ApplyPose();
+
+    void MoveForward(float Value);
+    void MoveRight(float Value);
+    void TurnCamera(float Value);
+    void LookCamera(float Value);
+    void StartSprint();
+    void StopSprint();
+    void Interact();
+    void FireAction();
+    void SwitchHero();
+};
