@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Static regression checks for Bad Thef Auto's browser game."""
+from pathlib import Path
+import re
+
+html = Path("index.html").read_text(encoding="utf-8")
+scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+assert scripts, "Game script is missing"
+js = scripts[-1]
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("FAIL: " + message)
+    print("PASS: " + message)
+
+require('id="game"' in html and "getContext('webgl'" in js,
+        "WebGL game canvas is present")
+require('data-hero="0"' in html and 'data-hero="1"' in html and 'data-hero="2"' not in html,
+        "Only Michael and Trevor are selectable")
+require("function beginPrelude()" in js and "beginPrelude();" in js,
+        "Prologue starts from the start button")
+require("const objectives=[" in js and "const hints=[" in js,
+        "Mission objective and hint sequences exist")
+objectives = re.search(r"const objectives=\[(.*?)\];", js, re.S)
+hints = re.search(r"const hints=\[(.*?)\];", js, re.S)
+require(objectives and hints, "Mission sequences can be inspected")
+objective_count = len(re.findall(r'"(?:\\.|[^"\\])*"', objectives.group(1)))
+hint_count = len(re.findall(r'"(?:\\.|[^"\\])*"', hints.group(1)))
+require(objective_count == 10 and hint_count == 10,
+        "All ten prologue stages have matching objectives and hints")
+for marker, label in [
+    ("ТРЕВОР СТУЧИТ В ДВЕРЬ", "Trevor's service-door beat"),
+    ("МАЙКЛ УСПОКАИВАЕТ РАБОТНИКОВ", "Michael's hostage-calming beat"),
+    ("ТРЕВОР ОТБРАСЫВАЕТ ОХРАННИКА", "Trevor's guard takedown"),
+    ("МАЙКЛ СВЯЗЫВАЕТ ОХРАННИКА", "Michael restrains the guard"),
+    ("state.cashCollected=true", "Vault cash collection"),
+    ("state.michaelMaskRemoved=true", "Michael's identity reveal"),
+    ("state.backDoorBlown=true", "Rear exit blast"),
+    ("state.brad.dead=true", "Prologue ending"),
+    ("function enterVan()", "Getaway vehicle entry"),
+]:
+    require(marker in js, label + " is implemented")
+require("function circleHitsBox(" in js and "function moveActor(" in js,
+        "Player collision handling exists")
+require("function updateNPC(" in js and "moveActor(npc" in js,
+        "NPC movement uses collision handling")
+require("function shootGuard()" in js and "id=\"shoot\"" in html,
+        "Trevor's rescue action is wired")
+require("function bindStick(" in js and "function bindHold(" in js,
+        "Touch controls are wired")
+require(not re.search(r"ОСТАЛОСЬ\\s*[:：]", html, re.I),
+        "No remaining-police/enemy counter is shown")
+print("Bad Thef Auto regression checks passed.")
