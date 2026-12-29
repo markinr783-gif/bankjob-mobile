@@ -59,7 +59,7 @@ jobs:
 
           assert "CharacterMovementComponent.h" in character and "GetCharacterMovement()" in character
           assert "AddMovementInput" in character
-          assert "SetCollisionProfileName(TEXT(\"BlockAll\"))" in director
+          assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
           assert "SetMaskVisible(false)" in director
           assert "EPrologueBeat::TrevorRescuesMichael" in director
