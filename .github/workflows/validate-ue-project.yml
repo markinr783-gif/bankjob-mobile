@@ -18,6 +18,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check Unreal Editor Python scripts compile
+        run: python3 -m py_compile UE5/Content/Python/CreateBankPrologueMap.py UE5/Content/Python/ImportBankProps.py
+
       - name: Validate Unreal project structure and required systems
         shell: bash
         run: |
@@ -78,6 +81,7 @@ jobs:
           vertex_count = sum(line.startswith("v ") for line in obj_lines)
           face_lines = [line for line in obj_lines if line.startswith("f ")]
           assert len(objects) >= 100, "Bank prop OBJ groups are missing"
+          assert len(objects) == len(set(objects)), "OBJ object names must be unique"
           assert vertex_count >= 1500 and len(face_lines) >= 1500, "Bank prop OBJ geometry is incomplete"
           assert "mtllib BankPropsPack.mtl" in obj_lines, "OBJ material library link missing"
           active_object = None
