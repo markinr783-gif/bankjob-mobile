@@ -113,6 +113,8 @@ jobs:
           assert "GetVan()->" not in director or "GetVan()" in director
           assert "GetSpeedKmh() > 35.0f" in director and "DistanceFromBank > 7600.0f" in director
           assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van_header and 'SetCollisionProfileName(TEXT("BlockAll"))' in van
+          assert "CreateDefaultSubobject<UBoxComponent>" in van and "VehicleBody->SetupAttachment(RootComponent)" in van, "Van must use an unscaled collision root"
+          assert "CreateDefaultSubobject<UBoxComponent>" in police and "Body->SetupAttachment(RootComponent)" in police, "Police car must use an unscaled collision root"
           assert "BindAxis(TEXT(\"MoveForward\")" in van and "BindAxis(TEXT(\"MoveRight\")" in van
           assert "BindAction(TEXT(\"Brake\")" in van and "TouchBrake()" in van_header
           assert "Activate(GM->GetVan())" in director and "Deactivate()" in director
