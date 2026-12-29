@@ -32,6 +32,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;col
 .pedalGroup{position:absolute;right:clamp(14px,4vw,38px);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto;transform:translateY(-2px)}
 .controlBtn{min-width:66px;min-height:54px;padding:8px 10px;border-radius:14px;background:rgba(8,15,24,.78);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:clamp(10px,2vw,13px);font-weight:850;letter-spacing:.04em;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .controlBtn:active,.controlBtn.pressed{background:rgba(220,164,72,.92);color:#111}
+.shootBtn{display:none!important;background:rgba(151,35,38,.94);border-color:#f28b7e;min-width:76px}
+.shootBtn.visible{display:block!important;animation:endingReveal .22s ease-out both}
 #gas,#brake{min-width:62px;min-height:62px;border-radius:50%;font-size:12px}
 #brake{background:rgba(126,46,43,.78)}#gas{background:rgba(30,104,75,.8)}
 #topActions{position:absolute;left:12px;bottom:calc(13px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto}
@@ -67,7 +69,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
   <div id="controls">
     <div id="leftStick" class="stick"><div class="knob"></div></div>
     <div id="rightStick" class="stick"><div class="knob"></div></div>
-    <div class="actionGroup"><button id="interact" class="controlBtn">ДЕЙСТВИЕ</button><button id="vehicle" class="controlBtn">МАШИНА</button><button id="heroSwitch" class="controlBtn">СМЕНА</button></div>
+    <div class="actionGroup"><button id="interact" class="controlBtn">ДЕЙСТВИЕ</button><button id="vehicle" class="controlBtn">МАШИНА</button><button id="heroSwitch" class="controlBtn">СМЕНА</button><button id="shoot" class="controlBtn shootBtn">ВЫСТРЕЛ</button></div>
     <div class="pedalGroup"><button id="brake" class="controlBtn">ТОРМОЗ</button><button id="gas" class="controlBtn">ГАЗ</button></div>
     <div id="topActions"><button id="restart" class="smallBtn">↻ ЗАНОВО</button><button id="sound" class="smallBtn">ЗВУК: ВЫКЛ.</button></div>
     <div id="toast"></div>
@@ -423,7 +425,7 @@ function batchStaticWorld(){
  }));
 }
 const renderSolids=batchStaticWorld();
-const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},vaultOpen:false,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
 const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
 const HEROES=[{name:'МАЙКЛ',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'}];
@@ -434,16 +436,16 @@ function refreshHeroUI(){
     button.classList.toggle('active',Number(button.dataset.hero)===state.selectedHero);
   });
 }
-function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.stage===5){showToast('Пролог завершён. Майкл и Тревор скрылись.');return;}if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[0];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
+function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.stage===9){showToast('Пролог завершён. Майкл и Тревор скрылись.');return;}if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[0];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
 function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%2);}
-const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Доберись до машины','МИССИЯ: Оторвись от полиции','ПРОЛОГ ЗАВЕРШЁН — БРЭД ПОГИБ'];
-const hints=['Ты уже внутри банка. Майкл, Тревор и Брэд держат зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к двери хранилища и нажми «ДЕЙСТВИЕ».','Машина ждёт снаружи. Выйди через главный вход и нажми «МАШИНА».','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Брэд погиб во время отхода. Майкл и Тревор выжили и скрылись.'];
+const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Забери деньги из хранилища','ТРЕВОР: Освободи Майкла!','МИССИЯ: Иди к чёрному выходу','МИССИЯ: Отойди от двери','МИССИЯ: Доберись до фургона','МИССИЯ: Уйди от полиции','ПРОЛОГ ЗАВЕРШЁН — БРЭД ПОГИБ'];
+const hints=['Ты уже внутри банка. Майкл, Тревор и Брэд держат зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к массивной двери хранилища и нажми «ДЕЙСТВИЕ».','Взорванное хранилище открыто. Забери деньги со стеллажей.','Охранник схватил Майкла и сорвал маску! Ты играешь за Тревора: нажми «ВЫСТРЕЛ».','Майкл свободен. Вместе с Тревором и Брэдом направляйтесь к чёрному выходу.','Брэд устанавливает заряд у двери. Держись подальше — взрыв произойдёт автоматически.','Чёрный выход открыт. Выйди наружу и доберись до фургона.','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Брэд погиб во время отхода. Майкл и Тревор выжили и скрылись.'];
 let hintOverride='';
 const keys={};
 const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false};
 function showToast(t){state.toastText=t;state.toastTimer=2.4;toastEl.textContent=t;toastEl.classList.add('show');}
 function setHint(t){hintOverride=t;hintEl.textContent=t;}
-function setStage(s){state.stage=s;hintOverride='';objectiveEl.textContent=objectives[s];hintEl.textContent=hints[s];}
+function setStage(s){state.stage=s;hintOverride='';objectiveEl.textContent=objectives[s];hintEl.textContent=hints[s];const shoot=document.getElementById('shoot');if(shoot)shoot.classList.toggle('visible',s===4);}
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function wrapAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;}
 function getPlayer(){return state.driving?state.van:getActiveHero();}
@@ -452,14 +454,17 @@ function blockedPlayer(x,z){
   // Entrance piers and outer walls.
   if(z>13.6&&z<14.8&&Math.abs(x)>4.6)return true;
   if(z>33.2)return true;
-  if(z>14.1&&z<33.2&&Math.abs(x)>9.15)return true;
+  if(z>14.1&&z<33.2&&Math.abs(x)>9.15){
+    const openRearLane=state.backDoorBlown&&x>9.15&&z>20.0&&z<24.1;
+    if(!openRearLane)return true;
+  }
   // Interior furniture: leave clear routes around both ends of counters.
   for(let i=0;i<2;i++){const cx=-5.4+i*10.8;if(nearRect(x,z,cx,25,3.1,1.0,.62))return true;}
   for(let i=0;i<2;i++){const cx=-5.5+i*11;if(nearRect(x,z,cx,17.45,2.55,.75,.48))return true;}
   if(!state.vaultOpen&&nearRect(x,z,0,32.2,3.8,.5,.55))return true;
   return false;
 }
-function movePlayer(dx,dz){const p=getActiveHero();let nx=p.x+dx,nz=p.z+dz;nx=Math.max(-8.9,Math.min(8.9,nx));nz=Math.max(-125,Math.min(33.05,nz));if(!blockedPlayer(nx,p.z))p.x=nx;if(!blockedPlayer(p.x,nz))p.z=nz;}
+function movePlayer(dx,dz){const p=getActiveHero();let nx=p.x+dx,nz=p.z+dz;const xLimit=state.backDoorBlown?13.5:8.9;nx=Math.max(-8.9,Math.min(xLimit,nx));nz=Math.max(-125,Math.min(33.05,nz));if(!blockedPlayer(nx,p.z))p.x=nx;if(!blockedPlayer(p.x,nz))p.z=nz;}
 function chooseWander(npc,radius){npc.next=performance.now()/1000+2.6+Math.random()*2.2;const a=Math.random()*Math.PI*2,r=Math.random()*radius;npc.tx=npc.homeX+Math.cos(a)*r;npc.tz=npc.homeZ+Math.sin(a)*r;}
 function updateNPC(npc,dt,now,speed,radius){if(!npc.freed&&npc.type==='hostage')return;if(now>npc.next||Math.hypot(npc.tx-npc.x,npc.tz-npc.z)<.25)chooseWander(npc,radius);const dx=npc.tx-npc.x,dz=npc.tz-npc.z,d=Math.hypot(dx,dz);if(d>.01){npc.x+=dx/d*Math.min(d,speed*dt);npc.z+=dz/d*Math.min(d,speed*dt);npc.yaw=Math.atan2(dx,dz);}}
 function followHero(npc,leader,index,dt){const side=index===0?-1.35:1.35,yaw=leader.yaw||0;const tx=leader.x+Math.cos(yaw)*side-Math.sin(yaw)*2.1,tz=leader.z-Math.sin(yaw)*side-Math.cos(yaw)*2.1;const dx=tx-npc.x,dz=tz-npc.z,d=Math.hypot(dx,dz);if(d>1.35){const step=Math.min(d,(d>6?7.2:4.7)*dt);npc.x+=dx/d*step;npc.z+=dz/d*step;npc.yaw=Math.atan2(dx,dz);}else if(d>.15)npc.yaw=Math.atan2(dx,dz);}
