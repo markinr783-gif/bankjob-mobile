@@ -29,6 +29,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;col
 #leftStick{left:clamp(14px,4vw,38px)}#rightStick{right:clamp(132px,18vw,200px)}
 .knob{position:absolute;width:39%;height:39%;left:30.5%;top:30.5%;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(210,228,244,.68);box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none}
 .actionGroup{position:absolute;right:clamp(14px,4vw,38px);bottom:calc(195px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
+.sprintBtn{position:absolute;left:clamp(14px,4vw,38px);bottom:calc(140px + env(safe-area-inset-bottom));min-width:76px;min-height:44px;background:rgba(38,77,64,.88)}
 .pedalGroup{position:absolute;right:clamp(14px,4vw,38px);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto;transform:translateY(-2px)}
 .controlBtn{min-width:66px;min-height:54px;padding:8px 10px;border-radius:14px;background:rgba(8,15,24,.78);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:clamp(10px,2vw,13px);font-weight:850;letter-spacing:.04em;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .controlBtn:active,.controlBtn.pressed{background:rgba(220,164,72,.92);color:#111}
@@ -68,6 +69,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
   </div>
   <div id="controls">
     <div id="leftStick" class="stick"><div class="knob"></div></div>
+    <button id="sprint" class="controlBtn sprintBtn">БЕГ</button>
     <div id="rightStick" class="stick"><div class="knob"></div></div>
     <div class="actionGroup"><button id="interact" class="controlBtn">ДЕЙСТВИЕ</button><button id="vehicle" class="controlBtn">МАШИНА</button><button id="heroSwitch" class="controlBtn">СМЕНА</button><button id="shoot" class="controlBtn shootBtn">ВЫСТРЕЛ</button></div>
     <div class="pedalGroup"><button id="brake" class="controlBtn">ТОРМОЗ</button><button id="gas" class="controlBtn">ГАЗ</button></div>
@@ -452,7 +454,7 @@ const objectives=['МИССИЯ: Ограбление банка','МИССИЯ:
 const hints=['Ты уже внутри банка. Майкл, Тревор и Брэд держат зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к массивной двери хранилища и нажми «ДЕЙСТВИЕ».','Взорванное хранилище открыто. Забери деньги со стеллажей.','Охранник схватил Майкла и сорвал маску! Ты играешь за Тревора: нажми «ВЫСТРЕЛ».','Майкл свободен. Вместе с Тревором и Брэдом направляйтесь к чёрному выходу.','Брэд устанавливает заряд у двери. Держись подальше — взрыв произойдёт автоматически.','Чёрный выход открыт. Выйди наружу и доберись до фургона.','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Брэд погиб во время отхода. Майкл и Тревор выжили и скрылись.'];
 let hintOverride='';
 const keys={};
-const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false};
+const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false,sprint:false};
 function showToast(t){state.toastText=t;state.toastTimer=2.4;toastEl.textContent=t;toastEl.classList.add('show');}
 function setHint(t){hintOverride=t;hintEl.textContent=t;}
 function setStage(s){state.stage=s;hintOverride='';objectiveEl.textContent=objectives[s];hintEl.textContent=hints[s];const shoot=document.getElementById('shoot');if(shoot)shoot.classList.toggle('visible',s===4);}
@@ -477,7 +479,7 @@ function blockedPlayer(x,z,ignore=null,radius=.43){
   if(z>33.45)return true;
   for(const b of staticColliders){
     if(b.name==='vaultFrame'&&state.vaultOpen)continue;
-    if(b.name==='securityCabinet'&&x<5.4)continue;
+    
     if(circleHitsBox(x,z,radius,b))return true;
   }
   // The vault leaf is a separate moving object, so it needs its own collider.
@@ -594,7 +596,7 @@ function update(dt,now){if(!state.started)return;
   if(state.selectedHero===1&&!state.driving&&state.stage!==4)followHero(state.player,getActiveHero(),0,dt);
   if(!state.brad.dead&&state.stage!==6)followHero(state.brad,getActiveHero(),1,dt);
   for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
-  if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*1.7;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
+  if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=input.sprint||keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*2.15;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
     const v=state.van;let steer=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);steer=Math.max(-1,Math.min(1,steer));let accel=input.gas||keys.KeyW||keys.ArrowUp;let brake=input.brake||keys.KeyS||keys.ArrowDown;if(accel)v.speed+=16.5*dt;else if(brake)v.speed-=23*dt;else v.speed*=Math.max(0,1-1.6*dt);v.speed=Math.max(-7,Math.min(28,v.speed));const ratio=Math.min(1,Math.abs(v.speed)/20);v.yaw=wrapAngle(v.yaw+steer*dt*(.6+ratio*.8)*(v.speed<-.2?-1:1));const dx=Math.sin(v.yaw)*v.speed*dt,dz=Math.cos(v.yaw)*v.speed*dt;const nx=Math.max(-7.2,Math.min(7.2,v.x+dx)),nz=Math.max(-145,Math.min(16.0,v.z+dz));v.x=nx;v.z=nz;
     const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const targetYaw=Math.atan2(tx,tz);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeSpeed=dd>20?13.5:10.2;p.x+=Math.sin(p.yaw)*policeSpeed*dt;p.z+=Math.cos(p.yaw)*policeSpeed*dt;p.x=Math.max(-7,Math.min(7,p.x));if(p.z< -150)p.z=-150;
@@ -830,10 +832,10 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
 }
 let last=0;
 function frame(now){const dt=Math.min(.04,(now-last)/1000||.016);last=now;update(dt,now/1000);render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
-function bindStick(id,key){const el=document.getElementById(id),knob=el.querySelector('.knob');let pointer=null;function set(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=(e.clientX-cx)/(r.width*.34),dy=(cy-e.clientY)/(r.height*.34),l=Math.hypot(dx,dy),k=l>1?1/l:1;input[key].x=dx*k;input[key].y=dy*k;knob.style.transform=`translate(${input[key].x*31}px,${-input[key].y*31}px)`;}el.addEventListener('pointerdown',e=>{pointer=e.pointerId;el.setPointerCapture(pointer);set(e);});el.addEventListener('pointermove',e=>{if(pointer===e.pointerId)set(e);});function release(e){if(pointer===e.pointerId){pointer=null;input[key].x=0;input[key].y=0;knob.style.transform='translate(0,0)';}}el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);}
+function bindStick(id,key){const el=document.getElementById(id),knob=el.querySelector('.knob');let pointer=null;function set(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=(e.clientX-cx)/(r.width*.34),dy=(cy-e.clientY)/(r.height*.34),l=Math.hypot(dx,dy),k=l>1?1/l:1;input[key].x=dx*k;input[key].y=dy*k;knob.style.transform=`translate(${input[key].x*31}px,${-input[key].y*31}px)`;}el.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);set(e);});el.addEventListener('pointermove',e=>{if(pointer===e.pointerId){e.preventDefault();set(e);}});function release(e){if(pointer===e.pointerId){pointer=null;input[key].x=0;input[key].y=0;knob.style.transform='translate(0,0)';}}el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release);}
 bindStick('leftStick','left');bindStick('rightStick','right');
 function bindHold(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;el.classList.add('pressed');el.setPointerCapture(e.pointerId);});const up=()=>{input[key]=false;el.classList.remove('pressed');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
-bindHold('gas','gas');bindHold('brake','brake');
+bindHold('gas','gas');bindHold('brake','brake');bindHold('sprint','sprint');
 function bindTap(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');});el.addEventListener('pointerup',e=>{e.preventDefault();el.classList.remove('pressed');fn();});el.addEventListener('pointercancel',()=>el.classList.remove('pressed'));}
 bindTap('interact',interact);bindTap('vehicle',vehicleAction);bindTap('heroSwitch',switchHero);bindTap('shoot',shootGuard);
 document.querySelectorAll('.heroPick').forEach(button=>{
