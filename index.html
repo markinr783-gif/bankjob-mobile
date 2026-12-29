@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a27">
+<title>Bank Job: Mobile — Browser Test Build</title>
+<style>
+:root{color-scheme:dark;--panel:rgba(9,17,28,.78);--line:rgba(255,255,255,.16);--gold:#e5b85c;--cyan:#62c7d9;--ink:#f4f6fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a27;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#8db0bd,#d7d0bc)}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.22)}
+#mission{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));width:min(430px,calc(100vw - 24px));padding:10px 13px}
+#mission strong{display:block;color:var(--gold);font-size:clamp(12px,2.4vw,16px);letter-spacing:.07em;margin-bottom:4px}
+#objective{font-size:clamp(12px,2.4vw,16px);font-weight:750;line-height:1.25}
+#hint{font-size:clamp(11px,2.1vw,14px);color:#c9d6e4;margin-top:5px;line-height:1.25;min-height:17px}
+#status{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));padding:9px 12px;text-align:right;min-width:110px}
+#speed{font-size:clamp(17px,3vw,24px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+#mode{font-size:10px;letter-spacing:.15em;color:var(--cyan);font-weight:800}
+#heroName{font-size:10px;letter-spacing:.12em;color:var(--gold);font-weight:900;margin-top:4px}
+#controls{position:absolute;inset:0;pointer-events:none}
+.stick{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));width:clamp(112px,24vw,168px);height:clamp(112px,24vw,168px);border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(8,15,24,.25);pointer-events:auto;touch-action:none;box-shadow:inset 0 0 28px rgba(0,0,0,.22)}
+#leftStick{left:clamp(14px,4vw,38px)}#rightStick{right:clamp(132px,18vw,200px)}
+.knob{position:absolute;width:39%;height:39%;left:30.5%;top:30.5%;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(210,228,244,.68);box-shadow:0 4px 15px rgba(0,0,0,.3);pointer-events:none}
+.actionGroup{position:absolute;right:clamp(14px,4vw,38px);bottom:calc(195px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
+.pedalGroup{position:absolute;right:clamp(14px,4vw,38px);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto;transform:translateY(-2px)}
+.controlBtn{min-width:66px;min-height:54px;padding:8px 10px;border-radius:14px;background:rgba(8,15,24,.78);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:clamp(10px,2vw,13px);font-weight:850;letter-spacing:.04em;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.controlBtn:active,.controlBtn.pressed{background:rgba(220,164,72,.92);color:#111}
+#gas,#brake{min-width:62px;min-height:62px;border-radius:50%;font-size:12px}
+#brake{background:rgba(126,46,43,.78)}#gas{background:rgba(30,104,75,.8)}
+#topActions{position:absolute;left:12px;bottom:calc(13px + env(safe-area-inset-bottom));display:flex;gap:7px;pointer-events:auto}
+.smallBtn{padding:8px 10px;border-radius:10px;background:rgba(8,15,24,.68);border:1px solid var(--line);color:#eaf1f8;font-size:11px;font-weight:700;touch-action:manipulation}
+#startScreen{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,rgba(8,15,25,.86),rgba(17,35,49,.78));padding:22px;z-index:5}
+#startCard{width:min(520px,100%);padding:24px;border-radius:20px;background:#111e2c;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.42)}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:900}
+h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:-.04em}
+.sub{color:#b7c7d9;font-size:14px;line-height:1.45;margin:10px 0 18px}
+#startBtn{width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(120deg,#e7bd69,#cf9140);color:#1a1b1b;font-size:15px;font-weight:950;letter-spacing:.09em}
+#help{color:#93a9bf;font-size:11px;line-height:1.5;margin-top:13px}
+#toast{position:absolute;left:50%;bottom:calc(192px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 13px;background:rgba(4,11,19,.78);border:1px solid var(--line);border-radius:11px;font-size:12px;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+@media (orientation:portrait){#mission{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}#status{top:105px}#controls{opacity:.94}#rightStick{right:14px;bottom:calc(160px + env(safe-area-inset-bottom))}.actionGroup{right:14px;bottom:calc(280px + env(safe-area-inset-bottom))}#toast{bottom:calc(178px + env(safe-area-inset-bottom))}}
+@media (max-height:430px){.stick{width:108px;height:108px}.actionGroup{bottom:calc(136px + env(safe-area-inset-bottom))}.controlBtn{min-height:44px}.pedalGroup{bottom:calc(10px + env(safe-area-inset-bottom))}#gas,#brake{min-height:52px;min-width:52px}#toast{bottom:145px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="3D game scene"></canvas>
+<div id="hud">
+  <div id="mission" class="panel"><strong>BANK JOB / ГЛАВА 01</strong><div id="objective">МИССИЯ: Доберись до банка</div><div id="hint">Найди вход в банк и двигайся по улице.</div></div>
+  <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАКС</div></div>
+  <div id="controls">
+    <div id="leftStick" class="stick"><div class="knob"></div></div>
+    <div id="rightStick" class="stick"><div class="knob"></div></div>
+    <div class="actionGroup"><button id="interact" class="controlBtn">ДЕЙСТВИЕ</button><button id="vehicle" class="controlBtn">МАШИНА</button><button id="heroSwitch" class="controlBtn">СМЕНА</button></div>
+    <div class="pedalGroup"><button id="brake" class="controlBtn">ТОРМОЗ</button><button id="gas" class="controlBtn">ГАЗ</button></div>
+    <div id="topActions"><button id="restart" class="smallBtn">↻ ЗАНОВО</button><button id="sound" class="smallBtn">ЗВУК: ВЫКЛ.</button></div>
+    <div id="toast"></div>
+  </div>
+</div>
+<div id="startScreen">
+  <div id="startCard">
+    <div class="eyebrow">МОБИЛЬНАЯ БРАУЗЕРНАЯ ВЕРСИЯ</div>
+    <h1>BANK JOB</h1>
+    <div style="font-weight:800;color:#dce7f1">Ограбление. Побег. Погоня.</div>
+    <p class="sub">3D-прототип для запуска прямо на Android. Пройди банк, открой хранилище, забери фургон и оторвись от полиции.</p>
+    <button id="startBtn">НАЧАТЬ ИГРУ</button>
+    <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, F — машина, Q — следующий герой, 1/2/3 — выбрать героя, Shift — бег.</div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const canvas = document.getElementById('game');
+const objectiveEl = document.getElementById('objective');
+const hintEl = document.getElementById('hint');
+const speedEl = document.getElementById('speed');
+const modeEl = document.getElementById('mode');
+const heroNameEl = document.getElementById('heroName');
+const toastEl = document.getElementById('toast');
+const startScreen = document.getElementById('startScreen');
+const gl = canvas.getContext('webgl', {antialias:false, alpha:false, powerPreference:'high-performance'});
+if (!gl) {
+  document.getElementById('startCard').innerHTML = '<div class="eyebrow">НЕ ПОДДЕРЖИВАЕТСЯ</div><h1>WebGL недоступен</h1><p class="sub">Открой игру в актуальном Chrome и включи аппаратное ускорение графики.</p>';
+  return;
+}
+const vertexSource = `
+attribute vec3 aPosition;
+attribute vec3 aNormal;
+uniform mat4 uMvp;
+uniform mat4 uModel;
+varying vec3 vNormal;
+void main(){vNormal=normalize(mat3(uModel)*aNormal);gl_Position=uMvp*vec4(aPosition,1.0);}`;
+const fragmentSource = `
+precision mediump float;
+uniform vec3 uColor;
+uniform vec3 uLight;
+varying vec3 vNormal;
+void main(){float d=max(dot(normalize(vNormal),normalize(uLight)),0.0);float l=0.38+0.62*d;gl_FragColor=vec4(uColor*l,1.0);}`;
+function compile(type, source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const loc={pos:gl.getAttribLocation(program,'aPosition'),normal:gl.getAttribLocation(program,'aNormal'),mvp:gl.getUniformLocation(program,'uMvp'),model:gl.getUniformLocation(program,'uModel'),color:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLight')};
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.clearColor(.55,.69,.74,1);gl.uniform3f(loc.light,-.35,.86,.38);
+function meshData(vertices,indices){const vao=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {vbo:vao,ibo,count:indices.length};}
+function makeCube(){const v=[],idx=[];const faces=[[[0,0,1],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[[0,0,-1],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[[1,0,0],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[[-1,0,0],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[[0,1,0],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[[0,-1,0],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]];for(const f of faces){const base=v.length/6;for(let i=1;i<5;i++){const p=f[i];v.push(p[0],p[1],p[2],f[0][0],f[0][1],f[0][2]);}idx.push(base,base+1,base+2,base,base+2,base+3);}return meshData(v,idx);}
+function makeSphere(rows=12,cols=16){const v=[],idx=[];for(let y=0;y<=rows;y++){const p=y*Math.PI/rows;for(let x=0;x<=cols;x++){const t=x*2*Math.PI/cols;const nx=Math.sin(p)*Math.cos(t),ny=Math.cos(p),nz=Math.sin(p)*Math.sin(t);v.push(nx*.5,ny*.5,nz*.5,nx,ny,nz);}}for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const a=y*(cols+1)+x,b=a+cols+1;idx.push(a,a+1,b,a+1,b+1,b);}return meshData(v,idx);}
+function makeCylinder(segments=16){const v=[],idx=[];for(let i=0;i<=segments;i++){const a=i*2*Math.PI/segments,x=Math.cos(a)*.5,z=Math.sin(a)*.5;v.push(x,-.5,z,x,0,z,x,.5,z,x,0,z);}for(let i=0;i<segments;i++){const a=i*4,b=a+4;idx.push(a,a+1,b,a+1,b+1,b,a+1,a+2,b+1,a+2,b+2,b+1);}return meshData(v,idx);}
+const meshes={cube:makeCube(),sphere:makeSphere(),cylinder:makeCylinder()};
+const projection=new Float32Array(16),view=new Float32Array(16),model=new Float32Array(16),tmp=new Float32Array(16),mvp=new Float32Array(16);
+function perspective(out,fovy,aspect,near,far){const f=1/Math.tan(fovy/2),nf=1/(near-far);out.fill(0);out[0]=f/aspect;out[5]=f;out[10]=(far+near)*nf;out[11]=-1;out[14]=2*far*near*nf;}
+function lookAt(out,eye,center,up){let zx=eye[0]-center[0],zy=eye[1]-center[1],zz=eye[2]-center[2];let n=Math.hypot(zx,zy,zz)||1;zx/=n;zy/=n;zz/=n;let xx=up[1]*zz-up[2]*zy,xy=up[2]*zx-up[0]*zz,xz=up[0]*zy-up[1]*zx;n=Math.hypot(xx,xy,xz)||1;xx/=n;xy/=n;xz/=n;let yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;out[0]=xx;out[1]=yx;out[2]=zx;out[3]=0;out[4]=xy;out[5]=yy;out[6]=zy;out[7]=0;out[8]=xz;out[9]=yz;out[10]=zz;out[11]=0;out[12]=-(xx*eye[0]+xy*eye[1]+xz*eye[2]);out[13]=-(yx*eye[0]+yy*eye[1]+yz*eye[2]);out[14]=-(zx*eye[0]+zy*eye[1]+zz*eye[2]);out[15]=1;}
+function multiply(out,a,b){for(let c=0;c<4;c++)for(let r=0;r<4;r++)out[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}
+function modelMatrix(out,p,s,yaw=0){const c=Math.cos(yaw),q=Math.sin(yaw);out[0]=c*s[0];out[1]=0;out[2]=-q*s[0];out[3]=0;out[4]=0;out[5]=s[1];out[6]=0;out[7]=0;out[8]=q*s[2];out[9]=0;out[10]=c*s[2];out[11]=0;out[12]=p[0];out[13]=p[1];out[14]=p[2];out[15]=1;}
+function color(hex){const h=hex.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+function draw(mesh,p,s,hex,yaw=0){modelMatrix(model,p,s,yaw);multiply(tmp,view,model);multiply(mvp,projection,tmp);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ibo);gl.enableVertexAttribArray(loc.pos);gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(loc.model,false,model);gl.uniformMatrix4fv(loc.mvp,false,mvp);const c=color(hex);gl.uniform3f(loc.color,c[0],c[1],c[2]);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0);}
+const C=meshes.cube,S=meshes.sphere,Y=meshes.cylinder;
+const solids=[];
+function box(name,x,y,z,sx,sy,sz,col,yaw=0){solids.push({name,p:[x,y,z],s:[sx,sy,sz],col,yaw,mesh:C});}
+function sphere(name,x,y,z,sx,sy,sz,col){solids.push({name,p:[x,y,z],s:[sx,sy,sz],col,mesh:S});}
+function buildWorld(){
+  box('ground',0,-.55,-30,180,1,230,'#66716e');box('road',0,-.02,-40,15,.12,190,'#252d36');
+  box('sidewalkL',-8.5,.05,-35,2,.22,180,'#b3aa96');box('sidewalkR',8.5,.05,-35,2,.22,180,'#b3aa96');
+  for(let z=20;z>-130;z-=13){box('lane',0,.055,z,.16,.025,5,'#dfcf91');}
+  for(let i=0;i<7;i++){const z=25-i*21;const h=11+(i%3)*3;box('cityL',-17,h/2,z,12,h,15,i%2?'#596a79':'#665f5d');box('cityR',17,h/2,z-7,12,h+2,15,i%2?'#786e63':'#596879');for(let y=3;y<h-1;y+=3)for(let x of [-20,-16,-12]){box('winL',x,y,z-7,.95,1.15,.04,'#86a9ae');}for(let y=3;y<h;y+=3)for(let x of [14,18,22])box('winR',x,y,z-14,.95,1.15,.04,'#8baeb4');}
+  // Bank shell: open front entrance and open roof for visibility.
+  box('bankFloor',0,.02,24,19.5,.24,20,'#bcb6a9');box('bankBack',0,2.8,34,20,5.6,.6,'#a69f91');box('bankLeft',-9.8,2.8,24,.55,5.6,20,'#a69f91');box('bankRight',9.8,2.8,24,.55,5.6,20,'#a69f91');box('frontLeft',-7.35,2.8,14,5,5.6,.6,'#a69f91');box('frontRight',7.35,2.8,14,5,5.6,.6,'#a69f91');box('bankCanopy',0,4.7,13.4,11,.35,2.2,'#263444');box('sign',0,5.35,13.55,5.7,.62,.18,'#1b3d4c');
+  box('doorFrameL',-2.55,1.45,14.05,.14,2.9,.18,'#5e9ba8');box('doorFrameR',2.55,1.45,14.05,.14,2.9,.18,'#5e9ba8');
+  for(let i=0;i<2;i++){const x=-5.4+i*10.8;box('counter',x,.62,25,3.1,1.08,.95,'#4e4b46');box('counterGlass',x,1.62,24.94,3.0,.82,.08,'#7eabb3');box('desk',x,.76,29.3,2.1,.16,1.05,'#62452e');box('monitor',x,1.23,29.45,.72,.72,.12,'#273540');}
+  for(let i=0;i<2;i++){const x=-5.5+i*11;box('bench',x,.55,17.4,2.55,.24,.68,'#454a50');box('benchBack',x,1.0,17.72,2.55,.7,.16,'#3b4149');}
+  box('vaultFrame',0,2.05,32.65,5.8,4.1,.75,'#333b45');box('vaultDoor',0,1.75,32.12,3.8,3.35,.35,'#626c76');box('vaultHandle',1.25,1.75,31.9,.18,.52,.13,'#d7ad55');
+  // Street props and lighting-inspired geometry.
+  for(let i=0;i<8;i++){const z=18-i*17;const x=i%2===0?-10.7:10.7;box('lampPole',x,2.2,z,.12,4.4,.12,'#343c42');box('lampHead',x,4.48,z,.55,.16,.3,'#d3c28e');}
+  for(let i=0;i<7;i++){const z=11-i*18;const x=i%2===0?-12.1:12.1;sphere('treeTop',x,2.2,z,1.5,1.9,1.5,'#526e59');box('treeTrunk',x,.7,z,.3,1.4,.3,'#594635');}
+}
+buildWorld();
+const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:-12,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:18,yaw:0},cameraYaw:0,cameraPitch:.38,selectedHero:0,guard:{x:0,z:19.1,surrendered:false},vaultOpen:false,hostagesFreed:0,hostages:[],crew:[],escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const hostages=[[-5.7,21.7],[5.8,22.1],[7.1,18.5]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
+state.crew=[{x:-4.3,z:9.5,homeX:-4.3,homeZ:9.5,phase:0,tx:-4.3,tz:9.5,next:0},{x:4.4,z:9.1,homeX:4.4,homeZ:9.1,phase:2,tx:4.4,tz:9.1,next:0}];
+const HEROES=[{name:'МАКС',shirt:'#253449'},{name:'ЛЕОН',shirt:'#7b3e38'},{name:'АРТЁМ',shirt:'#4d6549'}];
+function getActiveHero(){return state.selectedHero===0?state.player:state.crew[state.selectedHero-1];}
+function refreshHeroUI(){heroNameEl.textContent=HEROES[state.selectedHero].name;}
+function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[index-1];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
+function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%HEROES.length);}
+const objectives=['МИССИЯ: Доберись до банка','МИССИЯ: Найди охранника','МИССИЯ: Открой хранилище','МИССИЯ: Доберись до фургона','МИССИЯ: Сбрось полицию с хвоста','МИССИЯ ВЫПОЛНЕНА — Команда скрылась!'];
+const hints=['Вход в банк впереди. Двигайся по улице.','Найди охранника в зале и нажми «ДЕЙСТВИЕ».','Подойди к двери хранилища и нажми «ДЕЙСТВИЕ».','Фургон ждёт снаружи. Подойди и нажми «МАШИНА».','Жми «ГАЗ», объезжай препятствия и оторвись от полиции.','Глава 1 завершена. Отличная работа!'];
+let hintOverride='';
+const keys={};
+const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false};
+function showToast(t){state.toastText=t;state.toastTimer=2.4;toastEl.textContent=t;toastEl.classList.add('show');}
+function setHint(t){hintOverride=t;hintEl.textContent=t;}
+function setStage(s){state.stage=s;hintOverride='';objectiveEl.textContent=objectives[s];hintEl.textContent=hints[s];}
+function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
+function wrapAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;}
+function getPlayer(){return state.driving?state.van:getActiveHero();}
+function nearRect(x,z,cx,cz,sx,sz,r=.45){const qx=Math.max(cx-sx/2,Math.min(x,cx+sx/2)),qz=Math.max(cz-sz/2,Math.min(z,cz+sz/2));return Math.hypot(x-qx,z-qz)<r;}
+function blockedPlayer(x,z){
+  // Entrance piers and outer walls.
+  if(z>13.6&&z<14.8&&Math.abs(x)>4.6)return true;
+  if(z>33.2)return true;
+  if(z>14.1&&z<33.2&&Math.abs(x)>9.15)return true;
+  // Interior furniture: leave clear routes around both ends of counters.
+  for(let i=0;i<2;i++){const cx=-5.4+i*10.8;if(nearRect(x,z,cx,25,3.1,1.0,.62))return true;}
+  for(let i=0;i<2;i++){const cx=-5.5+i*11;if(nearRect(x,z,cx,17.45,2.55,.75,.48))return true;}
+  if(!state.vaultOpen&&nearRect(x,z,0,32.2,3.8,.5,.55))return true;
+  return false;
+}
+function movePlayer(dx,dz){const p=getActiveHero();let nx=p.x+dx,nz=p.z+dz;nx=Math.max(-8.9,Math.min(8.9,nx));nz=Math.max(-125,Math.min(33.05,nz));if(!blockedPlayer(nx,p.z))p.x=nx;if(!blockedPlayer(p.x,nz))p.z=nz;}
+function chooseWander(npc,radius){npc.next=performance.now()/1000+2.6+Math.random()*2.2;const a=Math.random()*Math.PI*2,r=Math.random()*radius;npc.tx=npc.homeX+Math.cos(a)*r;npc.tz=npc.homeZ+Math.sin(a)*r;}
+function updateNPC(npc,dt,now,speed,radius){if(!npc.freed&&npc.type==='hostage')return;if(now>npc.next||Math.hypot(npc.tx-npc.x,npc.tz-npc.z)<.25)chooseWander(npc,radius);const dx=npc.tx-npc.x,dz=npc.tz-npc.z,d=Math.hypot(dx,dz);if(d>.01){npc.x+=dx/d*Math.min(d,speed*dt);npc.z+=dz/d*Math.min(d,speed*dt);npc.yaw=Math.atan2(dx,dz);}}
+function followHero(npc,leader,index,dt){const side=index===0?-1.35:1.35,yaw=leader.yaw||0;const tx=leader.x+Math.cos(yaw)*side-Math.sin(yaw)*2.1,tz=leader.z-Math.sin(yaw)*side-Math.cos(yaw)*2.1;const dx=tx-npc.x,dz=tz-npc.z,d=Math.hypot(dx,dz);if(d>1.35){const step=Math.min(d,(d>6?7.2:4.7)*dt);npc.x+=dx/d*step;npc.z+=dz/d*step;npc.yaw=Math.atan2(dx,dz);}else if(d>.15)npc.yaw=Math.atan2(dx,dz);}
+function freeNearestHostage(){let best=null,bestD=2.9;for(const h of state.hostages){if(h.freed)continue;const d=dist(getActiveHero(),h);if(d<bestD){best=h;bestD=d;}}if(!best)return false;best.freed=true;best.homeX=best.x+((Math.random()-.5)*2);best.homeZ=best.z+6+Math.random()*3;best.tx=best.homeX;best.tz=best.homeZ;state.hostagesFreed++;showToast('Заложник освобождён ('+state.hostagesFreed+'/3)');if(state.hostagesFreed===3)setHint('Все заложники освобождены. Теперь к фургону!');else setHint('Заложник освобождён. Освободи остальных или двигайся к хранилищу.');return true;}
+function interact(){if(!state.started)return;if(state.driving){showToast('Ты уже за рулём. Используй «МАШИНА», чтобы выйти.');return;}const p=getActiveHero();if(state.stage>=1&&freeNearestHostage())return;if(state.stage===1&&Math.hypot(p.x-state.guard.x,p.z-state.guard.z)<3.7){state.guard.surrendered=true;setStage(2);showToast('Охранник сдался. Путь к хранилищу открыт.');return;}if(state.stage===2&&Math.hypot(p.x,p.z-32.0)<4.2){state.vaultOpen=true;setStage(3);showToast('Хранилище открыто! Команда, к фургону.');return;}if(state.stage===3&&dist(p,state.van)<4.5){enterVan();return;}showToast(state.stage===1?'Подойди ближе к охраннику.':state.stage===2?'Подойди к двери хранилища.':'Рядом нет объекта для действия.');}
+function enterVan(){if(state.stage!==3||dist(getActiveHero(),state.van)>4.5)return;state.driving=true;state.van.speed=0;state.police.x=0;state.police.z=18;state.police.yaw=0;setStage(4);modeEl.textContent='ЗА РУЛЁМ';showToast('Полиция заметила фургон! Уходи от погони.');}
+function exitVan(){if(!state.driving)return;state.driving=false;const p=getActiveHero();p.x=state.van.x+Math.cos(state.van.yaw)*2.1;p.z=state.van.z-Math.sin(state.van.yaw)*2.1;p.yaw=state.van.yaw;modeEl.textContent='ПЕШКОМ';state.van.speed=0;showToast('Ты вышел из фургона.');}
+function vehicleAction(){if(state.driving){exitVan();return;}if((state.stage===3||state.stage===4)&&dist(getActiveHero(),state.van)<4.5){if(state.stage===3){enterVan();return;}state.driving=true;state.van.speed=0;modeEl.textContent='ЗА РУЛЁМ';showToast('Ты снова за рулём. Продолжай уходить от полиции.');return;}if(state.stage<3)showToast('Сначала выполни задание в банке.');else showToast('Подойди ближе к фургону.');}
+function update(dt,now){if(!state.started)return;
+  if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
+  for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),i,dt);}
+  for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
+  if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*1.7;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0&&p.z>11.7&&Math.abs(p.x)<4.8){setStage(1);showToast('Вы внутри банка. Найди охранника.');}}
+  else{
+    const v=state.van;let steer=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);steer=Math.max(-1,Math.min(1,steer));let accel=input.gas||keys.KeyW||keys.ArrowUp;let brake=input.brake||keys.KeyS||keys.ArrowDown;if(accel)v.speed+=16.5*dt;else if(brake)v.speed-=23*dt;else v.speed*=Math.max(0,1-1.6*dt);v.speed=Math.max(-7,Math.min(28,v.speed));const ratio=Math.min(1,Math.abs(v.speed)/20);v.yaw=wrapAngle(v.yaw+steer*dt*(.6+ratio*.8)*(v.speed<-.2?-1:1));const dx=Math.sin(v.yaw)*v.speed*dt,dz=Math.cos(v.yaw)*v.speed*dt;const nx=Math.max(-7.2,Math.min(7.2,v.x+dx)),nz=Math.max(-145,Math.min(16.0,v.z+dz));v.x=nx;v.z=nz;
+    const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const targetYaw=Math.atan2(tx,tz);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeSpeed=dd>20?13.5:10.2;p.x+=Math.sin(p.yaw)*policeSpeed*dt;p.z+=Math.cos(p.yaw)*policeSpeed*dt;p.x=Math.max(-7,Math.min(7,p.x));if(p.z< -150)p.z=-150;
+    const separation=dist(v,p);if(v.z< -62&&separation>26){state.escapeTimer+=dt;if(state.escapeTimer>2.8){setStage(5);state.driving=false;state.van.speed=0;modeEl.textContent='ВЫПОЛНЕНО';showToast('Погоня закончена! Команда скрылась.');}}else state.escapeTimer=0;
+  }
+  const speed=state.driving?Math.abs(state.van.speed)*7:0;speedEl.textContent=Math.round(speed)+' км/ч';if(state.stage!==4&&state.stage!==5)modeEl.textContent='ПЕШКОМ';
+  if(!hintOverride&&hintEl.textContent!==hints[state.stage])hintEl.textContent=hints[state.stage];
+}
+function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){const t=performance.now()/1000;const bob=Math.sin(t*5+phase)*.045;const walk=Math.sin(t*5+phase)*.42;draw(C,[x,1.02+bob,z],[.58,.78,.34],shirt,yaw);draw(S,[x,1.88+bob,z+.035],[.38,.4,.38],'#c99775',yaw);const armAngle=surrender?-1.15:walk*.38;draw(C,[x-.4,1.18+bob,z],[.2,.68,.22],shirt,yaw+armAngle);draw(C,[x+.4,1.18+bob,z],[.2,.68,.22],shirt,yaw-armAngle);draw(C,[x-.17,.42+bob,z],[.22,.72,.25],'#222a31',yaw+walk*.35);draw(C,[x+.17,.42+bob,z],[.22,.72,.25],'#252d35',yaw-walk*.35);if(role==='robber'){draw(C,[x,1.89+bob,z+.23],[.55,.16,.13],'#1b2028',yaw);}if(role==='guard'){draw(C,[x,2.16+bob,z],[.62,.14,.5],'#20364c',yaw);}}
+function drawVan(){const v=state.van;const x=v.x,z=v.z,yaw=v.yaw;draw(C,[x,.55,z],[2.0,.9,4.35],'#d2d7d2',yaw);draw(C,[x,1.23,z-.12],[1.82,.92,2.25],'#7e9da7',yaw);draw(C,[x,1.29,z+.92],[1.5,.72,.12],'#425966',yaw);draw(C,[x,1.28,z-1.13],[1.5,.68,.12],'#344653',yaw);draw(C,[x-.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x+.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x-.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);draw(C,[x+.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.98:.98),wz=z+(i<2?1.35:-1.35);draw(Y,[wx,.37,wz],[.42,.72,.42],'#181c22',yaw+(i<2?Math.max(-.3,Math.min(.3,input.left.x*.35)):0)+Math.PI/2);draw(Y,[wx,.37,wz],[.2,.75,.2],'#68727a',yaw+Math.PI/2);}}
+function drawPolice(){const p=state.police,x=p.x,z=p.z,y=p.yaw;draw(C,[x,.48,z],[1.96,.78,4.15],'#18365b',y);draw(C,[x,1.05,z-.1],[1.55,.67,1.95],'#73909e',y);draw(C,[x-.38,1.48,z-.1],[.42,.17,.34],'#d94745',y);draw(C,[x+.38,1.48,z-.1],[.42,.17,.34],'#3e82e0',y);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.94:.94),wz=z+(i<2?1.2:-1.2);draw(Y,[wx,.32,wz],[.42,.68,.42],'#171b20',y+Math.PI/2);}}
+function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(1.5,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);gl.viewport(0,0,canvas.width,canvas.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);perspective(projection,Math.PI/3,canvas.width/canvas.height,.1,240);
+  const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:8.6;const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
+  for(const o of solids)draw(o.mesh,o.p,o.s,o.col,o.yaw||0);
+  // Crew members outside the bank.
+  for(let i=0;i<state.crew.length;i++){if(i+1===state.selectedHero)continue;const n=state.crew[i];drawHuman(n.x,n.z,n.yaw||0,HEROES[i+1].shirt,i*2,'robber');}
+  // Bank staff and hostages.
+  drawHuman(state.guard.x,state.guard.z,state.guard.surrendered?0:Math.PI,'#25425d',1,'guard',state.guard.surrendered);
+  for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'person');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
+  if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,'robber');}
+  drawVan();if(state.stage>=4)drawPolice();
+  // Lightweight reticle.
+}
+let last=0;
+function frame(now){const dt=Math.min(.04,(now-last)/1000||.016);last=now;update(dt,now/1000);render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+function bindStick(id,key){const el=document.getElementById(id),knob=el.querySelector('.knob');let pointer=null;function set(e){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=(e.clientX-cx)/(r.width*.34),dy=(cy-e.clientY)/(r.height*.34),l=Math.hypot(dx,dy),k=l>1?1/l:1;input[key].x=dx*k;input[key].y=dy*k;knob.style.transform=`translate(${input[key].x*31}px,${-input[key].y*31}px)`;}el.addEventListener('pointerdown',e=>{pointer=e.pointerId;el.setPointerCapture(pointer);set(e);});el.addEventListener('pointermove',e=>{if(pointer===e.pointerId)set(e);});function release(e){if(pointer===e.pointerId){pointer=null;input[key].x=0;input[key].y=0;knob.style.transform='translate(0,0)';}}el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);}
+bindStick('leftStick','left');bindStick('rightStick','right');
+function bindHold(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;el.classList.add('pressed');el.setPointerCapture(e.pointerId);});const up=()=>{input[key]=false;el.classList.remove('pressed');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);}
+bindHold('gas','gas');bindHold('brake','brake');
+function bindTap(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');});el.addEventListener('pointerup',e=>{e.preventDefault();el.classList.remove('pressed');fn();});el.addEventListener('pointercancel',()=>el.classList.remove('pressed'));}
+bindTap('interact',interact);bindTap('vehicle',vehicleAction);bindTap('heroSwitch',switchHero);
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);if(!e.repeat&&e.code==='Digit3')selectHero(2);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
+refreshHeroUI();
+document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Команда на месте. Доберись до банка. Переключайся между героями кнопкой «СМЕНА».');});
+document.getElementById('restart').addEventListener('click',()=>{location.reload();});
+document.getElementById('sound').addEventListener('click',()=>{showToast('Звуковая система пока отключена.');});
+window.addEventListener('contextmenu',e=>e.preventDefault());
+window.__game={state,interact,vehicleAction,getState:()=>({stage:state.stage,driving:state.driving,player:{...state.player},van:{...state.van},police:{...state.police},hostagesFreed:state.hostagesFreed,gl:!!gl})};
+})();
+</script>
+</body>
+</html>
