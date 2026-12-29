@@ -3,5 +3,21 @@
   "EngineAssociation": "5.9",
   "Category": "Games",
   "Description": "Bad Thef Auto - third-person bank heist prologue",
-  "Modules": [{"Name":"BadThefAuto","Type":"Runtime","LoadingPhase":"Default"}]
+  "Modules": [
+    {
+      "Name": "BadThefAuto",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    }
+  ]
 }
