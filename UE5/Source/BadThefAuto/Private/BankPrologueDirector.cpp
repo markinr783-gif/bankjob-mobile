@@ -220,7 +220,8 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
         case EPrologueBeat::BradAtRearExit:
             if (IsNear(InteractingCharacter, RearExitTarget, 420.0f))
             {
-                if (Brad) Brad->SetPose(EHeistPose::Binding);
+                if (Brad) Brad->SetPose(EHeistPose::Planting);
+                if (ChargeProp) ChargeProp->SetVisibility(true, true);
                 SetBeat(
                     EPrologueBeat::BradAtRearExit,
                     TEXT("БРЭД У ЧЁРНОГО ВЫХОДА"),
