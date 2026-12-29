@@ -193,7 +193,13 @@ function buildWorld(){
 
   // Modern bank lobby: stone floor, side/back walls and open camera-friendly ceiling.
   box('bankFloor',0,.02,24,19.5,.24,20,'#bcb6a9');
-  box('bankBack',0,2.8,34,20,5.6,.6,'#a69f91');
+  box('bankBackLeft',-3.03,2.8,34,13.95,5.6,.6,'#a69f91');
+  box('bankBackRight',8.28,2.8,34,3.45,5.6,.6,'#a69f91');
+  box('staffDoorFrameL',4.02,1.5,33.62,.16,3.0,.3,'#454e55');
+  box('staffDoorFrameR',6.48,1.5,33.62,.16,3.0,.3,'#454e55');
+  box('staffDoorHeader',5.25,3.02,33.62,2.6,.18,.3,'#515a60');
+  box('staffDoorSign',5.25,3.32,33.43,1.25,.25,.08,'#9b3933');
+  box('staffDoor',5.25,1.5,33.65,2.38,2.86,.14,'#42535a');
   box('bankLeft',-9.8,2.8,24,.55,5.6,20,'#a69f91');
   // Right-side wall is split around the service exit.
   box('bankRightFront',9.8,2.8,16.3,.55,5.6,7.2,'#a69f91');
@@ -405,7 +411,7 @@ buildWorld();
 // This prevents the visual furniture/walls from being non-solid decorations.
 const staticColliders=solids.filter(o=>{
   const n=o.name||'';
-  if(/ground|road|lane|sidewalk|bankFloor|tileJoint|floorInlay|floorBorder|walkwayRunner|ceiling|brand|pixel|entranceGlass|doorPull|sign|light|window|screen|monitor|keyboard|paper|magazine|clock|camera|mullion|panel|glow|joint|rope|bolt|radial|wheel|rim|threshold|warning|cap|goldBand|brassTrim|drawer|leg|plantLeaf|treeTop|winL|winR|lampHead|plantL|plantR|atmDisplay|atmScreen|atmKeypad|atmSlot|atmLed|tellerLamp|vaultHinge|vaultRadial|vaultBolt|vaultWheel|queuePostCap/i.test(n))return false;
+  if(/ground|road|lane|sidewalk|bankFloor|tileJoint|floorInlay|floorBorder|walkwayRunner|ceiling|brand|pixel|entranceGlass|doorPull|sign|light|window|screen|monitor|keyboard|paper|magazine|clock|camera|mullion|panel|glow|joint|rope|bolt|radial|wheel|rim|threshold|warning|cap|goldBand|brassTrim|drawer|leg|plantLeaf|treeTop|winL|winR|lampHead|plantL|plantR|atmDisplay|atmScreen|atmKeypad|atmSlot|atmLed|tellerLamp|vaultHinge|vaultRadial|vaultBolt|vaultWheel|queuePostCap|staffDoor/i.test(n))return false;
   const bottom=o.p[1]-o.s[1]/2,top=o.p[1]+o.s[1]/2;
   return top>.28&&bottom<1.78&&o.s[0]>.09&&o.s[2]>.09;
 }).map(o=>({x:o.p[0],z:o.p[2],hx:o.s[0]/2,hz:o.s[2]/2,y:o.p[1],hy:o.s[1]/2,yaw:o.yaw||0,name:o.name}));
@@ -437,8 +443,8 @@ function batchStaticWorld(){
  }));
 }
 const renderSolids=batchStaticWorld();
-const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:8.45,z:27.15,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,vaultBlastTimer:0,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,backBlastLastCount:4,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
-const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
+const state={stage:0,started:false,driving:false,introBeat:0,introTimer:0,actionPose:'',actionHeroIndex:-1,hostageDown:false,staffDoorOpened:false,guardKnocked:false,guardBound:false,michaelAimingWorkers:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:5.25,z:31.15,surrendered:false,down:false,bound:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,vaultBlastTimer:0,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,backBlastLastCount:4,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:-4.55,z:22.9,yaw:-1.0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const hostages=[[-5.65,24.0],[-5.4,26.4],[5.4,26.4]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
 const HEROES=[{name:'МАЙКЛ',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'}];
 function getActiveHero(){return state.selectedHero===0?state.player:state.crew[0];}
