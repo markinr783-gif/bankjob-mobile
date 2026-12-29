@@ -6,6 +6,7 @@
 #include "HeistGameMode.generated.h"
 
 class ABankPrologueDirector;
+class AHeistVanPawn;
 
 UCLASS()
 class BADTHEFAUTO_API ABadThefAutoGameMode : public AGameModeBase
@@ -18,6 +19,9 @@ public:
 
     void SwitchHero();
     void PossessRole(EHeistRole Role);
+    void EnterVan(AHeistCharacter* Driver);
+    void ExitVan();
+    AHeistVanPawn* GetVan() const { return Van; }
     ABankPrologueDirector* GetDirector() const { return Director; }
     FString GetObjective() const;
     FString GetHint() const;
@@ -35,6 +39,12 @@ private:
 
     UPROPERTY()
     TObjectPtr<ABankPrologueDirector> Director;
+
+    UPROPERTY()
+    TObjectPtr<AHeistVanPawn> Van;
+
+    UPROPERTY()
+    TObjectPtr<AHeistCharacter> VehicleDriver;
 
     AHeistCharacter* SpawnCharacter(EHeistRole Role, const FVector& Location);
 };
