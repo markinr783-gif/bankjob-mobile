@@ -141,7 +141,8 @@ UStaticMeshComponent* AHeistCharacter::AddVisualPart(
     UStaticMeshComponent* Part = NewObject<UStaticMeshComponent>(this, FName(PartName));
     Part->SetupAttachment(GetCapsuleComponent());
     Part->SetStaticMesh(bUseSphere ? SphereMesh : (bUseCylinder ? CylinderMesh : CubeMesh));
-    Part->SetRelativeLocation(RelativeLocation);
+    // ACharacter's capsule origin is at mid-height; visual asset coordinates use feet as origin.
+    Part->SetRelativeLocation(RelativeLocation + FVector(0.0f, 0.0f, -92.0f));
     Part->SetRelativeScale3D(DimensionsCm / 100.0f);
     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Part->SetGenerateOverlapEvents(false);
@@ -323,17 +324,17 @@ void AHeistCharacter::ApplyPose()
 
     if (TorsoPart)
     {
-        TorsoPart->SetRelativeLocation(FVector(0, 0, 112));
+        TorsoPart->SetRelativeLocation(FVector(0, 0, 20));
         TorsoPart->SetRelativeRotation(FRotator::ZeroRotator);
     }
     if (PelvisPart)
     {
-        PelvisPart->SetRelativeLocation(FVector(0, 0, 72));
+        PelvisPart->SetRelativeLocation(FVector(0, 0, -20));
         PelvisPart->SetRelativeRotation(FRotator::ZeroRotator);
     }
     if (HeadPart)
     {
-        HeadPart->SetRelativeLocation(FVector(0, 0, 177));
+        HeadPart->SetRelativeLocation(FVector(0, 0, 85));
         HeadPart->SetRelativeRotation(FRotator::ZeroRotator);
     }
 
@@ -385,12 +386,12 @@ void AHeistCharacter::ApplyPose()
         case EHeistPose::Bound:
             if (TorsoPart)
             {
-                TorsoPart->SetRelativeLocation(FVector(0, 0, 48));
+                TorsoPart->SetRelativeLocation(FVector(0, 0, -44));
                 TorsoPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
             }
             if (PelvisPart)
             {
-                PelvisPart->SetRelativeLocation(FVector(-8, 0, 29));
+                PelvisPart->SetRelativeLocation(FVector(-8, 0, -63));
                 PelvisPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
             }
             for (int32 Index = 0; Index < HeadParts.Num() && Index < HeadPartBaseTransforms.Num(); ++Index)
@@ -412,7 +413,7 @@ void AHeistCharacter::ApplyPose()
                 {
                     if (LegParts[Index])
                     {
-                        LegParts[Index]->SetRelativeLocation(FVector(-12.0f, Index % 2 == 0 ? -15.0f : 15.0f, 30.0f - Index * 2.0f));
+                        LegParts[Index]->SetRelativeLocation(FVector(-12.0f, Index % 2 == 0 ? -15.0f : 15.0f, -62.0f - Index * 2.0f));
                         LegParts[Index]->SetRelativeRotation(FRotator(-80.0f, 0.0f, 0.0f));
                     }
                 }
