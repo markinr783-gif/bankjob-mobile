@@ -5,6 +5,7 @@
 #include "HeistPoliceCar.generated.h"
 
 class AHeistVanPawn;
+class UBoxComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
@@ -23,6 +24,9 @@ public:
     void Deactivate();
 
 private:
+    UPROPERTY(VisibleAnywhere, Category="Police")
+    TObjectPtr<UBoxComponent> CollisionBody;
+
     UPROPERTY(VisibleAnywhere, Category="Police")
     TObjectPtr<UStaticMeshComponent> Body;
 
