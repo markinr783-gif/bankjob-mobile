@@ -20,7 +20,7 @@ void UHeistTouchWidget::NativeOnInitialized()
         FVector2D(-18.0f, -282.0f), FLinearColor(0.10f, 0.19f, 0.28f, 0.92f))
         ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnInteractClicked);
 
-    AddControlButton(TEXT("FireButton"), FText::FromString(TEXT("ДЕЙСТВИЕ ТРЕВОРА")),
+    AddControlButton(TEXT("FireButton"), FText::FromString(TEXT("ВЫСТРЕЛ")),
         FVector2D(-172.0f, -282.0f), FLinearColor(0.48f, 0.10f, 0.10f, 0.94f))
         ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnFireClicked);
 
