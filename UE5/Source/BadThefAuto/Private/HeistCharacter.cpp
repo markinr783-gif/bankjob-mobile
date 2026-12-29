@@ -13,6 +13,7 @@
 AHeistCharacter::AHeistCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 
     GetCapsuleComponent()->InitCapsuleSize(42.0f, 92.0f);
     GetCapsuleComponent()->SetCollisionProfileName(TEXT("Pawn"));
@@ -127,8 +128,11 @@ void AHeistCharacter::RebuildVisuals()
     VisualParts.Reset();
     ArmParts.Reset();
     TorsoPart = nullptr;
+    HeadPart = nullptr;
+    PelvisPart = nullptr;
+    MaskPart = nullptr;
 
-    FLinearColor Shirt(0.08f, 0.12f, 0.19f);
+    FLinearColor Shirt(0.055f, 0.075f, 0.12f);
     FLinearColor Pants(0.035f, 0.045f, 0.065f);
     FLinearColor Skin(0.62f, 0.39f, 0.26f);
     FLinearColor Hair(0.075f, 0.055f, 0.045f);
@@ -159,60 +163,82 @@ void AHeistCharacter::RebuildVisuals()
         Pants = FLinearColor(0.12f, 0.14f, 0.17f);
     }
 
-    TorsoPart = AddVisualPart(TEXT("Torso"), FVector(0, 0, 112), FVector(56, 34, 72), Shirt);
-    AddVisualPart(TEXT("Pelvis"), FVector(0, 0, 72), FVector(48, 32, 24), Pants);
+    // Unreal forward is +X. Facial features and clothing fronts are placed on +X.
+    TorsoPart = AddVisualPart(TEXT("Torso"), FVector(0, 0, 112), FVector(34, 56, 72), Shirt);
+    PelvisPart = AddVisualPart(TEXT("Pelvis"), FVector(0, 0, 72), FVector(34, 48, 24), Pants);
     AddVisualPart(TEXT("Neck"), FVector(0, 0, 154), FVector(17, 17, 17), Skin, true);
-    AddVisualPart(TEXT("Head"), FVector(0, 0, 177), FVector(34, 32, 39), Skin, true);
-    AddVisualPart(TEXT("Hair"), FVector(0, 0, 195), FVector(35, 33, 15), Hair, true);
+    HeadPart = AddVisualPart(TEXT("Head"), FVector(0, 0, 177), FVector(34, 32, 39), Skin, true);
+    AddVisualPart(TEXT("EarL"), FVector(0, -18, 178), FVector(8, 8, 13), Skin, true);
+    AddVisualPart(TEXT("EarR"), FVector(0, 18, 178), FVector(8, 8, 13), Skin, true);
+
+    // Eyes, brows and nose face forward, not sideways.
+    AddVisualPart(TEXT("EyeL"), FVector(18, -7, 181), FVector(4, 5, 5), FLinearColor(0.035f, 0.025f, 0.02f), true);
+    AddVisualPart(TEXT("EyeR"), FVector(18, 7, 181), FVector(4, 5, 5), FLinearColor(0.035f, 0.025f, 0.02f), true);
+    AddVisualPart(TEXT("BrowL"), FVector(18, -7, 187), FVector(5, 9, 3), Hair);
+    AddVisualPart(TEXT("BrowR"), FVector(18, 7, 187), FVector(5, 9, 3), Hair);
+    AddVisualPart(TEXT("Nose"), FVector(22, 0, 174), FVector(8, 8, 10), Skin, true);
+    AddVisualPart(TEXT("Mouth"), FVector(18, 0, 163), FVector(4, 10, 3), FLinearColor(0.25f, 0.08f, 0.07f));
 
     if (Role == EHeistRole::Michael)
     {
-        AddVisualPart(TEXT("SuitLapelL"), FVector(-13, 18, 137), FVector(18, 5, 37), FLinearColor(0.12f, 0.17f, 0.25f));
-        AddVisualPart(TEXT("SuitLapelR"), FVector(13, 18, 137), FVector(18, 5, 37), FLinearColor(0.12f, 0.17f, 0.25f));
-        AddVisualPart(TEXT("ShirtFront"), FVector(0, 18, 127), FVector(22, 5, 47), FLinearColor(0.82f, 0.82f, 0.77f));
-        AddVisualPart(TEXT("Tie"), FVector(0, 21, 125), FVector(6, 4, 36), FLinearColor(0.11f, 0.12f, 0.15f));
+        AddVisualPart(TEXT("MichaelHairTop"), FVector(-2, 0, 198), FVector(27, 35, 11), Hair, true);
+        AddVisualPart(TEXT("MichaelSidePart"), FVector(0, -14, 190), FVector(22, 7, 16), Hair);
+        AddVisualPart(TEXT("SuitLapelL"), FVector(19, -13, 137), FVector(7, 17, 37), FLinearColor(0.12f, 0.17f, 0.25f));
+        AddVisualPart(TEXT("SuitLapelR"), FVector(19, 13, 137), FVector(7, 17, 37), FLinearColor(0.12f, 0.17f, 0.25f));
+        AddVisualPart(TEXT("ShirtFront"), FVector(19, 0, 127), FVector(6, 22, 47), FLinearColor(0.82f, 0.82f, 0.77f));
+        AddVisualPart(TEXT("Tie"), FVector(23, 0, 125), FVector(5, 6, 36), FLinearColor(0.11f, 0.12f, 0.15f));
     }
     else if (Role == EHeistRole::Trevor)
     {
-        AddVisualPart(TEXT("TempleHairL"), FVector(-15, 0, 190), FVector(9, 28, 17), Hair);
-        AddVisualPart(TEXT("TempleHairR"), FVector(15, 0, 190), FVector(9, 28, 17), Hair);
-        AddVisualPart(TEXT("Beard"), FVector(0, 16, 158), FVector(24, 11, 12), FLinearColor(0.23f, 0.16f, 0.12f));
-        AddVisualPart(TEXT("TattooL"), FVector(-28, 17, 105), FVector(5, 4, 30), FLinearColor(0.25f, 0.20f, 0.17f));
-        AddVisualPart(TEXT("TattooR"), FVector(28, 17, 105), FVector(5, 4, 30), FLinearColor(0.25f, 0.20f, 0.17f));
+        // Receding hairline, rough beard and tattoo marks.
+        AddVisualPart(TEXT("TrevorTempleL"), FVector(-1, -15, 190), FVector(14, 8, 16), Hair);
+        AddVisualPart(TEXT("TrevorTempleR"), FVector(-1, 15, 190), FVector(14, 8, 16), Hair);
+        AddVisualPart(TEXT("TrevorBackHair"), FVector(-12, 0, 190), FVector(15, 28, 12), Hair);
+        AddVisualPart(TEXT("TrevorBeard"), FVector(17, 0, 159), FVector(13, 22, 13), FLinearColor(0.23f, 0.16f, 0.12f));
+        AddVisualPart(TEXT("TrevorTattooL"), FVector(3, -23, 110), FVector(15, 4, 29), FLinearColor(0.25f, 0.20f, 0.17f));
+        AddVisualPart(TEXT("TrevorTattooR"), FVector(3, 23, 110), FVector(15, 4, 29), FLinearColor(0.25f, 0.20f, 0.17f));
     }
     else if (Role == EHeistRole::Brad)
     {
-        AddVisualPart(TEXT("Vest"), FVector(0, 19, 113), FVector(42, 7, 52), FLinearColor(0.12f, 0.13f, 0.15f));
-        AddVisualPart(TEXT("ShoulderPadL"), FVector(-29, 0, 143), FVector(18, 37, 17), FLinearColor(0.20f, 0.12f, 0.13f));
-        AddVisualPart(TEXT("ShoulderPadR"), FVector(29, 0, 143), FVector(18, 37, 17), FLinearColor(0.20f, 0.12f, 0.13f));
+        AddVisualPart(TEXT("BradCrewCut"), FVector(-3, 0, 199), FVector(24, 31, 8), Hair);
+        AddVisualPart(TEXT("BradVest"), FVector(19, 0, 113), FVector(7, 42, 52), FLinearColor(0.12f, 0.13f, 0.15f));
+        AddVisualPart(TEXT("BradShoulderL"), FVector(0, -30, 143), FVector(26, 17, 18), FLinearColor(0.20f, 0.12f, 0.13f));
+        AddVisualPart(TEXT("BradShoulderR"), FVector(0, 30, 143), FVector(26, 17, 18), FLinearColor(0.20f, 0.12f, 0.13f));
+    }
+    else if (Role == EHeistRole::SecurityGuard)
+    {
+        AddVisualPart(TEXT("GuardCap"), FVector(-2, 0, 204), FVector(27, 35, 9), FLinearColor(0.04f, 0.07f, 0.12f));
+        AddVisualPart(TEXT("Badge"), FVector(19, -10, 136), FVector(4, 9, 12), FLinearColor(0.78f, 0.66f, 0.30f));
     }
 
     for (int32 Side : {-1, 1})
     {
         UStaticMeshComponent* UpperArm = AddVisualPart(
             Side < 0 ? TEXT("UpperArmL") : TEXT("UpperArmR"),
-            FVector(Side * 39, 0, 132), FVector(19, 22, 42), Shirt);
+            FVector(0, Side * 39, 132), FVector(24, 19, 42), Shirt);
         UStaticMeshComponent* Forearm = AddVisualPart(
             Side < 0 ? TEXT("ForearmL") : TEXT("ForearmR"),
-            FVector(Side * 43, 3, 99), FVector(16, 18, 34), Shirt);
+            FVector(7, Side * 43, 99), FVector(21, 17, 34), Shirt);
         ArmParts.Add(UpperArm);
         ArmParts.Add(Forearm);
 
         AddVisualPart(Side < 0 ? TEXT("HandL") : TEXT("HandR"),
-            FVector(Side * 43, 7, 80), FVector(15, 15, 15), Skin, true);
+            FVector(16, Side * 43, 80), FVector(14, 14, 15), Skin, true);
         AddVisualPart(Side < 0 ? TEXT("ThighL") : TEXT("ThighR"),
-            FVector(Side * 15, 0, 52), FVector(23, 27, 44), Pants);
+            FVector(0, Side * 15, 52), FVector(25, 22, 44), Pants);
         AddVisualPart(Side < 0 ? TEXT("ShinL") : TEXT("ShinR"),
-            FVector(Side * 15, 2, 20), FVector(19, 23, 31), Pants);
+            FVector(2, Side * 15, 20), FVector(21, 19, 31), Pants);
         AddVisualPart(Side < 0 ? TEXT("BootL") : TEXT("BootR"),
-            FVector(Side * 15, 13, 7), FVector(24, 39, 13), FLinearColor(0.025f, 0.025f, 0.03f));
+            FVector(13, Side * 15, 7), FVector(38, 22, 13), FLinearColor(0.025f, 0.025f, 0.03f));
     }
 
-    if (Role == EHeistRole::SecurityGuard)
+    if (Role == EHeistRole::Michael || Role == EHeistRole::Trevor || Role == EHeistRole::Brad)
     {
-        AddVisualPart(TEXT("GuardCap"), FVector(0, 0, 205), FVector(39, 34, 9), FLinearColor(0.04f, 0.07f, 0.12f));
-        AddVisualPart(TEXT("Badge"), FVector(12, 19, 136), FVector(9, 4, 12), FLinearColor(0.78f, 0.66f, 0.30f));
+        MaskPart = AddVisualPart(TEXT("RobberyMask"), FVector(22, 0, 181),
+            FVector(5, 28, 14), FLinearColor(0.015f, 0.018f, 0.022f));
+        MaskPart->SetVisibility(bMaskVisible, true);
     }
+    ApplyPose();
 }
 
 void AHeistCharacter::SetPose(EHeistPose NewPose)
@@ -221,28 +247,51 @@ void AHeistCharacter::SetPose(EHeistPose NewPose)
     ApplyPose();
 }
 
+void AHeistCharacter::SetMaskVisible(bool bVisible)
+{
+    bMaskVisible = bVisible;
+    if (MaskPart) MaskPart->SetVisibility(bVisible, true);
+}
+
 void AHeistCharacter::ApplyPose()
 {
     for (UStaticMeshComponent* Arm : ArmParts)
     {
         if (Arm) Arm->SetRelativeRotation(FRotator::ZeroRotator);
     }
+
+    if (TorsoPart)
+    {
+        TorsoPart->SetRelativeLocation(FVector(0, 0, 112));
+        TorsoPart->SetRelativeRotation(FRotator::ZeroRotator);
+    }
+    if (PelvisPart)
+    {
+        PelvisPart->SetRelativeLocation(FVector(0, 0, 72));
+        PelvisPart->SetRelativeRotation(FRotator::ZeroRotator);
+    }
+    if (HeadPart)
+    {
+        HeadPart->SetRelativeLocation(FVector(0, 0, 177));
+        HeadPart->SetRelativeRotation(FRotator::ZeroRotator);
+    }
+
     if (ArmParts.Num() < 4) return;
 
     switch (Pose)
     {
         case EHeistPose::Threatening:
         case EHeistPose::Aiming:
-            ArmParts[0]->SetRelativeRotation(FRotator(-48.0f, 0.0f, -24.0f));
-            ArmParts[1]->SetRelativeRotation(FRotator(-38.0f, 0.0f, -12.0f));
-            ArmParts[2]->SetRelativeRotation(FRotator(-48.0f, 0.0f, 24.0f));
-            ArmParts[3]->SetRelativeRotation(FRotator(-38.0f, 0.0f, 12.0f));
+            ArmParts[0]->SetRelativeRotation(FRotator(-45.0f, 0.0f, -22.0f));
+            ArmParts[1]->SetRelativeRotation(FRotator(-35.0f, 0.0f, -10.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(-45.0f, 0.0f, 22.0f));
+            ArmParts[3]->SetRelativeRotation(FRotator(-35.0f, 0.0f, 10.0f));
             break;
         case EHeistPose::HandsUp:
-            ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -145.0f));
-            ArmParts[1]->SetRelativeRotation(FRotator(0.0f, 0.0f, -145.0f));
-            ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 145.0f));
-            ArmParts[3]->SetRelativeRotation(FRotator(0.0f, 0.0f, 145.0f));
+            ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -135.0f));
+            ArmParts[1]->SetRelativeRotation(FRotator(0.0f, 0.0f, -125.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 135.0f));
+            ArmParts[3]->SetRelativeRotation(FRotator(0.0f, 0.0f, 125.0f));
             break;
         case EHeistPose::Knocking:
         case EHeistPose::Striking:
@@ -250,8 +299,8 @@ void AHeistCharacter::ApplyPose()
             ArmParts[1]->SetRelativeRotation(FRotator(-25.0f, 0.0f, -10.0f));
             break;
         case EHeistPose::Calming:
-            ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -100.0f));
-            ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 100.0f));
+            ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -95.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 95.0f));
             break;
         case EHeistPose::Binding:
             ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, 135.0f));
@@ -260,6 +309,30 @@ void AHeistCharacter::ApplyPose()
         case EHeistPose::Grappled:
             ArmParts[0]->SetRelativeRotation(FRotator(-30.0f, 0.0f, -55.0f));
             ArmParts[2]->SetRelativeRotation(FRotator(-30.0f, 0.0f, 55.0f));
+            break;
+        case EHeistPose::Down:
+        case EHeistPose::Bound:
+            if (TorsoPart)
+            {
+                TorsoPart->SetRelativeLocation(FVector(0, 0, 48));
+                TorsoPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
+            }
+            if (PelvisPart)
+            {
+                PelvisPart->SetRelativeLocation(FVector(-8, 0, 29));
+                PelvisPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
+            }
+            if (HeadPart)
+            {
+                HeadPart->SetRelativeLocation(FVector(38, 0, 51));
+            }
+            ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -72.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 72.0f));
+            if (Pose == EHeistPose::Bound)
+            {
+                ArmParts[1]->SetRelativeRotation(FRotator(0.0f, 0.0f, 85.0f));
+                ArmParts[3]->SetRelativeRotation(FRotator(0.0f, 0.0f, -85.0f));
+            }
             break;
         default:
             break;
