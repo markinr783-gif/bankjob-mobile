@@ -1,0 +1,38 @@
+name: Package native Unreal project source
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'UE5/**'
+      - '.github/workflows/package-unreal-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify native Unreal project entry point
+        run: |
+          test -s UE5/BadThefAuto.uproject
+          test -s UE5/Source/BadThefAuto/Private/HeistGameMode.cpp
+          test -s UE5/Source/BadThefAuto/Private/BankPrologueDirector.cpp
+
+      - name: Create source archive
+        run: |
+          zip -r Bad-Thef-Auto-UE5-Source.zip UE5
+          test -s Bad-Thef-Auto-UE5-Source.zip
+
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bad-Thef-Auto-UE5-Project-Source
+          path: Bad-Thef-Auto-UE5-Source.zip
+          if-no-files-found: error
+          retention-days: 30
