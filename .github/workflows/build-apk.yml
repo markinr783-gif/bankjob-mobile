@@ -51,6 +51,13 @@ jobs:
           assert 'data-hero="2"' not in html, "Brad must not be selectable"
           assert "state.brad.dead=true" in html, "Brad's prologue ending is missing"
           assert "МАЙКЛ" in html and "ТРЕВОР" in html, "Playable heroes missing"
+          assert 'id="shoot"' in html and "function shootGuard()" in html, "Trevor rescue action missing"
+          assert "state.cashCollected=true" in html, "Vault cash collection trigger missing"
+          assert "state.michaelMaskRemoved=true" in html, "Michael mask reveal is missing"
+          assert "state.backDoorBlown=true" in html, "Brad's rear-exit blast is missing"
+          assert "state.backBlastTimer" in html and "Дверь выбита!" in html, "Rear-exit countdown or blast sequence missing"
+          assert "Брэд устанавливает заряд" in html, "Brad planting scene is missing"
+          assert "ТРЕВОР: Освободи Майкла!" in html, "Michael hostage mission is missing"
           PY
           node --check /tmp/bad-thef-auto.js
 
