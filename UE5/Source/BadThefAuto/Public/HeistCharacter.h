@@ -8,6 +8,7 @@ class UCameraComponent;
 class USpringArmComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
+class UMaterialInterface;
 
 UENUM(BlueprintType)
 enum class EHeistRole : uint8
@@ -55,6 +56,7 @@ public:
     void SetFollowTarget(AHeistCharacter* NewTarget);
     void SetDowned(bool bIsDown);
     void SetBound(bool bIsBound);
+    void SetGrappled(bool bIsGrappled);
     void SetMaskVisible(bool bVisible);
     void TouchInteract() { Interact(); }
     void TouchFire() { FireAction(); }
@@ -102,6 +104,12 @@ private:
     TObjectPtr<UStaticMesh> SphereMesh;
 
     UPROPERTY()
+    TObjectPtr<UStaticMesh> CylinderMesh;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> BaseShapeMaterial;
+
+    UPROPERTY()
     TObjectPtr<UStaticMeshComponent> TorsoPart;
 
     UPROPERTY()
@@ -122,7 +130,8 @@ private:
         const FVector& RelativeLocation,
         const FVector& DimensionsCm,
         const FLinearColor& Color,
-        bool bUseSphere = false);
+        bool bUseSphere = false,
+        bool bUseCylinder = false);
 
     void RebuildVisuals();
     void ApplyPose();
