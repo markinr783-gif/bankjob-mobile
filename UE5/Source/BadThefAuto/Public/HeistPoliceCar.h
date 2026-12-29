@@ -8,6 +8,7 @@ class AHeistVanPawn;
 class UStaticMesh;
 class UStaticMeshComponent;
 class UMaterialInterface;
+class UMaterialInstanceDynamic;
 
 UCLASS()
 class BADTHEFAUTO_API AHeistPoliceCar : public AActor
@@ -39,6 +40,12 @@ private:
 
     UPROPERTY()
     TObjectPtr<UMaterialInterface> BaseShapeMaterial;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInstanceDynamic> RedBeaconMaterial;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInstanceDynamic> BlueBeaconMaterial;
 
     bool bActive = false;
     float SirenPhase = 0.0f;
