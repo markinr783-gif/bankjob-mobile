@@ -54,6 +54,11 @@ public:
     void SetFollowTarget(AHeistCharacter* NewTarget);
     void SetDowned(bool bIsDown);
     void SetBound(bool bIsBound);
+    void SetMaskVisible(bool bVisible);
+    void TouchInteract() { Interact(); }
+    void TouchFire() { FireAction(); }
+    void TouchSwitchHero() { SwitchHero(); }
+    void TouchSprint() { bSprinting ? StopSprint() : StartSprint(); }
 
 protected:
     virtual void BeginPlay() override;
@@ -88,6 +93,17 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> TorsoPart;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> HeadPart;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> PelvisPart;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> MaskPart;
+
+    bool bMaskVisible = true;
 
     bool bSprinting = false;
 
