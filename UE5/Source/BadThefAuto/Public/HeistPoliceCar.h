@@ -1,0 +1,53 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "HeistPoliceCar.generated.h"
+
+class AHeistVanPawn;
+class UStaticMesh;
+class UStaticMeshComponent;
+class UMaterialInterface;
+
+UCLASS()
+class BADTHEFAUTO_API AHeistPoliceCar : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    AHeistPoliceCar();
+    virtual void Tick(float DeltaSeconds) override;
+
+    void Activate(AHeistVanPawn* Target);
+    void Deactivate();
+
+private:
+    UPROPERTY(VisibleAnywhere, Category="Police")
+    TObjectPtr<UStaticMeshComponent> Body;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> RedBeacon;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> BlueBeacon;
+
+    UPROPERTY()
+    TObjectPtr<AHeistVanPawn> TargetVan;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> CubeMesh;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> BaseShapeMaterial;
+
+    bool bActive = false;
+    float SirenPhase = 0.0f;
+
+    UStaticMeshComponent* AddPart(
+        const TCHAR* Name,
+        const FVector& Location,
+        const FVector& Dimensions,
+        const FLinearColor& Color);
+
+    void SetPartColor(UStaticMeshComponent* Part, const FLinearColor& Color);
+};
