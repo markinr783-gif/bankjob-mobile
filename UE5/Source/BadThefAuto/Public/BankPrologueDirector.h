@@ -7,6 +7,7 @@
 
 class UStaticMesh;
 class UStaticMeshComponent;
+class UMaterialInterface;
 
 UENUM(BlueprintType)
 enum class EPrologueBeat : uint8
@@ -65,6 +66,9 @@ private:
 
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> BaseShapeMaterial;
 
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> StaffDoor;
