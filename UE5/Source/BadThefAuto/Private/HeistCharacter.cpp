@@ -89,14 +89,24 @@ void AHeistCharacter::SetFollowTarget(AHeistCharacter* NewTarget)
 void AHeistCharacter::SetDowned(bool bIsDown)
 {
     SetPose(bIsDown ? EHeistPose::Down : EHeistPose::Neutral);
-    if (bIsDown) GetCharacterMovement()->DisableMovement();
-    else GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    if (bIsDown)
+    {
+        GetCharacterMovement()->DisableMovement();
+        GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    else
+    {
+        GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+        GetCapsuleComponent()->SetCollisionProfileName(TEXT("Pawn"));
+        GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+    }
 }
 
 void AHeistCharacter::SetBound(bool bIsBound)
 {
     SetPose(bIsBound ? EHeistPose::Bound : EHeistPose::Down);
     GetCharacterMovement()->DisableMovement();
+    GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 UStaticMeshComponent* AHeistCharacter::AddVisualPart(
@@ -116,6 +126,17 @@ UStaticMeshComponent* AHeistCharacter::AddVisualPart(
     Part->SetVectorParameterValueOnMaterials(TEXT("Color"), Color);
     Part->RegisterComponent();
     VisualParts.Add(Part);
+    const FString PartLabel(PartName);
+    if (PartLabel.Contains(TEXT("Head")) || PartLabel.Contains(TEXT("Hair")) ||
+        PartLabel.Contains(TEXT("Eye")) || PartLabel.Contains(TEXT("Brow")) ||
+        PartLabel.Contains(TEXT("Nose")) || PartLabel.Contains(TEXT("Mouth")) ||
+        PartLabel.Contains(TEXT("Ear")) || PartLabel.Contains(TEXT("Beard")) ||
+        PartLabel.Contains(TEXT("Temple")) || PartLabel.Contains(TEXT("Mask")) ||
+        PartLabel.Contains(TEXT("Neck")))
+    {
+        HeadParts.Add(Part);
+        HeadPartBaseTransforms.Add(Part->GetRelativeTransform());
+    }
     return Part;
 }
 
@@ -128,6 +149,8 @@ void AHeistCharacter::RebuildVisuals()
     VisualParts.Reset();
     ArmParts.Reset();
     LegParts.Reset();
+    HeadParts.Reset();
+    HeadPartBaseTransforms.Reset();
     TorsoPart = nullptr;
     HeadPart = nullptr;
     PelvisPart = nullptr;
@@ -340,10 +363,16 @@ void AHeistCharacter::ApplyPose()
                 PelvisPart->SetRelativeLocation(FVector(-8, 0, 29));
                 PelvisPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
             }
-            if (HeadPart)
+            for (int32 Index = 0; Index < HeadParts.Num() && Index < HeadPartBaseTransforms.Num(); ++Index)
             {
-                HeadPart->SetRelativeLocation(FVector(38, 0, 51));
-                HeadPart->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
+                if (HeadParts[Index])
+                {
+                    FTransform LyingTransform = HeadPartBaseTransforms[Index];
+                    FVector LyingLocation = LyingTransform.GetLocation();
+                    LyingLocation += FVector(35.0f, 0.0f, -120.0f);
+                    LyingTransform.SetLocation(LyingLocation);
+                    HeadParts[Index]->SetRelativeTransform(LyingTransform);
+                }
             }
             ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -72.0f));
             ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, 72.0f));
