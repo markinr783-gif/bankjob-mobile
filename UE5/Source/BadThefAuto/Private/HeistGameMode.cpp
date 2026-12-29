@@ -12,7 +12,7 @@
 
 ABadThefAutoGameMode::ABadThefAutoGameMode()
 {
-    DefaultPawnClass = AHeistCharacter::StaticClass();
+    DefaultPawnClass = nullptr;
     HUDClass = AHeistHUD::StaticClass();
 }
 
