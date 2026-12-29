@@ -2,6 +2,10 @@
 
 #include "BankPrologueDirector.h"
 #include "HeistHUD.h"
+#include "HeistTouchWidget.h"
+
+#include "Blueprint/UserWidget.h"
+#include "HAL/Platform.h"
 
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -38,6 +42,15 @@ void ABadThefAutoGameMode::BeginPlay()
     {
         Director->Initialize(Michael, Trevor, Brad);
     }
+
+#if PLATFORM_ANDROID
+    if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
+    {
+        UHeistTouchWidget* TouchUI = CreateWidget<UHeistTouchWidget>(PC, UHeistTouchWidget::StaticClass());
+        if (TouchUI) TouchUI->AddToViewport(20);
+        PC->bShowMouseCursor = false;
+    }
+#endif
 }
 
 AHeistCharacter* ABadThefAutoGameMode::SpawnCharacter(EHeistRole Role, const FVector& Location)
