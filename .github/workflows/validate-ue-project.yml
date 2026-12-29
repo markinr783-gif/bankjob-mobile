@@ -1,0 +1,74 @@
+name: Validate native Unreal project sources
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'UE5/**'
+      - '.github/workflows/validate-ue-project.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Unreal project structure and required systems
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("UE5")
+          project = json.loads((root / "BadThefAuto.uproject").read_text())
+          assert project["EngineAssociation"] == "5.9", "Project must target UE 5.9"
+          assert any(m["Name"] == "BadThefAuto" for m in project["Modules"]), "Missing game module"
+
+          required = [
+              "Source/BadThefAuto.Target.cs",
+              "Source/BadThefAutoEditor.Target.cs",
+              "Source/BadThefAuto/BadThefAuto.Build.cs",
+              "Source/BadThefAuto/Private/HeistCharacter.cpp",
+              "Source/BadThefAuto/Private/BankPrologueDirector.cpp",
+              "Source/BadThefAuto/Private/HeistGameMode.cpp",
+              "Source/BadThefAuto/Private/HeistHUD.cpp",
+              "Source/BadThefAuto/Private/HeistTouchWidget.cpp",
+              "Source/BadThefAuto/Public/HeistCharacter.h",
+              "Source/BadThefAuto/Public/BankPrologueDirector.h",
+              "Source/BadThefAuto/Public/HeistGameMode.h",
+              "Source/BadThefAuto/Public/HeistTouchWidget.h",
+              "Config/DefaultEngine.ini",
+              "Config/DefaultInput.ini",
+              "Content/Python/CreateBankPrologueMap.py",
+          ]
+          for item in required:
+              assert (root / item).is_file(), f"Missing required UE file: {item}"
+
+          character = (root / "Source/BadThefAuto/Private/HeistCharacter.cpp").read_text()
+          director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
+          game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
+          touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
+          engine_ini = (root / "Config/DefaultEngine.ini").read_text()
+          input_ini = (root / "Config/DefaultInput.ini").read_text()
+
+          assert "UCharacterMovementComponent" in character
+          assert "AddMovementInput" in character
+          assert "SetCollisionProfileName(TEXT(\"BlockAll\"))" in director
+          assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
+          assert "SetMaskVisible(false)" in director
+          assert "EPrologueBeat::TrevorRescuesMichael" in director
+          assert "EPrologueBeat::BradAtRearExit" in director
+          assert "OnInteractClicked" in touch and "OnFireClicked" in touch
+          assert "DefaultTouchInterface=" in engine_ini
+          assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
+          assert "TargetSDKVersion=35" in engine_ini
+
+          print("Static source checks passed for the native UE 5.9 project.")
+          print("Note: this workflow does not compile Unreal Engine or produce an APK.")
+          PY
