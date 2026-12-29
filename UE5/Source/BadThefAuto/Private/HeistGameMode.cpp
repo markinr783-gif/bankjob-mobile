@@ -106,3 +106,17 @@ FString ABadThefAutoGameMode::GetHint() const
 {
     return Director ? Director->GetHint() : TEXT("Ограбление начинается.");
 }
+
+FString ABadThefAutoGameMode::GetActiveHeroLabel() const
+{
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    const AHeistCharacter* Active = PC ? Cast<AHeistCharacter>(PC->GetPawn()) : nullptr;
+    if (!Active) return TEXT("НЕТ ПЕРСОНАЖА");
+
+    switch (Active->GetRole())
+    {
+        case EHeistRole::Michael: return TEXT("МАЙКЛ");
+        case EHeistRole::Trevor: return TEXT("ТРЕВОР");
+        default: return TEXT("КОМАНДА");
+    }
+}
