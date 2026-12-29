@@ -29,6 +29,7 @@ AHeistVanPawn::AHeistVanPawn()
     VehicleBody->SetCollisionProfileName(TEXT("BlockAll"));
     VehicleBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     VehicleBody->SetSimulatePhysics(false);
+    VehicleBody->SetEnableGravity(false);
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("VehicleCameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
