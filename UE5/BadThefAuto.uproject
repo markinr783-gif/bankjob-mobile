@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "Bad Thef Auto - third-person bank heist prologue",
+  "Modules": [{"Name":"BadThefAuto","Type":"Runtime","LoadingPhase":"Default"}]
+}
