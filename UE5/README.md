@@ -35,7 +35,7 @@ Character visuals and the bank environment are temporary engine-primitive blocko
 
 ## Android packaging
 
-This repository folder is **not an APK**. To create one, open the project in UE 5.9, install the Android platform components and the SDK/NDK versions required by UE 5.9, configure Android SDK in Project Settings, then use Platforms > Android > Package Project.
+This repository folder is **not an APK**. To create one, open the project in UE 5.9, install the UE 5.9 Android toolchain (Android SDK 36 recommended, NDK r27c, Build Tools 36.0.0 and Java 21), configure Android SDK in Project Settings, then use Platforms > Android > Package Project. The project is set to target API 36 for current Google Play new-app/update requirements.
 
 The GitHub runner used for the previous browser prototype does not contain Unreal Engine 5.9 or the matching Android toolchain. A successful HTML/WebView build cannot be represented as a native Unreal APK.
 
