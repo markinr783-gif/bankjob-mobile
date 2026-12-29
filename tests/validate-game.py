@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 html = Path("index.html").read_text(encoding="utf-8")
+readme = Path("README.md").read_text(encoding="utf-8")
 scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
 assert scripts, "Game script is missing"
 js = scripts[-1]
@@ -48,6 +49,12 @@ require("function shootGuard()" in js and "id=\"shoot\"" in html,
         "Trevor's rescue action is wired")
 require("function bindStick(" in js and "function bindHold(" in js,
         "Touch controls are wired")
+require("setPointerCapture(pointer)" in js and "function bindTap(" in js and "pointercancel" in js,
+        "Tap controls retain pointer capture and cancel cleanly")
+require("function clearInputState()" in js and "document.hidden" in js and "window.addEventListener('blur',clearInputState)" in js,
+        "Held controls reset when the app loses focus or is backgrounded")
+require("Два игровых героя" in readme and "Брэд — сюжетный NPC" in readme,
+        "README accurately describes the playable cast")
 require(not re.search(r"ОСТАЛОСЬ\s*[:：]", html, re.I),
         "No remaining-police/enemy counter is shown")
 print("Bad Thef Auto regression checks passed.")
