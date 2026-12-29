@@ -67,7 +67,7 @@ jobs:
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
           assert "DefaultTouchInterface=" in engine_ini
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
-          assert "TargetSDKVersion=35" in engine_ini
+          assert "TargetSDKVersion=36" in engine_ini
 
           print("Static source checks passed for the native UE 5.9 project.")
           print("Note: this workflow does not compile Unreal Engine or produce an APK.")
