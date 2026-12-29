@@ -4,6 +4,8 @@
 
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/SceneComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -22,14 +24,19 @@ AHeistVanPawn::AHeistVanPawn()
     if (CylinderAsset.Succeeded()) CylinderMesh = CylinderAsset.Object;
     if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
 
-    VehicleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleCollisionBody"));
-    SetRootComponent(VehicleBody);
+    CollisionBody = CreateDefaultSubobject<UBoxComponent>(TEXT("VehicleCollisionBody"));
+    SetRootComponent(CollisionBody);
+    CollisionBody->SetBoxExtent(FVector(240.0f, 110.0f, 62.5f));
+    CollisionBody->SetCollisionProfileName(TEXT("BlockAll"));
+    CollisionBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    CollisionBody->SetSimulatePhysics(false);
+    CollisionBody->SetEnableGravity(false);
+
+    VehicleBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleBodyMesh"));
+    VehicleBody->SetupAttachment(RootComponent);
     VehicleBody->SetStaticMesh(CubeMesh);
     VehicleBody->SetRelativeScale3D(FVector(4.8f, 2.2f, 1.25f));
-    VehicleBody->SetCollisionProfileName(TEXT("BlockAll"));
-    VehicleBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-    VehicleBody->SetSimulatePhysics(false);
-    VehicleBody->SetEnableGravity(false);
+    VehicleBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     if (BaseShapeMaterial)
     {
         UMaterialInstanceDynamic* BodyMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
