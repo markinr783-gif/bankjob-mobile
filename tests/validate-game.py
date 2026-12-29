@@ -48,6 +48,6 @@ require("function shootGuard()" in js and "id=\"shoot\"" in html,
         "Trevor's rescue action is wired")
 require("function bindStick(" in js and "function bindHold(" in js,
         "Touch controls are wired")
-require(not re.search(r"ОСТАЛОСЬ\\s*[:：]", html, re.I),
+require(not re.search(r"ОСТАЛОСЬ\s*[:：]", html, re.I),
         "No remaining-police/enemy counter is shown")
 print("Bad Thef Auto regression checks passed.")
