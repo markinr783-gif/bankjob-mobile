@@ -4,6 +4,8 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -12,6 +14,11 @@ ABankPrologueDirector::ABankPrologueDirector()
     PrimaryActorTick.bCanEverTick = true;
     SetActorTickInterval(0.05f);
     RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
+
+    UDirectionalLightComponent* MainLight = CreateDefaultSubobject<UDirectionalLightComponent>(TEXT("BankMainLight"));
+    MainLight->SetupAttachment(RootComponent);
+    MainLight->SetIntensity(4.0f);
+    MainLight->SetRelativeRotation(FRotator(-42.0f, -28.0f, 0.0f));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
@@ -191,7 +198,11 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (IsNear(InteractingCharacter, CashTarget, 420.0f))
             {
                 if (CashPile) CashPile->SetVisibility(false, true);
-                if (Michael) Michael->SetPose(EHeistPose::Grappled);
+                if (Michael)
+                {
+                    Michael->SetPose(EHeistPose::Grappled);
+                    Michael->SetMaskVisible(false);
+                }
                 if (MainGuard)
                 {
                     MainGuard->SetDowned(false);
@@ -308,6 +319,13 @@ void ABankPrologueDirector::BuildBankInterior()
     for (int32 Y : {-1200, -400, 400, 1200})
     {
         AddBox(TEXT("CeilingLight"), FVector(0, Y, 585), FVector(650, 280, 20), FLinearColor(0.95f, 0.86f, 0.66f), false);
+        UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
+        Light->SetupAttachment(RootComponent);
+        Light->SetRelativeLocation(FVector(0, Y, 520));
+        Light->SetIntensity(2600.0f);
+        Light->SetAttenuationRadius(1250.0f);
+        Light->SetLightColor(FLinearColor(1.0f, 0.88f, 0.70f).ToFColor(true));
+        Light->RegisterComponent();
     }
 
     StaffDoor = AddBox(TEXT("StaffDoor"), FVector(520, 1760, 150), FVector(280, 38, 300), FLinearColor(0.11f, 0.17f, 0.20f));
