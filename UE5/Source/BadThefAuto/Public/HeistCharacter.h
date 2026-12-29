@@ -90,6 +90,12 @@ private:
     TArray<TObjectPtr<UStaticMeshComponent>> LegParts;
 
     UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> HeadParts;
+
+    UPROPERTY()
+    TArray<FTransform> HeadPartBaseTransforms;
+
+    UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
     UPROPERTY()
