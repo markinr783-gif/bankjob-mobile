@@ -464,6 +464,23 @@ const input={left:{x:0,y:0},right:{x:0,y:0},gas:false,brake:false,sprint:false};
 function showToast(t){state.toastText=t;state.toastTimer=2.4;toastEl.textContent=t;toastEl.classList.add('show');}
 function setHint(t){hintOverride=t;hintEl.textContent=t;}
 function setStage(s){state.stage=s;hintOverride='';objectiveEl.textContent=objectives[s];hintEl.textContent=hints[s];const shoot=document.getElementById('shoot');if(shoot)shoot.classList.toggle('visible',s===4);}
+function setIntroBeat(beat,hero,title,hint){
+ state.introBeat=beat;state.introTimer=0;state.actionPose='';state.actionHeroIndex=-1;
+ if(hero!==null&&hero!==undefined&&state.selectedHero!==hero)selectHero(hero);
+ objectiveEl.textContent='ПРОЛОГ: '+title;hintEl.textContent=hint;
+}
+function beginPrelude(){
+ state.introBeat=1;state.introTimer=2.25;state.hostageDown=false;
+ state.brad.x=-4.55;state.brad.z=22.9;state.brad.yaw=-1.0;
+ state.player.x=0;state.player.z=24;state.crew[0].x=-2.8;state.crew[0].z=22;
+ state.hostages[0].x=-5.65;state.hostages[0].z=24.0;
+ state.hostages[1].x=-5.4;state.hostages[1].z=26.4;
+ state.hostages[2].x=5.4;state.hostages[2].z=26.4;
+ objectiveEl.textContent='ПРОЛОГ: БРЭД БЕРЁТ ЗАЛ ПОД КОНТРОЛЬ';
+ hintEl.textContent='Брэд толкает заложницу на пол и держит её под прицелом. Остальные в ужасе.';
+ showToast('Ограбление начинается внутри банка.');
+}
+function heroPose(index){return state.actionHeroIndex===index&&state.actionPose?state.actionPose:'robber';}
 function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function wrapAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;}
 function getPlayer(){return state.driving?state.van:getActiveHero();}
@@ -532,6 +549,38 @@ function interact(){
  if(!state.started)return;
  if(state.driving){showToast('Ты уже за рулём. Используй «МАШИНА», чтобы выйти.');return;}
  const p=getActiveHero();
+ if(state.introBeat>0&&state.introBeat<12){
+  const door={x:5.25,z:31.65};
+  if(state.introBeat===2){
+   if(state.selectedHero!==1){selectHero(1);return;}
+   if(dist(p,door)>3.0){showToast('Подойди к служебной двери и постучи.');return;}
+   setIntroBeat(3,1,'ТРЕВОР СТУЧИТ В ДВЕРЬ','Тревор громко стучит в служебную дверь.');
+   state.actionPose='knocking';state.actionHeroIndex=1;state.introTimer=1.1;return;
+  }
+  if(state.introBeat===4){
+   setIntroBeat(5,0,'МАЙКЛ УСПОКАИВАЕТ РАБОТНИКОВ','Майкл спокойно говорит сотрудникам банка не паниковать.');
+   state.actionPose='calming';state.actionHeroIndex=0;state.introTimer=1.7;return;
+  }
+  if(state.introBeat===6){
+   if(state.selectedHero!==1){selectHero(1);return;}
+   if(dist(p,state.guard)>2.8){showToast('Подойди к охраннику у открывшейся двери.');return;}
+   setIntroBeat(7,1,'ТРЕВОР ОТБРАСЫВАЕТ ОХРАННИКА','Тревор наносит охраннику удар прикладом.');
+   state.actionPose='striking';state.actionHeroIndex=1;state.introTimer=.85;return;
+  }
+  if(state.introBeat===8){
+   if(state.selectedHero!==0){selectHero(0);return;}
+   if(dist(p,state.guard)>2.8){showToast('Подойди к упавшему охраннику.');return;}
+   setIntroBeat(9,0,'МАЙКЛ СВЯЗЫВАЕТ ОХРАННИКА','Майкл фиксирует руки охранника за спиной.');
+   state.actionPose='binding';state.actionHeroIndex=0;state.introTimer=1.8;return;
+  }
+  if(state.introBeat===10){
+   state.michaelAimingWorkers=true;
+   setIntroBeat(11,0,'МАЙКЛ ДЕРЖИТ РАБОТНИКОВ ПОД ПРИЦЕЛОМ','Охранник связан. Работники банка под контролем. Теперь двигайтесь к хранилищу.');
+   state.actionPose='aiming';state.actionHeroIndex=0;setStage(2);
+   showToast('Майкл берёт работников банка под контроль. Проход к хранилищу открыт.');return;
+  }
+  showToast('Выполни текущее действие по подсказке.');return;
+ }
  if(state.stage===1&&Math.hypot(p.x-state.guard.x,p.z-state.guard.z)<3.7){
   state.guard.surrendered=true;setStage(2);showToast('Охранник сдался. Путь к хранилищу открыт.');return;
  }
@@ -584,6 +633,44 @@ function update(dt,now){if(!state.started)return;
   if(state.explosionTimer>0)state.explosionTimer=Math.max(0,state.explosionTimer-dt);
   if(state.vaultBlastTimer>0)state.vaultBlastTimer=Math.max(0,state.vaultBlastTimer-dt);
   if(state.shotFlashTimer>0)state.shotFlashTimer=Math.max(0,state.shotFlashTimer-dt);
+  if(state.introBeat===1){
+    state.introTimer-=dt;
+    if(state.introTimer<1.45)state.hostageDown=true;
+    if(state.introTimer<=0){
+      setIntroBeat(2,1,'ТРЕВОР ИДЁТ К СЛУЖЕБНОЙ ДВЕРИ','Подойди к двери за стойкой справа и нажми «ДЕЙСТВИЕ».');
+      showToast('Брэд удерживает заложницу. Тревор — к служебной двери!');
+    }
+  }else if(state.introBeat===3){
+    state.introTimer-=dt;
+    if(state.introTimer<=0){
+      setIntroBeat(4,0,'МАЙКЛ УСПОКАИВАЕТ ЛЮДЕЙ','Нажми «ДЕЙСТВИЕ», чтобы Майкл успокоил работников банка.');
+      showToast('За дверью послышались шаги. Майкл, успокой работников.');
+    }
+  }else if(state.introBeat===5){
+    state.introTimer-=dt;
+    if(state.introTimer<=0){
+      state.staffDoorOpened=true;state.guard.x=5.25;state.guard.z=31.15;state.guard.down=false;state.guard.surrendered=false;
+      state.crew[0].x=5.25;state.crew[0].z=29.25;state.crew[0].yaw=0;
+      setIntroBeat(6,1,'ОХРАННИК ОТКРЫЛ ДВЕРЬ','Тревор, подойди к охраннику и нажми «ДЕЙСТВИЕ».');
+      showToast('Дверь открывается. Охранник выходит в зал!');
+    }
+  }else if(state.introBeat===7){
+    state.introTimer-=dt;
+    if(state.introTimer<=0){
+      state.guard.down=true;state.guardKnocked=true;state.guard.x=5.35;state.guard.z=30.8;state.guard.yaw=0;
+      setIntroBeat(8,0,'МАЙКЛ СВЯЗЫВАЕТ ОХРАННИКА','Подойди к охраннику и нажми «ДЕЙСТВИЕ».');
+      showToast('Охранник упал. Майкл, свяжи ему руки.');
+    }
+  }else if(state.introBeat===9){
+    state.introTimer-=dt;
+    if(state.introTimer<=0){
+      state.guard.bound=true;state.guardBound=true;state.guard.surrendered=true;state.guard.down=true;
+      state.michaelAimingWorkers=true;
+      setIntroBeat(10,0,'МАЙКЛ ДЕРЖИТ РАБОТНИКОВ ПОД ПРИЦЕЛОМ','Нажми «ДЕЙСТВИЕ», чтобы зафиксировать зал и перейти к хранилищу.');
+      state.actionPose='aiming';state.actionHeroIndex=0;
+      showToast('Охранник связан. Майкл берёт работников банка под контроль.');
+    }
+  }
   if(state.stage===9){modeEl.textContent='ПРОЛОГ';return;}
   if(state.stage===6){
     state.backBlastTimer-=dt;
@@ -602,7 +689,7 @@ function update(dt,now){if(!state.started)return;
   if(state.selectedHero===1&&!state.driving&&state.stage!==4)followHero(state.player,getActiveHero(),0,dt);
   if(!state.brad.dead&&state.stage!==6)followHero(state.brad,getActiveHero(),1,dt);
   for(const n of state.hostages){n.type='hostage';updateNPC(n,dt,now,n.freed?1.8:.7,n.freed?7.5:0);}
-  if(!state.driving){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=input.sprint||keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*2.15;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
+  if(!state.driving&&!([1,3,5,7,9,11].includes(state.introBeat)&&state.stage===0)){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=input.sprint||keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*2.15;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0&&state.introBeat===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
     const v=state.van;let steer=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);steer=Math.max(-1,Math.min(1,steer));let accel=input.gas||keys.KeyW||keys.ArrowUp;let brake=input.brake||keys.KeyS||keys.ArrowDown;if(accel)v.speed+=16.5*dt;else if(brake)v.speed-=23*dt;else v.speed*=Math.max(0,1-1.6*dt);v.speed=Math.max(-7,Math.min(28,v.speed));const ratio=Math.min(1,Math.abs(v.speed)/20);v.yaw=wrapAngle(v.yaw+steer*dt*(.6+ratio*.8)*(v.speed<-.2?-1:1));const dx=Math.sin(v.yaw)*v.speed*dt,dz=Math.cos(v.yaw)*v.speed*dt;const nx=Math.max(-7.2,Math.min(7.2,v.x+dx)),nz=Math.max(-145,Math.min(16.0,v.z+dz));v.x=nx;v.z=nz;
     const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const targetYaw=Math.atan2(tx,tz);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeSpeed=dd>20?13.5:10.2;p.x+=Math.sin(p.yaw)*policeSpeed*dt;p.z+=Math.cos(p.yaw)*policeSpeed*dt;p.x=Math.max(-7,Math.min(7,p.x));if(p.z< -150)p.z=-150;
@@ -852,7 +939,7 @@ document.querySelectorAll('.heroPick').forEach(button=>{
 });
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyE'||e.code==='Space'){if(!e.repeat)interact();}if(e.code==='KeyF'&&!e.repeat)vehicleAction();if(e.code==='KeyQ'&&!e.repeat)switchHero();if(e.code==='KeyR'&&!e.repeat)shootGuard();if(!e.repeat&&e.code==='Digit1')selectHero(0);if(!e.repeat&&e.code==='Digit2')selectHero(1);});window.addEventListener('keyup',e=>{keys[e.code]=false;});
 refreshHeroUI();
-document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';showToast('Ограбление началось внутри банка. Переключайся между Майклом и Тревором кнопкой «СМЕНА». Брэд остаётся с командой.');});
+document.getElementById('startBtn').addEventListener('click',()=>{state.started=true;startScreen.style.display='none';beginPrelude();});
 document.getElementById('restart').addEventListener('click',()=>{location.reload();});
 document.getElementById('sound').addEventListener('click',()=>{showToast('Звуковая система пока отключена.');});
 window.addEventListener('contextmenu',e=>e.preventDefault());
