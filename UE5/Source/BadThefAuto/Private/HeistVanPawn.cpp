@@ -30,6 +30,15 @@ AHeistVanPawn::AHeistVanPawn()
     VehicleBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
     VehicleBody->SetSimulatePhysics(false);
     VehicleBody->SetEnableGravity(false);
+    if (BaseShapeMaterial)
+    {
+        UMaterialInstanceDynamic* BodyMaterial = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (BodyMaterial)
+        {
+            BodyMaterial->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.78f, 0.80f, 0.78f));
+            VehicleBody->SetMaterial(0, BodyMaterial);
+        }
+    }
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("VehicleCameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
