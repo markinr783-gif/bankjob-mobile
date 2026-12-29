@@ -100,6 +100,7 @@ jobs:
           assert "CylinderAsset" in character and "bUseCylinder" in character, "Rounded character limb meshes missing"
           assert "FVector(0.0f, 0.0f, -92.0f)" in character, "Character capsule pivot correction missing"
           assert "SetGrappled(bool bIsGrappled)" in character, "Grapple movement lock missing"
+          assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
           assert "FRotator(-8.0f, 90.0f, 0.0f)" in game_mode, "Camera must face the bank lobby"
