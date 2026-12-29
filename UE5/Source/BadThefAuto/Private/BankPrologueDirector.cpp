@@ -42,14 +42,14 @@ void ABankPrologueDirector::Initialize(
 
     if (Brad)
     {
-        Brad->SetActorLocation(FVector(-760.0f, -180.0f, 100.0f));
-        Brad->SetActorRotation(FRotator(0.0f, 35.0f, 0.0f));
+        Brad->SetActorLocation(FVector(-760.0f, -180.0f, 87.0f));
+        Brad->SetActorRotation(FRotator(0.0f, -35.0f, 0.0f));
         Brad->SetPose(EHeistPose::Threatening);
     }
 
     if (Hostage)
     {
-        Hostage->SetActorLocation(FVector(-690.0f, -230.0f, 100.0f));
+        Hostage->SetActorLocation(FVector(-690.0f, -230.0f, 87.0f));
         Hostage->SetPose(EHeistPose::Down);
     }
 
@@ -210,7 +210,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 if (MainGuard)
                 {
                     MainGuard->SetDowned(false);
-                    MainGuard->SetActorLocation(FVector(-390.0f, 1560.0f, 100.0f));
+                    MainGuard->SetActorLocation(FVector(-390.0f, 1560.0f, 87.0f));
                     MainGuard->SetPose(EHeistPose::Grappled);
                 }
                 SetBeat(
@@ -261,7 +261,7 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
     if (MainGuard)
     {
         MainGuard->SetDowned(true);
-        MainGuard->SetActorLocation(FVector(-520.0f, 1540.0f, 100.0f));
+        MainGuard->SetActorLocation(FVector(-520.0f, 1540.0f, 87.0f));
     }
 
     if (Michael) Michael->SetGrappled(false);
@@ -272,7 +272,7 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
         TEXT("Тревор освободил Майкла. Идите к чёрной двери, где ждёт Брэд."));
     if (Brad)
     {
-        Brad->SetActorLocation(FVector(1250.0f, 0.0f, 100.0f));
+        Brad->SetActorLocation(FVector(1250.0f, 0.0f, 87.0f));
         Brad->SetPose(EHeistPose::Threatening);
     }
     SwitchTo(EHeistRole::Michael);
@@ -349,19 +349,19 @@ void ABankPrologueDirector::BuildBankInterior()
 
 void ABankPrologueDirector::SpawnBankPeople()
 {
-    MainGuard = SpawnPerson(EHeistRole::SecurityGuard, FVector(520, 1940, 100));
+    MainGuard = SpawnPerson(EHeistRole::SecurityGuard, FVector(520, 1940, 87));
     if (MainGuard)
     {
         MainGuard->SetActorHiddenInGame(true);
         MainGuard->SetActorEnableCollision(false);
     }
 
-    Hostage = SpawnPerson(EHeistRole::Hostage, FVector(-690, -230, 100));
+    Hostage = SpawnPerson(EHeistRole::Hostage, FVector(-690, -230, 87));
     if (Hostage) Hostage->SetDowned(true);
 
-    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(180, 810, 100)));
-    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(470, 850, 100)));
-    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(760, 810, 100)));
+    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(180, 810, 87)));
+    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(470, 850, 87)));
+    BankWorkers.Add(SpawnPerson(EHeistRole::BankEmployee, FVector(760, 810, 87)));
     for (AHeistCharacter* Worker : BankWorkers)
     {
         if (Worker) Worker->SetPose(EHeistPose::HandsUp);
@@ -432,7 +432,7 @@ void ABankPrologueDirector::OpenStaffDoor()
     {
         MainGuard->SetActorHiddenInGame(false);
         MainGuard->SetActorEnableCollision(true);
-        MainGuard->SetActorLocation(FVector(520.0f, 1510.0f, 100.0f));
+        MainGuard->SetActorLocation(FVector(520.0f, 1510.0f, 87.0f));
     }
 }
 
@@ -441,7 +441,7 @@ void ABankPrologueDirector::KnockDownGuard()
     if (MainGuard)
     {
         MainGuard->SetDowned(true);
-        MainGuard->SetActorLocation(FVector(520.0f, 1260.0f, 100.0f));
+        MainGuard->SetActorLocation(FVector(520.0f, 1260.0f, 87.0f));
     }
 }
 
@@ -471,7 +471,7 @@ void ABankPrologueDirector::FinishBradBeat()
     if (Brad)
     {
         Brad->SetDowned(true);
-        Brad->SetActorLocation(FVector(650.0f, -100.0f, 100.0f));
+        Brad->SetActorLocation(FVector(650.0f, -100.0f, 87.0f));
     }
 
     SetBeat(
