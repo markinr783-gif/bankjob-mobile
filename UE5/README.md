@@ -31,7 +31,7 @@ Character visuals and the bank environment are temporary engine-primitive blocko
 - Q: switch Michael / Trevor
 - Left mouse: Trevor's rescue action during the scripted rescue beat
 - Gamepad equivalents are configured in DefaultInput.ini.
-- Android virtual joysticks are enabled in DefaultEngine.ini; dedicated on-screen action buttons are a follow-up task.
+- Android virtual joysticks are enabled in DefaultEngine.ini. A native UMG touch overlay adds Interact, Trevor's action, Switch Hero and Sprint buttons.
 
 ## Android packaging
 
