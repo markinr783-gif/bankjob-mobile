@@ -39,6 +39,21 @@ jobs:
           set -o pipefail
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Validate game JavaScript and story roster
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert scripts, "No inline game script found"
+          Path("/tmp/bad-thef-auto.js").write_text(scripts[-1], encoding="utf-8")
+          assert 'data-hero="2"' not in html, "Brad must not be selectable"
+          assert "state.brad.dead=true" in html, "Brad's prologue ending is missing"
+          assert "МАЙКЛ" in html and "ТРЕВОР" in html, "Playable heroes missing"
+          PY
+          node --check /tmp/bad-thef-auto.js
+
       - name: Package current browser game into Android assets
         run: |
           mkdir -p app/src/main/assets
