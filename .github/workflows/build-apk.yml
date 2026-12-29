@@ -62,7 +62,14 @@ jobs:
           assert "function circleHitsBox(" in html and "function moveActor(" in html, "Player collision solver missing"
           assert "moveActor(npc" in html, "NPC collision solver missing"
           assert "function drawHuman(" in html and "const michael=shirt==='#29394d'" in html and "const trevor=shirt==='#e0d9c8'" in html and "const brad=shirt==='#7b3e38'" in html, "Distinct hero models missing"
-          assert "guard:{x:8.45,z:27.15" in html, "Security guard spawn must be reachable"
+          assert "guard:{x:5.25,z:31.15" in html, "Staff-door guard spawn missing"
+          assert "function beginPrelude()" in html and "beginPrelude();" in html, "Robbery intro does not start"
+          assert "Брэд толкает заложницу на пол" in html, "Brad hostage intro missing"
+          assert "ТРЕВОР СТУЧИТ В ДВЕРЬ" in html, "Trevor door knock beat missing"
+          assert "МАЙКЛ УСПОКАИВАЕТ РАБОТНИКОВ" in html, "Michael calming beat missing"
+          assert "ТРЕВОР ОТБРАСЫВАЕТ ОХРАННИКА" in html, "Trevor guard takedown beat missing"
+          assert "МАЙКЛ СВЯЗЫВАЕТ ОХРАННИКА" in html, "Michael restraint beat missing"
+          assert "state.staffDoorOpened=true" in html and "state.guardBound=true" in html, "Staff door or restraint trigger missing"
           PY
           node --check /tmp/bad-thef-auto.js
 
