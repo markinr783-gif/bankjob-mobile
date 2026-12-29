@@ -147,21 +147,21 @@ function box(name,x,y,z,sx,sy,sz,col,yaw=0){
 function sphere(name,x,y,z,sx,sy,sz,col){solids.push({name,p:[x,y,z],s:[sx,sy,sz],col,mesh:S});}
 function pixelText(text,x,y,z,cell,col){
  const font={
-  F:['11111','10000','10000','11110','10000','10000','10000'],
-  L:['10000','10000','10000','10000','10000','10000','11111'],
-  E:['11111','10000','10000','11110','10000','10000','11111'],
-  C:['01111','10000','10000','10000','10000','10000','01111'],
-  A:['01110','10001','10001','11111','10001','10001','10001'],
-  B:['11110','10001','10001','11110','10001','10001','11110'],
-  N:['10001','11001','10101','10101','10011','10001','10001'],
-  K:['10001','10010','10100','11000','10100','10010','10001']
+  F:['111','100','110','100','100'],
+  L:['100','100','100','100','111'],
+  E:['111','100','110','100','111'],
+  C:['011','100','100','100','011'],
+  A:['010','101','111','101','101'],
+  B:['110','101','110','101','110'],
+  N:['101','111','111','111','101'],
+  K:['101','110','100','110','101']
  };
- const step=cell*6,total=(text.length-1)*step+cell*5;
+ const step=cell*4,total=(text.length-1)*step+cell*3;
  let cursor=x-total/2;
  for(const ch of text){
   const glyph=font[ch];
-  if(glyph)for(let row=0;row<7;row++)for(let colIndex=0;colIndex<5;colIndex++){
-   if(glyph[row][colIndex]==='1')box('brandPixel',cursor+colIndex*cell+cell/2,y+(3-row)*cell,z,cell*.84,cell*.84,.055,col);
+  if(glyph)for(let row=0;row<5;row++)for(let colIndex=0;colIndex<3;colIndex++){
+   if(glyph[row][colIndex]==='1')box('brandPixel',cursor+colIndex*cell+cell/2,y+(2-row)*cell,z,cell*.84,cell*.84,.055,col);
   }
   cursor+=step;
  }
@@ -265,8 +265,8 @@ function buildWorld(){
 
   // Premium bank identity wall: raised lettering and a lit stone feature panel.
   box('brandPanel',0,3.9,33.62,9.3,2.4,.12,'#817765');
-  pixelText('FLEECA',0,4.42,33.51,.105,'#d9c39d');
-  pixelText('BANK',0,3.55,33.50,.105,'#e5d6b7');
+  pixelText('FLEECA',0,4.35,33.51,.16,'#d9c39d');
+  pixelText('BANK',0,3.45,33.50,.16,'#e5d6b7');
   for(const x of [-4.75,4.75]){
     box('brandLight',x,4.05,33.38,.12,.9,.16,'#e8d9b2');
     box('brandLightGlow',x,4.05,33.27,.28,1.08,.04,'#c7b38d');
