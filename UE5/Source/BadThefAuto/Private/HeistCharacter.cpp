@@ -69,7 +69,7 @@ void AHeistCharacter::Tick(float DeltaSeconds)
         if (Distance > 260.0f)
         {
             ToTarget.Normalize();
-            AddMovementInput(ToTarget, Distance > 850.0f ? 1.0f : 0.72f);
+            AddMovementInput(ToTarget, Distance > 850.0f ? 1.0f : 0.72f, true);
         }
     }
 }
