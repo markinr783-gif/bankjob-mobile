@@ -126,7 +126,13 @@ function compile(type, source){const s=gl.createShader(type);gl.shaderSource(s,s
 const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vertexSource));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragmentSource));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));gl.useProgram(program);
 const loc={pos:gl.getAttribLocation(program,'aPosition'),normal:gl.getAttribLocation(program,'aNormal'),mvp:gl.getUniformLocation(program,'uMvp'),model:gl.getUniformLocation(program,'uModel'),color:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLight'),pattern:gl.getUniformLocation(program,'uPattern')};
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.clearColor(.55,.69,.74,1);gl.uniform3f(loc.light,-.35,.86,.38);
-function meshData(vertices,indices){const vao=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);return {vbo:vao,ibo,count:indices.length};}
+function meshData(vertices,indices){
+ const vertexArray=vertices instanceof Float32Array?vertices:new Float32Array(vertices);
+ const indexArray=indices instanceof Uint16Array?indices:new Uint16Array(indices);
+ const vao=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vao);gl.bufferData(gl.ARRAY_BUFFER,vertexArray,gl.STATIC_DRAW);
+ const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indexArray,gl.STATIC_DRAW);
+ return {vbo:vao,ibo,count:indexArray.length,vertices:vertexArray,indices:indexArray};
+}
 function makeCube(){const v=[],idx=[];const faces=[[[0,0,1],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[[0,0,-1],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[[1,0,0],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[[-1,0,0],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[[0,1,0],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[[0,-1,0],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]];for(const f of faces){const base=v.length/6;for(let i=1;i<5;i++){const p=f[i];v.push(p[0],p[1],p[2],f[0][0],f[0][1],f[0][2]);}idx.push(base,base+1,base+2,base,base+2,base+3);}return meshData(v,idx);}
 function makeSphere(rows=12,cols=16){const v=[],idx=[];for(let y=0;y<=rows;y++){const p=y*Math.PI/rows;for(let x=0;x<=cols;x++){const t=x*2*Math.PI/cols;const nx=Math.sin(p)*Math.cos(t),ny=Math.cos(p),nz=Math.sin(p)*Math.sin(t);v.push(nx*.5,ny*.5,nz*.5,nx,ny,nz);}}for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const a=y*(cols+1)+x,b=a+cols+1;idx.push(a,a+1,b,a+1,b+1,b);}return meshData(v,idx);}
 function makeCylinder(segments=16){const v=[],idx=[];for(let i=0;i<=segments;i++){const a=i*2*Math.PI/segments,x=Math.cos(a)*.5,z=Math.sin(a)*.5;v.push(x,-.5,z,x,0,z,x,.5,z,x,0,z);}for(let i=0;i<segments;i++){const a=i*4,b=a+4;idx.push(a,a+1,b,a+1,b+1,b,a+1,a+2,b+1,a+2,b+2,b+1);}return meshData(v,idx);}
@@ -382,6 +388,34 @@ function drawQueuePost(x,z){
   box('queuePostBase'+x+'_'+z,x,.08,z,.42,.14,.42,'#626a6e');
 }
 buildWorld();
+function batchStaticWorld(){
+ const groups=new Map();
+ for(const object of solids){
+  const pattern=object.pattern||0;
+  const key=object.col+'|'+pattern;
+  let group=groups.get(key);
+  if(!group){group={col:object.col,pattern,vertices:[],indices:[]};groups.set(key,group);}
+  const source=object.mesh.vertices;
+  const offset=group.vertices.length/6;
+  const c=Math.cos(object.yaw||0),q=Math.sin(object.yaw||0);
+  const sx=object.s[0],sy=object.s[1],sz=object.s[2];
+  const px=object.p[0],py=object.p[1],pz=object.p[2];
+  for(let i=0;i<source.length;i+=6){
+   const lx=source[i]*sx,ly=source[i+1]*sy,lz=source[i+2]*sz;
+   const wx=px+c*lx+q*lz,wz=pz-q*lx+c*lz;
+   let nx=source[i+3]/sx,ny=source[i+4]/sy,nz=source[i+5]/sz;
+   const rx=c*nx+q*nz,rz=-q*nx+c*nz;
+   const length=Math.hypot(rx,ny,rz)||1;
+   group.vertices.push(wx,py+ly,wz,rx/length,ny/length,rz/length);
+  }
+  for(const index of object.mesh.indices)group.indices.push(offset+index);
+ }
+ return Array.from(groups.values()).map(group=>({
+  mesh:meshData(group.vertices,group.indices),
+  p:[0,0,0],s:[1,1,1],col:group.col,pattern:group.pattern,yaw:0
+ }));
+}
+const renderSolids=batchStaticWorld();
 const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},vaultOpen:false,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
 const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
@@ -538,7 +572,7 @@ function drawVan(){const v=state.van;const x=v.x,z=v.z,yaw=v.yaw;draw(C,[x,.55,z
 function drawPolice(){const p=state.police,x=p.x,z=p.z,y=p.yaw;draw(C,[x,.48,z],[1.96,.78,4.15],'#18365b',y);draw(C,[x,1.05,z-.1],[1.55,.67,1.95],'#73909e',y);draw(C,[x-.38,1.48,z-.1],[.42,.17,.34],'#d94745',y);draw(C,[x+.38,1.48,z-.1],[.42,.17,.34],'#3e82e0',y);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.94:.94),wz=z+(i<2?1.2:-1.2);draw(Y,[wx,.32,wz],[.42,.68,.42],'#171b20',y+Math.PI/2);}}
 function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(1.5,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);gl.viewport(0,0,canvas.width,canvas.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);perspective(projection,Math.PI/3,canvas.width/canvas.height,.1,240);
   const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:5.8;const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
-  for(const o of solids)draw(o.mesh,o.p,o.s,o.col,o.yaw||0,o.pattern||0);
+  for(const o of renderSolids)draw(o.mesh,o.p,o.s,o.col,0,o.pattern||0);
   // Michael and Trevor are the only playable characters; Brad remains an NPC.
   for(let i=0;i<state.crew.length;i++){if(i+1===state.selectedHero)continue;const n=state.crew[i];drawHuman(n.x,n.z,n.yaw||0,HEROES[i+1].shirt,i*2,'robber');}
   if(state.selectedHero===1&&!state.driving){
