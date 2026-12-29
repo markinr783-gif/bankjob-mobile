@@ -36,4 +36,7 @@ private:
 
     UFUNCTION()
     void OnSprintClicked();
+
+    UFUNCTION()
+    void OnBrakeClicked();
 };
