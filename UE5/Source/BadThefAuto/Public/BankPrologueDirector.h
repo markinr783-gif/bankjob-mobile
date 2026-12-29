@@ -78,6 +78,9 @@ private:
     UPROPERTY()
     TObjectPtr<UStaticMeshComponent> CashPile;
 
+    UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> ChargeProp;
+
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
     FString Hint;
