@@ -50,7 +50,7 @@ void ABankPrologueDirector::Initialize(
     if (Hostage)
     {
         Hostage->SetActorLocation(FVector(-690.0f, -230.0f, 87.0f));
-        Hostage->SetPose(EHeistPose::Down);
+        Hostage->SetPose(EHeistPose::HandsUp);
     }
 
     SetBeat(
@@ -64,6 +64,16 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
+    if (ActionPoseTimer > 0.0f)
+    {
+        ActionPoseTimer -= DeltaSeconds;
+        if (ActionPoseTimer <= 0.0f && TimedPoseCharacter)
+        {
+            TimedPoseCharacter->SetPose(EHeistPose::Neutral);
+            TimedPoseCharacter = nullptr;
+        }
+    }
+
     if (BeatTimer <= 0.0f) return;
     BeatTimer -= DeltaSeconds;
     if (BeatTimer > 0.0f) return;
@@ -71,6 +81,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
     switch (Beat)
     {
         case EPrologueBeat::BradThreatensHostage:
+            if (Hostage) Hostage->SetDowned(true);
             SetBeat(
                 EPrologueBeat::TrevorKnocks,
                 TEXT("ТРЕВОР — СТУЧИ В СЛУЖЕБНУЮ ДВЕРЬ"),
@@ -121,6 +132,8 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (Role == EHeistRole::Trevor && IsNear(InteractingCharacter, StaffDoorTarget, 390.0f))
             {
                 Trevor->SetPose(EHeistPose::Knocking);
+                TimedPoseCharacter = Trevor;
+                ActionPoseTimer = 0.9f;
                 SetBeat(
                     EPrologueBeat::MichaelCalmsWorkers,
                     TEXT("МАЙКЛ — УСПОКОЙ РАБОТНИКОВ БАНКА"),
@@ -137,6 +150,8 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (Role == EHeistRole::Michael)
             {
                 Michael->SetPose(EHeistPose::Calming);
+                TimedPoseCharacter = Michael;
+                ActionPoseTimer = 1.5f;
                 for (AHeistCharacter* Worker : BankWorkers)
                 {
                     if (Worker) Worker->SetPose(EHeistPose::HandsUp);
@@ -154,6 +169,8 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 IsNear(InteractingCharacter, MainGuard->GetActorLocation(), 320.0f))
             {
                 Trevor->SetPose(EHeistPose::Striking);
+                TimedPoseCharacter = Trevor;
+                ActionPoseTimer = 0.85f;
                 KnockDownGuard();
                 SetBeat(
                     EPrologueBeat::MichaelBindsGuard,
@@ -168,6 +185,8 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 IsNear(InteractingCharacter, MainGuard->GetActorLocation(), 340.0f))
             {
                 Michael->SetPose(EHeistPose::Binding);
+                TimedPoseCharacter = Michael;
+                ActionPoseTimer = 1.45f;
                 MainGuard->SetBound(true);
                 SetBeat(
                     EPrologueBeat::MichaelControlsLobby,
@@ -211,7 +230,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 {
                     MainGuard->SetDowned(false);
                     MainGuard->SetActorLocation(FVector(-390.0f, 1560.0f, 87.0f));
-                    MainGuard->SetPose(EHeistPose::Grappled);
+                    MainGuard->SetGrappled(true);
                 }
                 SetBeat(
                     EPrologueBeat::TrevorRescuesMichael,
@@ -433,6 +452,7 @@ void ABankPrologueDirector::OpenStaffDoor()
         MainGuard->SetActorHiddenInGame(false);
         MainGuard->SetActorEnableCollision(true);
         MainGuard->SetActorLocation(FVector(520.0f, 1510.0f, 87.0f));
+        MainGuard->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
     }
 }
 
@@ -462,6 +482,7 @@ void ABankPrologueDirector::BlowRearExit()
         RearExitDoor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
     if (ChargeProp) ChargeProp->SetVisibility(false, true);
+    if (Brad) Brad->SetPose(EHeistPose::Neutral);
     AddBox(TEXT("ExitDebrisLeft"), FVector(1330, -235, 32), FVector(115, 120, 55), FLinearColor(0.22f, 0.23f, 0.25f), false);
     AddBox(TEXT("ExitDebrisRight"), FVector(1330, 235, 32), FVector(105, 130, 48), FLinearColor(0.18f, 0.20f, 0.22f), false);
 }
