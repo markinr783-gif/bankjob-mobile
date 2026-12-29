@@ -43,6 +43,8 @@ jobs:
               "Source/BadThefAuto/Public/HeistVanPawn.h",
               "Source/BadThefAuto/Private/HeistPoliceCar.cpp",
               "Source/BadThefAuto/Public/HeistPoliceCar.h",
+              "Source/BadThefAuto/Private/HeistPoliceCar.cpp",
+              "Source/BadThefAuto/Public/HeistPoliceCar.h",
               "Source/BadThefAuto/Public/HeistCharacter.h",
               "Source/BadThefAuto/Public/BankPrologueDirector.h",
               "Source/BadThefAuto/Public/HeistGameMode.h",
@@ -110,7 +112,7 @@ jobs:
           assert "GM->EnterVan(InteractingCharacter)" in director and "EPrologueBeat::PoliceChase" in director
           assert "GetVan()->" not in director or "GetVan()" in director
           assert "GetSpeedKmh() > 35.0f" in director and "DistanceFromBank > 7600.0f" in director
-          assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van and "SetCollisionProfileName(TEXT(\"BlockAll\"))" in van
+          assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van_header and 'SetCollisionProfileName(TEXT("BlockAll"))' in van
           assert "BindAxis(TEXT(\"MoveForward\")" in van and "BindAxis(TEXT(\"MoveRight\")" in van
           assert "BindAction(TEXT(\"Brake\")" in van and "TouchBrake()" in van_header
           assert "Activate(GM->GetVan())" in director and "Deactivate()" in director
