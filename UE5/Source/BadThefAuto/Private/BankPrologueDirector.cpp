@@ -108,7 +108,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
     const FVector StaffDoorTarget(520.0f, 1320.0f, 100.0f);
     const FVector VaultTarget(-720.0f, 1450.0f, 100.0f);
     const FVector CashTarget(-720.0f, 1630.0f, 100.0f);
-    const FVector RearExitTarget(1250.0f, -100.0f, 100.0f);
+    const FVector RearExitTarget(1250.0f, 0.0f, 100.0f);
     const FVector VanTarget(700.0f, -2040.0f, 100.0f);
 
     switch (Beat)
@@ -267,7 +267,7 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
         TEXT("Тревор освободил Майкла. Идите к чёрной двери, где ждёт Брэд."));
     if (Brad)
     {
-        Brad->SetActorLocation(FVector(1250.0f, -100.0f, 100.0f));
+        Brad->SetActorLocation(FVector(1250.0f, 0.0f, 100.0f));
         Brad->SetPose(EHeistPose::Threatening);
     }
     SwitchTo(EHeistRole::Michael);
@@ -278,12 +278,12 @@ void ABankPrologueDirector::BuildBankInterior()
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
-    AddBox(TEXT("RightWallFront"), FVector(1400, -1000, 300), FVector(80, 1600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
-    AddBox(TEXT("RightWallRear"), FVector(1400, 1000, 300), FVector(80, 1600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
+    AddBox(TEXT("RightWallFront"), FVector(1400, -1025, 300), FVector(80, 1550, 600), FLinearColor(0.31f, 0.32f, 0.33f));
+    AddBox(TEXT("RightWallRear"), FVector(1400, 1025, 300), FVector(80, 1550, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Rear wall contains separate real openings for the vault and the staff door.
     AddBox(TEXT("BackWallVaultLeft"), FVector(-1190, 1800, 300), FVector(420, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
     AddBox(TEXT("BackWallCenter"), FVector(-30, 1800, 300), FVector(860, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
-    AddBox(TEXT("BackWallRight"), FVector(1180, 1800, 300), FVector(440, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
+    AddBox(TEXT("BackWallRight"), FVector(1030, 1800, 300), FVector(740, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
     AddBox(TEXT("FrontWallLeft"), FVector(-1000, -1800, 300), FVector(800, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
     AddBox(TEXT("FrontWallRight"), FVector(1000, -1800, 300), FVector(800, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
 
@@ -324,7 +324,7 @@ void ABankPrologueDirector::BuildBankInterior()
         Light->SetRelativeLocation(FVector(0, Y, 520));
         Light->SetIntensity(2600.0f);
         Light->SetAttenuationRadius(1250.0f);
-        Light->SetLightColor(FLinearColor(1.0f, 0.88f, 0.70f).ToFColor(true));
+        Light->SetLightColor(FLinearColor(1.0f, 0.88f, 0.70f));
         Light->RegisterComponent();
     }
 
@@ -335,7 +335,7 @@ void ABankPrologueDirector::BuildBankInterior()
     AddBox(TEXT("VaultShelf"), FVector(-720, 1660, 120), FVector(640, 110, 30), FLinearColor(0.27f, 0.22f, 0.16f));
     CashPile = AddBox(TEXT("CashBundles"), FVector(-720, 1630, 175), FVector(420, 70, 95), FLinearColor(0.23f, 0.45f, 0.27f), false);
 
-    RearExitDoor = AddBox(TEXT("BlackExitDoor"), FVector(1360, -100, 150), FVector(45, 300, 300), FLinearColor(0.025f, 0.035f, 0.045f));
+    RearExitDoor = AddBox(TEXT("BlackExitDoor"), FVector(1360, 0, 150), FVector(45, 500, 300), FLinearColor(0.025f, 0.035f, 0.045f));
     AddBox(TEXT("VanBody"), FVector(700, -2040, 85), FVector(230, 470, 160), FLinearColor(0.74f, 0.77f, 0.74f));
     AddBox(TEXT("VanCabin"), FVector(700, -1945, 188), FVector(205, 260, 100), FLinearColor(0.22f, 0.33f, 0.37f), false);
 }
