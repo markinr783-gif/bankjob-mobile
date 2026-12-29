@@ -82,7 +82,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
     <div style="font-weight:800;color:#dce7f1">Ограбление банка. Майкл и Тревор — два игровых героя.</div>
     <p class="sub">Пролог начинается внутри банка. Переключайся между Майклом и Тревором. Брэд остаётся членом команды, но в финале пролога его убивают.</p>
     <button id="startBtn">НАЧАТЬ ОГРАБЛЕНИЕ</button>
-    <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, F — машина, Q — следующий герой, 1/2/3 — выбрать героя, Shift — бег. Переключение только между Майклом и Тревором.</div>
+    <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, R — выстрел Тревора, F — машина, Q — смена героя, 1/2 — выбор героя, Shift — бег. Переключение только между Майклом и Тревором.</div>
   </div>
 </div>
 <script>
@@ -438,7 +438,7 @@ function refreshHeroUI(){
     button.classList.toggle('active',Number(button.dataset.hero)===state.selectedHero);
   });
 }
-function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.stage===9){showToast('Пролог завершён. Майкл и Тревор скрылись.');return;}if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[0];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
+function selectHero(index){if(index<0||index>=HEROES.length||index===state.selectedHero)return;if(state.stage===4&&index!==1){showToast('Майкл схвачен — помоги ему за Тревора.');return;}if(state.stage===9){showToast('Пролог завершён. Майкл и Тревор скрылись.');return;}if(state.driving)exitVan();const previous=getActiveHero();const next=index===0?state.player:state.crew[0];const yaw=previous.yaw||0;if(dist(previous,next)>8){const side=index===1?-1.45:1.45;next.x=previous.x+Math.cos(yaw)*side-Math.sin(yaw)*1.9;next.z=previous.z-Math.sin(yaw)*side-Math.cos(yaw)*1.9;next.yaw=yaw;}state.selectedHero=index;state.cameraYaw=next.yaw||state.cameraYaw;refreshHeroUI();showToast('Под управлением: '+HEROES[index].name);}
 function switchHero(){if(!state.started)return;selectHero((state.selectedHero+1)%2);}
 const objectives=['МИССИЯ: Ограбление банка','МИССИЯ: Возьми охранника под контроль','МИССИЯ: Открой хранилище','МИССИЯ: Забери деньги из хранилища','ТРЕВОР: Освободи Майкла!','МИССИЯ: Иди к чёрному выходу','МИССИЯ: Отойди от двери','МИССИЯ: Доберись до фургона','МИССИЯ: Уйди от полиции','ПРОЛОГ ЗАВЕРШЁН — БРЭД ПОГИБ'];
 const hints=['Ты уже внутри банка. Майкл, Тревор и Брэд держат зал под контролем.','Охранник находится у служебной зоны за стойками. Подойди и нажми «ДЕЙСТВИЕ».','Подойди к массивной двери хранилища и нажми «ДЕЙСТВИЕ».','Взорванное хранилище открыто. Забери деньги со стеллажей.','Охранник схватил Майкла и сорвал маску! Ты играешь за Тревора: нажми «ВЫСТРЕЛ».','Майкл свободен. Вместе с Тревором и Брэдом направляйтесь к чёрному выходу.','Брэд устанавливает заряд у двери. Держись подальше — взрыв произойдёт автоматически.','Чёрный выход открыт. Выйди наружу и доберись до фургона.','Жми «ГАЗ», объезжай препятствия и уходи от полиции.','Брэд погиб во время отхода. Майкл и Тревор выжили и скрылись.'];
@@ -456,10 +456,11 @@ function blockedPlayer(x,z){
   // Entrance piers and outer walls.
   if(z>13.6&&z<14.8&&Math.abs(x)>4.6&&Math.abs(x)<10.3)return true;
   if(z>33.2)return true;
-  if(z>14.1&&z<33.2&&Math.abs(x)>9.15){
-    const openRearLane=state.backDoorBlown&&x>9.15&&z>20.0&&z<24.1;
+  if(z>14.1&&z<33.2&&x>9.45&&x<10.2){
+    const openRearLane=state.backDoorBlown&&z>20.0&&z<24.1;
     if(!openRearLane)return true;
   }
+  if(z>14.1&&z<33.2&&x< -9.45&&x> -10.2)return true;
   // Interior furniture: leave clear routes around both ends of counters.
   for(let i=0;i<2;i++){const cx=-5.4+i*10.8;if(nearRect(x,z,cx,25,3.1,1.0,.62))return true;}
   for(let i=0;i<2;i++){const cx=-5.5+i*11;if(nearRect(x,z,cx,17.45,2.55,.75,.48))return true;}
@@ -720,12 +721,18 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
     drawHuman(companion.x,companion.z,companion.yaw||0,HEROES[0].shirt,0,state.stage===4?'hostage':'robber');
   }
   if(state.brad.dead)drawFallenHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38');
-  else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,'robber');
+  else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,state.stage===6?'person':'robber');
+  if(state.shotFlashTimer>0){
+    const t=state.crew[0];
+    draw(S,[t.x,1.38,t.z+.86],[.24,.24,.34],'#f4c16b');
+  }
   // Bank staff and hostages.
   drawHuman(state.guard.x,state.guard.z,state.guard.surrendered?0:Math.PI,'#25425d',1,'guard',state.guard.surrendered);
   if(state.escapeGuard.active&&!state.escapeGuard.down){
     drawHuman(state.escapeGuard.x,state.escapeGuard.z,Math.PI,'#25425d',5,'guard');
     draw(C,[state.escapeGuard.x+.25,1.62,state.escapeGuard.z+.22],[.14,.42,.14],'#25425d');
+  }else if(state.escapeGuard.down){
+    drawFallenHuman(state.escapeGuard.x,state.escapeGuard.z,Math.PI,'#25425d');
   }
   for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'hostage');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
   if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,'robber');}
