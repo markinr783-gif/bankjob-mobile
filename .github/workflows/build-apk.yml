@@ -58,6 +58,11 @@ jobs:
           assert "state.backBlastTimer" in html and "Дверь выбита!" in html, "Rear-exit countdown or blast sequence missing"
           assert "Брэд устанавливает заряд" in html, "Brad planting scene is missing"
           assert "ТРЕВОР: Освободи Майкла!" in html, "Michael hostage mission is missing"
+          assert "const staticColliders=solids.filter" in html, "Scene collision bodies missing"
+          assert "function circleHitsBox(" in html and "function moveActor(" in html, "Player collision solver missing"
+          assert "moveActor(npc" in html, "NPC collision solver missing"
+          assert "function drawHuman(" in html and "const michael=shirt==='#29394d'" in html and "const trevor=shirt==='#e0d9c8'" in html and "const brad=shirt==='#7b3e38'" in html, "Distinct hero models missing"
+          assert "guard:{x:8.45,z:27.15" in html, "Security guard spawn must be reachable"
           PY
           node --check /tmp/bad-thef-auto.js
 
