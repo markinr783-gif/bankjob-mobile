@@ -85,20 +85,20 @@ def split_obj_objects(source_path, output_dir):
         output_path = os.path.join(output_dir, asset_name + ".obj")
 
         with open(output_path, "w", encoding="utf-8") as output_file:
-            output_file.write("# Centered source mesh generated from BankPropsPack.obj\\n")
-            output_file.write("mtllib BankPropsPack.mtl\\n")
-            output_file.write("o " + asset_name + "\\n")
-            output_file.write("usemtl " + (group["material"] or "wood") + "\\n")
+            output_file.write("# Centered source mesh generated from BankPropsPack.obj\n")
+            output_file.write("mtllib BankPropsPack.mtl\n")
+            output_file.write("o " + asset_name + "\n")
+            output_file.write("usemtl " + (group["material"] or "wood") + "\n")
 
             for vertex in vertices:
                 local = [vertex[axis] - center[axis] for axis in range(3)]
-                output_file.write("v {:.6f} {:.6f} {:.6f}\\n".format(*local))
+                output_file.write("v {:.6f} {:.6f} {:.6f}\n".format(*local))
 
             for face in group["faces"]:
                 local_indices = [vertex_index - start + 1 for vertex_index in face]
                 if any(vertex_index < 1 or vertex_index > len(vertices) for vertex_index in local_indices):
                     raise RuntimeError("OBJ face index outside object bounds: " + asset_name)
-                output_file.write("f " + " ".join(str(value) for value in local_indices) + "\\n")
+                output_file.write("f " + " ".join(str(value) for value in local_indices) + "\n")
 
         output_files.append(output_path)
 
