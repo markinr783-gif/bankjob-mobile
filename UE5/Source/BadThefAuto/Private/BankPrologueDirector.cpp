@@ -2,6 +2,7 @@
 
 #include "HeistGameMode.h"
 #include "HeistVanPawn.h"
+#include "HeistPoliceCar.h"
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -278,6 +279,17 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
                 {
                     GM->EnterVan(InteractingCharacter);
+                    if (GM->GetVan())
+                    {
+                        if (!PoliceCar)
+                        {
+                            PoliceCar = GetWorld()->SpawnActor<AHeistPoliceCar>(
+                                AHeistPoliceCar::StaticClass(),
+                                FVector(480.0f, -120.0f, 87.0f),
+                                FRotator::ZeroRotator);
+                        }
+                        if (PoliceCar) PoliceCar->Activate(GM->GetVan());
+                    }
                     SetBeat(
                         EPrologueBeat::PoliceChase,
                         TEXT("ПОГОНЯ — УХОДИ ОТ ПОЛИЦИИ"),
@@ -520,6 +532,7 @@ void ABankPrologueDirector::BlowRearExit()
 
 void ABankPrologueDirector::FinishBradBeat()
 {
+    if (PoliceCar) PoliceCar->Deactivate();
     if (Brad)
     {
         Brad->SetDowned(true);
