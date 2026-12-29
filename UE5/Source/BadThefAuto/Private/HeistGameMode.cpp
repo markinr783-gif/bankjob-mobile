@@ -3,11 +3,13 @@
 #include "BankPrologueDirector.h"
 #include "HeistHUD.h"
 #include "HeistTouchWidget.h"
+#include "HeistVanPawn.h"
 
 #include "Blueprint/UserWidget.h"
 #include "HAL/Platform.h"
 
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 
 ABadThefAutoGameMode::ABadThefAutoGameMode()
@@ -42,6 +44,11 @@ void ABadThefAutoGameMode::BeginPlay()
     {
         Director->Initialize(Michael, Trevor, Brad);
     }
+
+    Van = GetWorld()->SpawnActor<AHeistVanPawn>(
+        AHeistVanPawn::StaticClass(),
+        FVector(2500.0f, 0.0f, 87.0f),
+        FRotator::ZeroRotator);
 
 #if PLATFORM_ANDROID
     if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
@@ -78,6 +85,44 @@ void ABadThefAutoGameMode::SwitchHero()
         : EHeistRole::Michael);
 }
 
+void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
+{
+    if (!Driver || !Van || VehicleDriver) return;
+
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    if (!PC) return;
+
+    VehicleDriver = Driver;
+    Driver->SetFollowTarget(nullptr);
+    Driver->SetActorHiddenInGame(true);
+    Driver->SetActorEnableCollision(false);
+    Driver->GetCharacterMovement()->StopMovementImmediately();
+    PC->Possess(Van);
+}
+
+void ABadThefAutoGameMode::ExitVan()
+{
+    if (!Van || !VehicleDriver) return;
+    if (Van->GetSpeedKmh() > 8.0f) return;
+
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    if (!PC) return;
+
+    AHeistCharacter* Driver = VehicleDriver;
+    const FVector ExitLocation = Van->GetActorLocation()
+        - Van->GetActorForwardVector() * 265.0f
+        + Van->GetActorRightVector() * 235.0f;
+
+    Driver->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
+    Driver->SetActorRotation(FRotator(0.0f, Van->GetActorRotation().Yaw, 0.0f));
+    Driver->SetActorHiddenInGame(false);
+    Driver->SetActorEnableCollision(true);
+    Driver->SetDowned(false);
+    PC->Possess(Driver);
+
+    VehicleDriver = nullptr;
+}
+
 void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
@@ -110,6 +155,7 @@ FString ABadThefAutoGameMode::GetHint() const
 FString ABadThefAutoGameMode::GetActiveHeroLabel() const
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    if (PC && Cast<AHeistVanPawn>(PC->GetPawn())) return TEXT("ФУРГОН");
     const AHeistCharacter* Active = PC ? Cast<AHeistCharacter>(PC->GetPawn()) : nullptr;
     if (!Active) return TEXT("НЕТ ПЕРСОНАЖА");
 
