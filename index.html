@@ -427,7 +427,7 @@ function batchStaticWorld(){
  }));
 }
 const renderSolids=batchStaticWorld();
-const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,vaultBlastTimer:0,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
+const state={stage:0,started:false,driving:false,player:{x:0,y:0,z:24,yaw:0},van:{x:5.4,y:0,z:4,yaw:Math.PI,speed:0},police:{x:0,y:0,z:12.5,yaw:0},cameraYaw:0,cameraPitch:.42,selectedHero:0,guard:{x:7.35,z:29.2,surrendered:false},escapeGuard:{x:-.9,z:31.0,active:false,down:false},vaultOpen:false,cashCollected:false,vaultBlastTimer:0,michaelGrappled:false,michaelMaskRemoved:false,blackExit:{x:8.25,z:22.05},backDoorBlown:false,chargePlaced:false,backBlastTimer:0,backBlastLastCount:4,explosionTimer:0,shotFlashTimer:0,hostagesFreed:0,hostages:[],crew:[],brad:{x:2.8,z:22,yaw:0,dead:false},escapeTimer:0,toastTimer:0,toastText:'',lastUi:''};
 const hostages=[[-6.3,24.2],[0,27.2],[6.3,24.2]].map((p,i)=>({x:p[0],z:p[1],homeX:p[0],homeZ:p[1],freed:false,phase:i*2.2,next:0,tx:p[0],tz:p[1]}));state.hostages=hostages;
 state.crew=[{x:-2.8,z:22,homeX:-2.8,homeZ:22,phase:0,tx:-2.8,tz:22,next:0}];
 const HEROES=[{name:'МАЙКЛ',shirt:'#29394d'},{name:'ТРЕВОР',shirt:'#e0d9c8'}];
@@ -487,11 +487,11 @@ function interact(){
   state.escapeGuard.active=true;state.escapeGuard.down=false;
   state.player.x=-.85;state.player.z=30.55;state.player.yaw=0;
   state.crew[0].x=1.35;state.crew[0].z=30.0;state.crew[0].yaw=0;
-  state.selectedHero=1;state.cameraYaw=0;state.cameraPitch=.42;refreshHeroUI();
+  state.selectedHero=1;state.cameraYaw=0;state.cameraPitch=.5;refreshHeroUI();
   setStage(4);showToast('Охранник схватил Майкла и сорвал маску! Тревор, освободи его!');return;
  }
  if(state.stage===5&&Math.hypot(p.x-state.blackExit.x,p.z-state.blackExit.z)<3.4){
-  state.chargePlaced=true;state.backBlastTimer=3.4;
+  state.chargePlaced=true;state.backBlastTimer=3.4;state.backBlastLastCount=4;
   state.brad.x=9.0;state.brad.z=22.05;state.brad.yaw=Math.PI/2;
   setStage(6);showToast('Брэд устанавливает заряд. Отойдите от двери!');return;
  }
@@ -531,6 +531,11 @@ function update(dt,now){if(!state.started)return;
   if(state.stage===9){modeEl.textContent='ПРОЛОГ';return;}
   if(state.stage===6){
     state.backBlastTimer-=dt;
+    const blastCount=Math.max(0,Math.ceil(state.backBlastTimer));
+    if(blastCount!==state.backBlastLastCount){
+      state.backBlastLastCount=blastCount;
+      setHint('Брэд у чёрного выхода. Взрыв через '+blastCount+'… Отойди!');
+    }
     if(state.backBlastTimer<=0){
       state.backDoorBlown=true;state.chargePlaced=false;state.explosionTimer=1.35;
       state.brad.x=9.7;state.brad.z=24.2;state.brad.yaw=Math.PI/2;
@@ -709,7 +714,7 @@ function drawRearExit(){
 function drawVan(){const v=state.van;const x=v.x,z=v.z,yaw=v.yaw;draw(C,[x,.55,z],[2.0,.9,4.35],'#d2d7d2',yaw);draw(C,[x,1.23,z-.12],[1.82,.92,2.25],'#7e9da7',yaw);draw(C,[x,1.29,z+.92],[1.5,.72,.12],'#425966',yaw);draw(C,[x,1.28,z-1.13],[1.5,.68,.12],'#344653',yaw);draw(C,[x-.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x+.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x-.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);draw(C,[x+.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.98:.98),wz=z+(i<2?1.35:-1.35);draw(Y,[wx,.37,wz],[.42,.72,.42],'#181c22',yaw+(i<2?Math.max(-.3,Math.min(.3,input.left.x*.35)):0)+Math.PI/2);draw(Y,[wx,.37,wz],[.2,.75,.2],'#68727a',yaw+Math.PI/2);}}
 function drawPolice(){const p=state.police,x=p.x,z=p.z,y=p.yaw;draw(C,[x,.48,z],[1.96,.78,4.15],'#18365b',y);draw(C,[x,1.05,z-.1],[1.55,.67,1.95],'#73909e',y);draw(C,[x-.38,1.48,z-.1],[.42,.17,.34],'#d94745',y);draw(C,[x+.38,1.48,z-.1],[.42,.17,.34],'#3e82e0',y);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.94:.94),wz=z+(i<2?1.2:-1.2);draw(Y,[wx,.32,wz],[.42,.68,.42],'#171b20',y+Math.PI/2);}}
 function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(1.5,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);gl.viewport(0,0,canvas.width,canvas.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);perspective(projection,Math.PI/3,canvas.width/canvas.height,.1,240);
-  const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:5.8;const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
+  const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:(state.stage===4?4.6:5.8);const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
   for(const o of renderSolids)draw(o.mesh,o.p,o.s,o.col,0,o.pattern||0);
   drawVaultDoor();
   drawVaultLoot();
@@ -731,6 +736,7 @@ function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRa
   if(state.escapeGuard.active&&!state.escapeGuard.down){
     drawHuman(state.escapeGuard.x,state.escapeGuard.z,Math.PI,'#25425d',5,'guard');
     draw(C,[state.escapeGuard.x+.25,1.62,state.escapeGuard.z+.22],[.14,.42,.14],'#25425d');
+    if(state.michaelGrappled)draw(C,[state.player.x+.28,1.82,state.player.z+.18],[.24,.14,.05],'#151a20',.2);
   }else if(state.escapeGuard.down){
     drawFallenHuman(state.escapeGuard.x,state.escapeGuard.z,Math.PI,'#25425d');
   }
