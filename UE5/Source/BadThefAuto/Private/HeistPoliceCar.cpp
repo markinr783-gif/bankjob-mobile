@@ -3,6 +3,7 @@
 #include "HeistVanPawn.h"
 
 #include "Components/StaticMeshComponent.h"
+#include "Components/BoxComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
@@ -17,14 +18,19 @@ AHeistPoliceCar::AHeistPoliceCar()
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
     if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
 
-    Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PoliceCollisionBody"));
-    SetRootComponent(Body);
+    CollisionBody = CreateDefaultSubobject<UBoxComponent>(TEXT("PoliceCollisionBody"));
+    SetRootComponent(CollisionBody);
+    CollisionBody->SetBoxExtent(FVector(230.0f, 110.0f, 57.5f));
+    CollisionBody->SetCollisionProfileName(TEXT("BlockAll"));
+    CollisionBody->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    CollisionBody->SetSimulatePhysics(false);
+    CollisionBody->SetEnableGravity(false);
+
+    Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PoliceVisualBody"));
+    Body->SetupAttachment(RootComponent);
     Body->SetStaticMesh(CubeMesh);
     Body->SetRelativeScale3D(FVector(4.6f, 2.2f, 1.15f));
-    Body->SetCollisionProfileName(TEXT("BlockAll"));
-    Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-    Body->SetSimulatePhysics(false);
-    Body->SetEnableGravity(false);
+    Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     SetPartColor(Body, FLinearColor(0.055f, 0.075f, 0.11f));
 
     AddPart(TEXT("PoliceHood"), FVector(160.0f, 0.0f, 16.0f),
