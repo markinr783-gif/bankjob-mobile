@@ -21,6 +21,7 @@ public:
     ABankPrologueDirector* GetDirector() const { return Director; }
     FString GetObjective() const;
     FString GetHint() const;
+    FString GetActiveHeroLabel() const;
 
 private:
     UPROPERTY()
