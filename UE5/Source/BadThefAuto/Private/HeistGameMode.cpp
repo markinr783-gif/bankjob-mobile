@@ -77,6 +77,12 @@ void ABadThefAutoGameMode::SwitchHero()
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
     if (!PC) return;
 
+    if (Cast<AHeistVanPawn>(PC->GetPawn()))
+    {
+        ExitVan();
+        return;
+    }
+
     AHeistCharacter* Current = Cast<AHeistCharacter>(PC->GetPawn());
     if (!Current) return;
 
@@ -94,9 +100,19 @@ void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
 
     VehicleDriver = Driver;
     Driver->SetFollowTarget(nullptr);
+    Driver->GetCharacterMovement()->StopMovementImmediately();
     Driver->SetActorHiddenInGame(true);
     Driver->SetActorEnableCollision(false);
-    Driver->GetCharacterMovement()->StopMovementImmediately();
+
+    AHeistCharacter* Passenger = Driver == Michael ? Trevor : Michael;
+    if (Passenger)
+    {
+        Passenger->SetFollowTarget(nullptr);
+        Passenger->GetCharacterMovement()->StopMovementImmediately();
+        Passenger->SetActorHiddenInGame(true);
+        Passenger->SetActorEnableCollision(false);
+    }
+
     PC->Possess(Van);
 }
 
@@ -113,13 +129,29 @@ void ABadThefAutoGameMode::ExitVan()
         - Van->GetActorForwardVector() * 265.0f
         + Van->GetActorRightVector() * 235.0f;
 
+    const FVector PassengerLocation = Van->GetActorLocation()
+        - Van->GetActorForwardVector() * 265.0f
+        - Van->GetActorRightVector() * 235.0f;
+
+    AHeistCharacter* Passenger = Driver == Michael ? Trevor : Michael;
     Driver->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
     Driver->SetActorRotation(FRotator(0.0f, Van->GetActorRotation().Yaw, 0.0f));
     Driver->SetActorHiddenInGame(false);
     Driver->SetActorEnableCollision(true);
     Driver->SetDowned(false);
-    PC->Possess(Driver);
+    Driver->SetFollowTarget(nullptr);
 
+    if (Passenger)
+    {
+        Passenger->SetActorLocation(PassengerLocation, false, nullptr, ETeleportType::TeleportPhysics);
+        Passenger->SetActorRotation(Driver->GetActorRotation());
+        Passenger->SetActorHiddenInGame(false);
+        Passenger->SetActorEnableCollision(true);
+        Passenger->SetDowned(false);
+        Passenger->SetFollowTarget(Driver);
+    }
+
+    PC->Possess(Driver);
     VehicleDriver = nullptr;
 }
 
@@ -155,7 +187,13 @@ FString ABadThefAutoGameMode::GetHint() const
 FString ABadThefAutoGameMode::GetActiveHeroLabel() const
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-    if (PC && Cast<AHeistVanPawn>(PC->GetPawn())) return TEXT("ФУРГОН");
+    if (PC)
+    {
+        if (const AHeistVanPawn* ActiveVan = Cast<AHeistVanPawn>(PC->GetPawn()))
+        {
+            return FString::Printf(TEXT("ФУРГОН  %.0f км/ч"), ActiveVan->GetSpeedKmh());
+        }
+    }
     const AHeistCharacter* Active = PC ? Cast<AHeistCharacter>(PC->GetPawn()) : nullptr;
     if (!Active) return TEXT("НЕТ ПЕРСОНАЖА");
 
