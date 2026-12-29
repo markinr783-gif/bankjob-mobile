@@ -1,6 +1,7 @@
 #include "HeistTouchWidget.h"
 
 #include "HeistCharacter.h"
+#include "HeistVanPawn.h"
 
 #include "Components/Button.h"
 #include "Components/CanvasPanel.h"
@@ -16,21 +17,25 @@ void UHeistTouchWidget::NativeOnInitialized()
     UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("TouchControlsRoot"));
     WidgetTree->RootWidget = Root;
 
-    AddControlButton(TEXT("InteractButton"), FText::FromString(TEXT("ДЕЙСТВИЕ")),
-        FVector2D(-18.0f, -282.0f), FLinearColor(0.10f, 0.19f, 0.28f, 0.92f))
-        ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnInteractClicked);
+    if (UButton* InteractButton = AddControlButton(TEXT("InteractButton"), FText::FromString(TEXT("ДЕЙСТВИЕ")),
+        FVector2D(-18.0f, -282.0f), FLinearColor(0.10f, 0.19f, 0.28f, 0.92f)))
+        InteractButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnInteractClicked);
 
-    AddControlButton(TEXT("FireButton"), FText::FromString(TEXT("ВЫСТРЕЛ")),
-        FVector2D(-172.0f, -282.0f), FLinearColor(0.48f, 0.10f, 0.10f, 0.94f))
-        ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnFireClicked);
+    if (UButton* FireButton = AddControlButton(TEXT("FireButton"), FText::FromString(TEXT("ВЫСТРЕЛ")),
+        FVector2D(-172.0f, -282.0f), FLinearColor(0.48f, 0.10f, 0.10f, 0.94f)))
+        FireButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnFireClicked);
 
-    AddControlButton(TEXT("SwitchButton"), FText::FromString(TEXT("СМЕНА")),
-        FVector2D(-18.0f, -210.0f), FLinearColor(0.18f, 0.20f, 0.25f, 0.92f))
-        ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnSwitchClicked);
+    if (UButton* SwitchButton = AddControlButton(TEXT("SwitchButton"), FText::FromString(TEXT("СМЕНА")),
+        FVector2D(-18.0f, -210.0f), FLinearColor(0.18f, 0.20f, 0.25f, 0.92f)))
+        SwitchButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnSwitchClicked);
 
-    AddControlButton(TEXT("SprintButton"), FText::FromString(TEXT("БЕГ")),
-        FVector2D(-172.0f, -210.0f), FLinearColor(0.10f, 0.31f, 0.20f, 0.94f))
-        ->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnSprintClicked);
+    if (UButton* SprintButton = AddControlButton(TEXT("SprintButton"), FText::FromString(TEXT("БЕГ / ТУРБО")),
+        FVector2D(-172.0f, -210.0f), FLinearColor(0.10f, 0.31f, 0.20f, 0.94f)))
+        SprintButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnSprintClicked);
+
+    if (UButton* BrakeButton = AddControlButton(TEXT("BrakeButton"), FText::FromString(TEXT("ТОРМОЗ")),
+        FVector2D(-172.0f, -138.0f), FLinearColor(0.42f, 0.20f, 0.08f, 0.94f)))
+        BrakeButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnBrakeClicked);
 }
 
 UButton* UHeistTouchWidget::AddControlButton(
@@ -67,6 +72,11 @@ AHeistCharacter* UHeistTouchWidget::GetControlledHeistCharacter() const
 
 void UHeistTouchWidget::OnInteractClicked()
 {
+    if (AHeistVanPawn* Van = Cast<AHeistVanPawn>(GetOwningPlayerPawn()))
+    {
+        Van->TouchInteract();
+        return;
+    }
     if (AHeistCharacter* Character = GetControlledHeistCharacter()) Character->TouchInteract();
 }
 
@@ -77,10 +87,28 @@ void UHeistTouchWidget::OnFireClicked()
 
 void UHeistTouchWidget::OnSwitchClicked()
 {
+    if (AHeistVanPawn* Van = Cast<AHeistVanPawn>(GetOwningPlayerPawn()))
+    {
+        Van->TouchInteract();
+        return;
+    }
     if (AHeistCharacter* Character = GetControlledHeistCharacter()) Character->TouchSwitchHero();
 }
 
 void UHeistTouchWidget::OnSprintClicked()
 {
+    if (AHeistVanPawn* Van = Cast<AHeistVanPawn>(GetOwningPlayerPawn()))
+    {
+        Van->TouchBoost();
+        return;
+    }
     if (AHeistCharacter* Character = GetControlledHeistCharacter()) Character->TouchSprint();
+}
+
+void UHeistTouchWidget::OnBrakeClicked()
+{
+    if (AHeistVanPawn* Van = Cast<AHeistVanPawn>(GetOwningPlayerPawn()))
+    {
+        Van->TouchBrake();
+    }
 }
