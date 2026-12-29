@@ -399,6 +399,14 @@ function drawQueuePost(x,z){
   box('queuePostBase'+x+'_'+z,x,.08,z,.42,.14,.42,'#626a6e');
 }
 buildWorld();
+// Physical collision bodies are derived from the same scene objects that are rendered.
+// This prevents the visual furniture/walls from being non-solid decorations.
+const staticColliders=solids.filter(o=>{
+  const n=o.name||'';
+  if(/ground|road|lane|sidewalk|bankFloor|tileJoint|floorInlay|floorBorder|walkwayRunner|ceiling|brand|pixel|entranceGlass|doorPull|sign|light|window|screen|monitor|keyboard|paper|magazine|clock|camera|mullion|panel|glow|joint|rope|bolt|radial|wheel|rim|threshold|warning|cap|goldBand|brassTrim|drawer|leg|plantLeaf|treeTop|winL|winR|lampHead|plantL|plantR|atmDisplay|atmScreen|atmKeypad|atmSlot|atmLed|tellerLamp|vaultHinge|vaultRadial|vaultBolt|vaultWheel|queuePostCap/i.test(n))return false;
+  const bottom=o.p[1]-o.s[1]/2,top=o.p[1]+o.s[1]/2;
+  return top>.28&&bottom<1.78&&o.s[0]>.09&&o.s[2]>.09;
+}).map(o=>({x:o.p[0],z:o.p[2],hx:o.s[0]/2,hz:o.s[2]/2,y:o.p[1],hy:o.s[1]/2,yaw:o.yaw||0,name:o.name}));
 function batchStaticWorld(){
  const groups=new Map();
  for(const object of solids){
@@ -452,25 +460,65 @@ function dist(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
 function wrapAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;return a;}
 function getPlayer(){return state.driving?state.van:getActiveHero();}
 function nearRect(x,z,cx,cz,sx,sz,r=.45){const qx=Math.max(cx-sx/2,Math.min(x,cx+sx/2)),qz=Math.max(cz-sz/2,Math.min(z,cz+sz/2));return Math.hypot(x-qx,z-qz)<r;}
-function blockedPlayer(x,z){
-  // Entrance piers and outer walls.
-  if(z>13.6&&z<14.8&&Math.abs(x)>4.6&&Math.abs(x)<10.3)return true;
-  if(z>33.2)return true;
-  if(z>14.1&&z<33.2&&x>9.45&&x<10.2){
-    const openRearLane=state.backDoorBlown&&z>20.0&&z<24.1;
-    if(!openRearLane)return true;
+function circleHitsBox(x,z,r,b){
+  const c=Math.cos(b.yaw),sn=Math.sin(b.yaw),dx=x-b.x,dz=z-b.z;
+  const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+  const qx=Math.max(-b.hx,Math.min(lx,b.hx)),qz=Math.max(-b.hz,Math.min(lz,b.hz));
+  return (lx-qx)*(lx-qx)+(lz-qz)*(lz-qz)<r*r;
+}
+function blockedPlayer(x,z,ignore=null,radius=.43){
+  if(x< -8.95||x>(state.backDoorBlown?13.5:8.95)||z< -145||z>33.05)return true;
+  // Side walls and bank frontage; the front entrance remains an open doorway.
+  if(z>14.1&&z<33.2&&x>9.35&&x<10.25){
+    const exitGap=state.backDoorBlown&&z>20.0&&z<24.1;
+    if(!exitGap)return true;
   }
-  if(z>14.1&&z<33.2&&x< -9.45&&x> -10.2)return true;
-  // Interior furniture: leave clear routes around both ends of counters.
-  for(let i=0;i<2;i++){const cx=-5.4+i*10.8;if(nearRect(x,z,cx,25,3.1,1.0,.62))return true;}
-  for(let i=0;i<2;i++){const cx=-5.5+i*11;if(nearRect(x,z,cx,17.45,2.55,.75,.48))return true;}
-  if(!state.vaultOpen&&nearRect(x,z,0,32.2,3.8,.5,.55))return true;
+  if(z>14.1&&z<33.2&&x< -9.35&&x> -10.25)return true;
+  if(z>33.45)return true;
+  for(const b of staticColliders){
+    if(b.name==='vaultFrame'&&state.vaultOpen)continue;
+    if(b.name==='securityCabinet'&&x<5.4)continue;
+    if(circleHitsBox(x,z,radius,b))return true;
+  }
+  // The vault leaf is a separate moving object, so it needs its own collider.
+  if(!state.vaultOpen&&circleHitsBox(x,z,radius,{x:0,z:32.12,hx:1.9,hz:.22,yaw:0}))return true;
+  if(!state.backDoorBlown&&circleHitsBox(x,z,radius,{x:9.58,z:22.05,hx:.12,hz:1.84,yaw:0}))return true;
+  // People have body collision too: don't walk through guards, civilians or the crew.
+  const actors=[state.guard,...state.hostages,...state.crew,state.player,state.brad,state.escapeGuard];
+  for(const actor of actors){
+    if(!actor||actor===ignore||actor.down||actor.dead||actor.surrendered===true&&actor===state.guard)continue;
+    if(actor===state.player&&state.selectedHero===0&&ignore===state.player)continue;
+    if(actor===state.crew[0]&&state.selectedHero===1&&ignore===state.crew[0])continue;
+    if(actor===state.escapeGuard&&!actor.active)continue;
+    if(actor===state.guard&&actor.surrendered)continue;
+    if(actor.freed===true&&actor.type==='hostage')continue;
+    if(Math.hypot(x-actor.x,z-actor.z)<radius+.36)return true;
+  }
   return false;
 }
-function movePlayer(dx,dz){const p=getActiveHero();let nx=p.x+dx,nz=p.z+dz;const xLimit=state.backDoorBlown?13.5:8.9;nx=Math.max(-8.9,Math.min(xLimit,nx));nz=Math.max(-125,Math.min(33.05,nz));if(!blockedPlayer(nx,p.z))p.x=nx;if(!blockedPlayer(p.x,nz))p.z=nz;}
+function moveActor(actor,dx,dz,radius=.43){
+  const distance=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(distance/.16)),sx=dx/steps,sz=dz/steps;
+  for(let i=0;i<steps;i++){
+    const nx=actor.x+sx,nz=actor.z+sz;
+    if(!blockedPlayer(nx,actor.z,actor,radius))actor.x=nx;
+    if(!blockedPlayer(actor.x,nz,actor,radius))actor.z=nz;
+  }
+}
+function movePlayer(dx,dz){const p=getActiveHero();moveActor(p,dx,dz,.43);}
 function chooseWander(npc,radius){npc.next=performance.now()/1000+2.6+Math.random()*2.2;const a=Math.random()*Math.PI*2,r=Math.random()*radius;npc.tx=npc.homeX+Math.cos(a)*r;npc.tz=npc.homeZ+Math.sin(a)*r;}
-function updateNPC(npc,dt,now,speed,radius){if(!npc.freed&&npc.type==='hostage')return;if(now>npc.next||Math.hypot(npc.tx-npc.x,npc.tz-npc.z)<.25)chooseWander(npc,radius);const dx=npc.tx-npc.x,dz=npc.tz-npc.z,d=Math.hypot(dx,dz);if(d>.01){npc.x+=dx/d*Math.min(d,speed*dt);npc.z+=dz/d*Math.min(d,speed*dt);npc.yaw=Math.atan2(dx,dz);}}
-function followHero(npc,leader,index,dt){const side=index===0?-1.35:1.35,yaw=leader.yaw||0;const tx=leader.x+Math.cos(yaw)*side-Math.sin(yaw)*2.1,tz=leader.z-Math.sin(yaw)*side-Math.cos(yaw)*2.1;const dx=tx-npc.x,dz=tz-npc.z,d=Math.hypot(dx,dz);if(d>1.35){const step=Math.min(d,(d>6?7.2:4.7)*dt);npc.x+=dx/d*step;npc.z+=dz/d*step;npc.yaw=Math.atan2(dx,dz);}else if(d>.15)npc.yaw=Math.atan2(dx,dz);}
+function updateNPC(npc,dt,now,speed,radius){
+ if(!npc.freed&&npc.type==='hostage')return;
+ if(now>npc.next||Math.hypot(npc.tx-npc.x,npc.tz-npc.z)<.25)chooseWander(npc,radius);
+ const dx=npc.tx-npc.x,dz=npc.tz-npc.z,d=Math.hypot(dx,dz);
+ if(d>.01){const step=Math.min(d,speed*dt);moveActor(npc,dx/d*step,dz/d*step,.34);npc.yaw=Math.atan2(dx,dz);}
+}
+function followHero(npc,leader,index,dt){
+ const side=index===0?-1.35:1.35,yaw=leader.yaw||0;
+ const tx=leader.x+Math.cos(yaw)*side-Math.sin(yaw)*2.1,tz=leader.z-Math.sin(yaw)*side-Math.cos(yaw)*2.1;
+ const dx=tx-npc.x,dz=tz-npc.z,d=Math.hypot(dx,dz);
+ if(d>1.35){const step=Math.min(d,(d>6?7.2:4.7)*dt);moveActor(npc,dx/d*step,dz/d*step,.4);npc.yaw=Math.atan2(dx,dz);}
+ else if(d>.15)npc.yaw=Math.atan2(dx,dz);
+}
 function freeNearestHostage(){let best=null,bestD=2.9;for(const h of state.hostages){if(h.freed)continue;const d=dist(getActiveHero(),h);if(d<bestD){best=h;bestD=d;}}if(!best)return false;best.freed=true;best.homeX=best.x+((Math.random()-.5)*2);best.homeZ=best.z+6+Math.random()*3;best.tx=best.homeX;best.tz=best.homeZ;state.hostagesFreed++;showToast('Заложник освобождён ('+state.hostagesFreed+'/3)');if(state.hostagesFreed===3)setHint('Все заложники освобождены. Теперь к фургону!');else setHint('Заложник освобождён. Освободи остальных или двигайся к хранилищу.');return true;}
 function interact(){
  if(!state.started)return;
