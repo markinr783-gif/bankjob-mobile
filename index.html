@@ -53,7 +53,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
 <canvas id="game" aria-label="3D game scene"></canvas>
 <div id="hud">
   <div id="mission" class="panel"><strong>BAD THEF AUTO / ПРОЛОГ</strong><div id="objective">МИССИЯ: Ограбление банка</div><div id="hint">Команда уже внутри. Заложники в зале, охранник у служебной зоны.</div></div>
-  <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАКС</div></div>
+  <div id="status" class="panel"><div id="speed">0 км/ч</div><div id="mode">ПЕШКОМ</div><div id="heroName">МАЙКЛ</div></div>
   <div id="heroStrip" class="panel" aria-label="Выбор героя">
     <button class="heroPick active" data-hero="0">МАЙКЛ</button>
     <button class="heroPick" data-hero="1">ТРЕВОР</button>
@@ -275,6 +275,7 @@ function exitVan(){if(!state.driving)return;state.driving=false;const p=getActiv
 function vehicleAction(){if(state.driving){exitVan();return;}if((state.stage===3||state.stage===4)&&dist(getActiveHero(),state.van)<4.5){if(state.stage===3){enterVan();return;}state.driving=true;state.van.speed=0;modeEl.textContent='ЗА РУЛЁМ';showToast('Ты снова за рулём. Продолжай уходить от полиции.');return;}if(state.stage<3)showToast('Сначала выполни задание в банке.');else showToast('Подойди ближе к фургону.');}
 function update(dt,now){if(!state.started)return;
   if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
+  if(state.stage===5){modeEl.textContent='ПРОЛОГ';return;}
   for(let i=0;i<state.crew.length;i++){if(i+1!==state.selectedHero)followHero(state.crew[i],getActiveHero(),0,dt);}
   if(state.selectedHero===1&&!state.driving)followHero(state.player,getActiveHero(),0,dt);
   if(!state.brad.dead)followHero(state.brad,getActiveHero(),1,dt);
