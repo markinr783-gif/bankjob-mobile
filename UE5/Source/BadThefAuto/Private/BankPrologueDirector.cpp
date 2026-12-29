@@ -12,6 +12,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
+#include "Kismet/GameplayStatics.h"
 
 ABankPrologueDirector::ABankPrologueDirector()
 {
@@ -38,6 +39,20 @@ void ABankPrologueDirector::Initialize(
     Michael = InMichael;
     Trevor = InTrevor;
     Brad = InBrad;
+
+    TArray<AActor*> PropKitActors;
+    UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(TEXT("BTA_BankPropsKit")), PropKitActors);
+    bUseArtKit = PropKitActors.Num() > 0;
+
+    TArray<AActor*> TaggedActors;
+    UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(TEXT("BTA_VaultDoor")), TaggedActors);
+    VaultVisualActor = TaggedActors.Num() > 0 ? TaggedActors[0] : nullptr;
+    TaggedActors.Reset();
+    UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(TEXT("BTA_StaffDoor")), TaggedActors);
+    StaffDoorVisualActor = TaggedActors.Num() > 0 ? TaggedActors[0] : nullptr;
+    TaggedActors.Reset();
+    UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(TEXT("BTA_CashPile")), TaggedActors);
+    CashVisualActor = TaggedActors.Num() > 0 ? TaggedActors[0] : nullptr;
 
     BuildBankInterior();
     SpawnBankPeople();
@@ -241,6 +256,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (IsNear(InteractingCharacter, CashTarget, 420.0f))
             {
                 if (CashPile) CashPile->SetVisibility(false, true);
+                if (CashVisualActor) CashVisualActor->SetActorHiddenInGame(true);
                 if (Michael)
                 {
                     Michael->SetGrappled(true);
@@ -356,27 +372,49 @@ void ABankPrologueDirector::BuildBankInterior()
     AddBox(TEXT("FrontWallRight"), FVector(1000, -1800, 300), FVector(800, 80, 600), FLinearColor(0.28f, 0.29f, 0.30f));
 
     AddBox(TEXT("BrandWall"), FVector(0, 1740, 410), FVector(1400, 24, 270), FLinearColor(0.19f, 0.20f, 0.22f), false);
-    AddBox(TEXT("TellerCounterL"), FVector(-690, 650, 105), FVector(650, 150, 210), FLinearColor(0.25f, 0.18f, 0.13f));
-    AddBox(TEXT("TellerCounterR"), FVector(250, 650, 105), FVector(720, 150, 210), FLinearColor(0.27f, 0.19f, 0.14f));
-    AddBox(TEXT("TellerMarbleTopL"), FVector(-690, 650, 218), FVector(680, 170, 22), FLinearColor(0.72f, 0.69f, 0.61f), false);
-    AddBox(TEXT("TellerMarbleTopR"), FVector(250, 650, 218), FVector(750, 170, 22), FLinearColor(0.72f, 0.69f, 0.61f), false);
+    UStaticMeshComponent* TellerCounterLeft = AddBox(TEXT("TellerCounterL"), FVector(-690, 650, 105), FVector(650, 150, 210), FLinearColor(0.25f, 0.18f, 0.13f));
+    UStaticMeshComponent* TellerCounterRight = AddBox(TEXT("TellerCounterR"), FVector(250, 650, 105), FVector(720, 150, 210), FLinearColor(0.27f, 0.19f, 0.14f));
+    UStaticMeshComponent* TellerTopLeft = AddBox(TEXT("TellerMarbleTopL"), FVector(-690, 650, 218), FVector(680, 170, 22), FLinearColor(0.72f, 0.69f, 0.61f), false);
+    UStaticMeshComponent* TellerTopRight = AddBox(TEXT("TellerMarbleTopR"), FVector(250, 650, 218), FVector(750, 170, 22), FLinearColor(0.72f, 0.69f, 0.61f), false);
+    if (bUseArtKit)
+    {
+        TellerCounterLeft->SetVisibility(false, true);
+        TellerCounterRight->SetVisibility(false, true);
+        TellerTopLeft->SetVisibility(false, true);
+        TellerTopRight->SetVisibility(false, true);
+    }
 
     for (int32 X : {-980, -520, -60, 400})
     {
-        AddBox(TEXT("TellerGlass"), FVector(X, 650, 365), FVector(8, 156, 270), FLinearColor(0.35f, 0.62f, 0.70f), false);
-        AddBox(TEXT("TellerMonitor"), FVector(X, 520, 265), FVector(88, 18, 65), FLinearColor(0.08f, 0.15f, 0.20f), false);
+        UStaticMeshComponent* Glass = AddBox(TEXT("TellerGlass"), FVector(X, 650, 365), FVector(8, 156, 270), FLinearColor(0.35f, 0.62f, 0.70f), false);
+        UStaticMeshComponent* Monitor = AddBox(TEXT("TellerMonitor"), FVector(X, 520, 265), FVector(88, 18, 65), FLinearColor(0.08f, 0.15f, 0.20f), false);
+        if (bUseArtKit)
+        {
+            Glass->SetVisibility(false, true);
+            Monitor->SetVisibility(false, true);
+        }
     }
 
     for (int32 X : {-1080, 1080})
     {
-        AddBox(TEXT("ATMBody"), FVector(X, -720, 120), FVector(115, 80, 240), FLinearColor(0.08f, 0.12f, 0.15f));
-        AddBox(TEXT("ATMDisplay"), FVector(X, -765, 170), FVector(80, 8, 58), FLinearColor(0.21f, 0.55f, 0.63f), false);
+        UStaticMeshComponent* ATMBody = AddBox(TEXT("ATMBody"), FVector(X, -720, 120), FVector(115, 80, 240), FLinearColor(0.08f, 0.12f, 0.15f));
+        UStaticMeshComponent* ATMDisplay = AddBox(TEXT("ATMDisplay"), FVector(X, -765, 170), FVector(80, 8, 58), FLinearColor(0.21f, 0.55f, 0.63f), false);
+        if (bUseArtKit)
+        {
+            ATMBody->SetVisibility(false, true);
+            ATMDisplay->SetVisibility(false, true);
+        }
     }
 
     for (int32 X : {-1000, 1000})
     {
-        AddBox(TEXT("WaitingBenchSeat"), FVector(X, -250, 50), FVector(390, 125, 70), FLinearColor(0.12f, 0.15f, 0.18f));
-        AddBox(TEXT("WaitingBenchBack"), FVector(X, -315, 145), FVector(390, 35, 180), FLinearColor(0.09f, 0.12f, 0.15f));
+        UStaticMeshComponent* BenchSeat = AddBox(TEXT("WaitingBenchSeat"), FVector(X, -250, 50), FVector(390, 125, 70), FLinearColor(0.12f, 0.15f, 0.18f));
+        UStaticMeshComponent* BenchBack = AddBox(TEXT("WaitingBenchBack"), FVector(X, -315, 145), FVector(390, 35, 180), FLinearColor(0.09f, 0.12f, 0.15f));
+        if (bUseArtKit)
+        {
+            BenchSeat->SetVisibility(false, true);
+            BenchBack->SetVisibility(false, true);
+        }
     }
 
     for (int32 X : {-1180, 1180})
@@ -386,7 +424,8 @@ void ABankPrologueDirector::BuildBankInterior()
 
     for (int32 Y : {-1200, -400, 400, 1200})
     {
-        AddBox(TEXT("CeilingLight"), FVector(0, Y, 585), FVector(650, 280, 20), FLinearColor(0.95f, 0.86f, 0.66f), false);
+        UStaticMeshComponent* LightFixture = AddBox(TEXT("CeilingLight"), FVector(0, Y, 585), FVector(650, 280, 20), FLinearColor(0.95f, 0.86f, 0.66f), false);
+        if (bUseArtKit) LightFixture->SetVisibility(false, true);
         UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
         Light->SetupAttachment(RootComponent);
         Light->SetRelativeLocation(FVector(0, Y, 520));
@@ -398,10 +437,20 @@ void ABankPrologueDirector::BuildBankInterior()
 
     StaffDoor = AddBox(TEXT("StaffDoor"), FVector(520, 1760, 150), FVector(280, 38, 300), FLinearColor(0.11f, 0.17f, 0.20f));
     VaultDoor = AddBox(TEXT("VaultDoor"), FVector(-720, 1550, 235), FVector(420, 50, 470), FLinearColor(0.34f, 0.38f, 0.42f));
+    if (bUseArtKit)
+    {
+        StaffDoor->SetVisibility(false, true);
+        VaultDoor->SetVisibility(false, true);
+    }
     AddBox(TEXT("VaultFrame"), FVector(-720, 1585, 235), FVector(520, 32, 560), FLinearColor(0.18f, 0.20f, 0.22f), false);
 
-    AddBox(TEXT("VaultShelf"), FVector(-720, 1660, 120), FVector(640, 110, 30), FLinearColor(0.27f, 0.22f, 0.16f));
+    UStaticMeshComponent* VaultShelf = AddBox(TEXT("VaultShelf"), FVector(-720, 1660, 120), FVector(640, 110, 30), FLinearColor(0.27f, 0.22f, 0.16f));
     CashPile = AddBox(TEXT("CashBundles"), FVector(-720, 1630, 175), FVector(420, 70, 95), FLinearColor(0.23f, 0.45f, 0.27f), false);
+    if (bUseArtKit)
+    {
+        VaultShelf->SetVisibility(false, true);
+        CashPile->SetVisibility(false, true);
+    }
 
     RearExitDoor = AddBox(TEXT("BlackExitDoor"), FVector(1360, 0, 150), FVector(45, 500, 300), FLinearColor(0.025f, 0.035f, 0.045f));
     ChargeProp = AddBox(TEXT("BradChargeProp"), FVector(1305, -12, 72), FVector(28, 38, 22), FLinearColor(0.68f, 0.12f, 0.08f), false);
@@ -489,6 +538,7 @@ void ABankPrologueDirector::OpenStaffDoor()
         StaffDoor->SetRelativeRotation(FRotator(0.0f, 88.0f, 0.0f));
         StaffDoor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
+    if (StaffDoorVisualActor) StaffDoorVisualActor->AddActorLocalRotation(FRotator(0.0f, 88.0f, 0.0f));
 
     if (MainGuard)
     {
@@ -515,6 +565,7 @@ void ABankPrologueDirector::OpenVault()
         VaultDoor->SetRelativeLocation(FVector(-970.0f, 1550.0f, 235.0f));
         VaultDoor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
+    if (VaultVisualActor) VaultVisualActor->AddActorWorldOffset(FVector(-250.0f, 0.0f, 0.0f));
 }
 
 void ABankPrologueDirector::BlowRearExit()
