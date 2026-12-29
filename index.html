@@ -471,10 +471,57 @@ function chooseWander(npc,radius){npc.next=performance.now()/1000+2.6+Math.rando
 function updateNPC(npc,dt,now,speed,radius){if(!npc.freed&&npc.type==='hostage')return;if(now>npc.next||Math.hypot(npc.tx-npc.x,npc.tz-npc.z)<.25)chooseWander(npc,radius);const dx=npc.tx-npc.x,dz=npc.tz-npc.z,d=Math.hypot(dx,dz);if(d>.01){npc.x+=dx/d*Math.min(d,speed*dt);npc.z+=dz/d*Math.min(d,speed*dt);npc.yaw=Math.atan2(dx,dz);}}
 function followHero(npc,leader,index,dt){const side=index===0?-1.35:1.35,yaw=leader.yaw||0;const tx=leader.x+Math.cos(yaw)*side-Math.sin(yaw)*2.1,tz=leader.z-Math.sin(yaw)*side-Math.cos(yaw)*2.1;const dx=tx-npc.x,dz=tz-npc.z,d=Math.hypot(dx,dz);if(d>1.35){const step=Math.min(d,(d>6?7.2:4.7)*dt);npc.x+=dx/d*step;npc.z+=dz/d*step;npc.yaw=Math.atan2(dx,dz);}else if(d>.15)npc.yaw=Math.atan2(dx,dz);}
 function freeNearestHostage(){let best=null,bestD=2.9;for(const h of state.hostages){if(h.freed)continue;const d=dist(getActiveHero(),h);if(d<bestD){best=h;bestD=d;}}if(!best)return false;best.freed=true;best.homeX=best.x+((Math.random()-.5)*2);best.homeZ=best.z+6+Math.random()*3;best.tx=best.homeX;best.tz=best.homeZ;state.hostagesFreed++;showToast('Заложник освобождён ('+state.hostagesFreed+'/3)');if(state.hostagesFreed===3)setHint('Все заложники освобождены. Теперь к фургону!');else setHint('Заложник освобождён. Освободи остальных или двигайся к хранилищу.');return true;}
-function interact(){if(!state.started)return;if(state.driving){showToast('Ты уже за рулём. Используй «МАШИНА», чтобы выйти.');return;}const p=getActiveHero();if(state.stage===1&&Math.hypot(p.x-state.guard.x,p.z-state.guard.z)<3.7){state.guard.surrendered=true;setStage(2);showToast('Охранник сдался. Путь к хранилищу открыт.');return;}if(state.stage===2&&Math.hypot(p.x,p.z-32.0)<4.2){state.vaultOpen=true;setStage(3);showToast('Хранилище открыто! Команда, к фургону.');return;}if(state.stage===3&&dist(p,state.van)<4.5){enterVan();return;}showToast(state.stage===1?'Охранник за стойками справа. Подойди ближе.':state.stage===2?'Подойди к двери хранилища.':'Рядом нет объекта для действия.');}
-function enterVan(){if(state.stage!==3||dist(getActiveHero(),state.van)>4.5)return;state.driving=true;state.van.speed=0;state.police.x=0;state.police.z=18;state.police.yaw=0;setStage(4);modeEl.textContent='ЗА РУЛЁМ';showToast('Полиция заметила фургон! Уходи от погони.');}
+function interact(){
+ if(!state.started)return;
+ if(state.driving){showToast('Ты уже за рулём. Используй «МАШИНА», чтобы выйти.');return;}
+ const p=getActiveHero();
+ if(state.stage===1&&Math.hypot(p.x-state.guard.x,p.z-state.guard.z)<3.7){
+  state.guard.surrendered=true;setStage(2);showToast('Охранник сдался. Путь к хранилищу открыт.');return;
+ }
+ if(state.stage===2&&Math.hypot(p.x,p.z-32.0)<4.2){
+  state.vaultOpen=true;setStage(3);showToast('Дверь хранилища открыта. Забирайте деньги!');return;
+ }
+ if(state.stage===3&&state.vaultOpen&&Math.hypot(p.x,p.z-32.45)<3.1){
+  state.cashCollected=true;state.michaelGrappled=true;state.michaelMaskRemoved=true;
+  state.escapeGuard.active=true;state.escapeGuard.down=false;
+  state.player.x=-.85;state.player.z=30.55;state.player.yaw=0;
+  state.crew[0].x=1.35;state.crew[0].z=30.0;state.crew[0].yaw=0;
+  state.selectedHero=1;state.cameraYaw=0;state.cameraPitch=.42;refreshHeroUI();
+  setStage(4);showToast('Охранник схватил Майкла и сорвал маску! Тревор, освободи его!');return;
+ }
+ if(state.stage===5&&Math.hypot(p.x-state.blackExit.x,p.z-state.blackExit.z)<3.4){
+  state.chargePlaced=true;state.backBlastTimer=3.4;
+  state.brad.x=9.0;state.brad.z=22.05;state.brad.yaw=Math.PI/2;
+  setStage(6);showToast('Брэд устанавливает заряд. Отойдите от двери!');return;
+ }
+ if(state.stage===7&&dist(p,state.van)<4.8){enterVan();return;}
+ showToast(state.stage===1?'Охранник у служебной стойки справа. Подойди ближе.':
+  state.stage===2?'Подойди к двери хранилища.':
+  state.stage===3?'Подойди к деньгам внутри хранилища.':
+  state.stage===4?'Тревор должен освободить Майкла — нажми «ВЫСТРЕЛ».':
+  state.stage===5?'Иди к чёрному выходу справа.':
+  state.stage===7?'Найди фургон снаружи банка.':'Рядом нет объекта для действия.');
+}
+function shootGuard(){
+ if(state.stage!==4){showToast('Сейчас стрелять не нужно.');return;}
+ if(state.selectedHero!==1){selectHero(1);return;}
+ state.escapeGuard.down=true;state.escapeGuard.active=false;state.michaelGrappled=false;
+ state.shotFlashTimer=.22;state.player.x=-1.05;state.player.z=30.7;state.player.yaw=0;
+ setStage(5);showToast('Тревор выстрелил — охранник отпустил Майкла. Выходите через чёрную дверь!');
+}
+function enterVan(){
+ if(state.stage!==7||dist(getActiveHero(),state.van)>4.8){showToast('Сначала доберитесь до фургона снаружи.');return;}
+ state.driving=true;state.van.speed=0;state.police.x=0;state.police.z=18;state.police.yaw=0;
+ setStage(8);modeEl.textContent='ЗА РУЛЁМ';showToast('Полиция заметила фургон! Уходи от погони.');
+}
 function exitVan(){if(!state.driving)return;state.driving=false;const p=getActiveHero();p.x=state.van.x+Math.cos(state.van.yaw)*2.1;p.z=state.van.z-Math.sin(state.van.yaw)*2.1;p.yaw=state.van.yaw;modeEl.textContent='ПЕШКОМ';state.van.speed=0;showToast('Ты вышел из фургона.');}
-function vehicleAction(){if(state.driving){exitVan();return;}if((state.stage===3||state.stage===4)&&dist(getActiveHero(),state.van)<4.5){if(state.stage===3){enterVan();return;}state.driving=true;state.van.speed=0;modeEl.textContent='ЗА РУЛЁМ';showToast('Ты снова за рулём. Продолжай уходить от полиции.');return;}if(state.stage<3)showToast('Сначала выполни задание в банке.');else showToast('Подойди ближе к фургону.');}
+function vehicleAction(){
+ if(state.driving){exitVan();return;}
+ if(state.stage===7&&dist(getActiveHero(),state.van)<4.8){enterVan();return;}
+ if(state.stage===8&&dist(getActiveHero(),state.van)<4.8){state.driving=true;state.van.speed=0;modeEl.textContent='ЗА РУЛЁМ';showToast('Ты снова за рулём. Продолжай уходить от полиции.');return;}
+ if(state.stage<7)showToast('Сначала выполни задания в банке и выйди через чёрную дверь.');
+ else showToast('Подойди ближе к фургону.');
+}
 function update(dt,now){if(!state.started)return;
   if(state.toastTimer>0){state.toastTimer-=dt;if(state.toastTimer<=0)toastEl.classList.remove('show');}
   if(state.stage===5){modeEl.textContent='ПРОЛОГ';return;}
