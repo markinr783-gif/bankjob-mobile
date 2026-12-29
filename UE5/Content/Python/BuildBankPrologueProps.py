@@ -237,7 +237,15 @@ def spawn_assembled_props():
         component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
         component.set_cast_shadow(False)
         actor.set_actor_scale3d(unreal.Vector(scale, scale, scale))
-        actor.set_editor_property("tags", [unreal.Name(TAG)])
+        actor_tags = [unreal.Name(TAG)]
+        special_tag = {
+            "Bank_VaultDoor": "BTA_VaultDoor",
+            "Bank_StaffDoor": "BTA_StaffDoor",
+            "Bank_CashPile": "BTA_CashPile",
+        }.get(asset_name)
+        if special_tag:
+            actor_tags.append(unreal.Name(special_tag))
+        actor.set_editor_property("tags", actor_tags)
         actor.set_actor_label("BTA_" + asset_name + "_" + str(spawned + 1))
         spawned += 1
 
