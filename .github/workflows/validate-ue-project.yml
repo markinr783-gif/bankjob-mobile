@@ -46,6 +46,9 @@ jobs:
               "Config/DefaultEngine.ini",
               "Config/DefaultInput.ini",
               "Content/Python/CreateBankPrologueMap.py",
+              "Content/Python/ImportBankProps.py",
+              "ArtSource/BankPropsPack.obj",
+              "ArtSource/BankPropsPack.mtl",
           ]
           for item in required:
               assert (root / item).is_file(), f"Missing required UE file: {item}"
@@ -57,11 +60,43 @@ jobs:
           engine_ini = (root / "Config/DefaultEngine.ini").read_text()
           input_ini = (root / "Config/DefaultInput.ini").read_text()
 
+          obj_path = root / "ArtSource/BankPropsPack.obj"
+          mtl_path = root / "ArtSource/BankPropsPack.mtl"
+          obj_lines = obj_path.read_text(encoding="utf-8").splitlines()
+          mtl_text = mtl_path.read_text(encoding="utf-8")
+          objects = [line[2:] for line in obj_lines if line.startswith("o ")]
+          vertex_count = sum(line.startswith("v ") for line in obj_lines)
+          face_lines = [line for line in obj_lines if line.startswith("f ")]
+          assert len(objects) >= 100, "Bank prop OBJ groups are missing"
+          assert vertex_count >= 1500 and len(face_lines) >= 1500, "Bank prop OBJ geometry is incomplete"
+          assert "mtllib BankPropsPack.mtl" in obj_lines, "OBJ material library link missing"
+          active_object = None
+          active_material = None
+          for line in obj_lines:
+              if line.startswith("o "):
+                  active_object = line[2:]
+              elif line.startswith("usemtl "):
+                  active_material = line[7:]
+                  assert f"newmtl {active_material}" in mtl_text, f"Missing material: {active_material}"
+              elif line.startswith("f "):
+                  assert active_object and active_material, "OBJ faces must follow an object and material declaration"
+                  for token in line[2:].split():
+                      index = int(token.split("/")[0])
+                      assert 1 <= index <= vertex_count, "OBJ face index is out of range"
+
           assert "CharacterMovementComponent.h" in character and "GetCharacterMovement()" in character
           assert "AddMovementInput" in character
+          assert "BasicShapeMaterial.BasicShapeMaterial" in character and "UMaterialInstanceDynamic::Create" in character, "Character colour material setup missing"
+          assert "CylinderAsset" in character and "bUseCylinder" in character, "Rounded character limb meshes missing"
+          assert "FVector(0.0f, 0.0f, -92.0f)" in character, "Character capsule pivot correction missing"
+          assert "SetGrappled(bool bIsGrappled)" in character, "Grapple movement lock missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
+          assert "FRotator(-8.0f, 90.0f, 0.0f)" in game_mode, "Camera must face the bank lobby"
           assert "SetMaskVisible(false)" in director
+          assert "UMaterialInstanceDynamic::Create" in director and "SetIntensity(3500.0f)" in director, "Bank environment material or lighting missing"
+          assert "ActionPoseTimer" in director and "Hostage->SetDowned(true)" in director, "Prologue action timing missing"
+          assert "StaffDoorTarget(520.0f, 1600.0f" in director, "Staff door interaction position missing"
           assert "EPrologueBeat::TrevorRescuesMichael" in director
           assert "EPrologueBeat::BradAtRearExit" in director
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
@@ -69,6 +104,7 @@ jobs:
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
           assert "TargetSDKVersion=36" in engine_ini
 
+          print(f"Validated {len(objects)} bank prop groups, {vertex_count} vertices and {len(face_lines)} faces.")
           print("Static source checks passed for the native UE 5.9 project.")
           print("Note: this workflow does not compile Unreal Engine or produce an APK.")
           PY
