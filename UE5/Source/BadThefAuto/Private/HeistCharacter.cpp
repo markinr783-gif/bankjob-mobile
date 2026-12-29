@@ -318,6 +318,12 @@ void AHeistCharacter::ApplyPose()
             ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, 135.0f));
             ArmParts[2]->SetRelativeRotation(FRotator(0.0f, 0.0f, -135.0f));
             break;
+        case EHeistPose::Planting:
+            ArmParts[0]->SetRelativeRotation(FRotator(35.0f, 0.0f, -55.0f));
+            ArmParts[1]->SetRelativeRotation(FRotator(20.0f, 0.0f, -30.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(35.0f, 0.0f, 55.0f));
+            ArmParts[3]->SetRelativeRotation(FRotator(20.0f, 0.0f, 30.0f));
+            break;
         case EHeistPose::Grappled:
             ArmParts[0]->SetRelativeRotation(FRotator(-30.0f, 0.0f, -55.0f));
             ArmParts[2]->SetRelativeRotation(FRotator(-30.0f, 0.0f, 55.0f));
