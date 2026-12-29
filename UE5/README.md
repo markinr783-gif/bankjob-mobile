@@ -10,7 +10,8 @@ This folder contains the **native Unreal Engine C++ project**. It is separate fr
 - Collision-enabled bank shell, walls, teller counters, furniture, service door and vault blockout.
 - Prologue director for Brad's hostage threat, Trevor knocking, Michael calming staff, the guard opening the service door, Trevor knocking the guard down, Michael binding him, vault, cash, Trevor rescuing Michael, Brad's rear exit, chase and Brad's ending.
 - Basic HUD objective text and active hero/speed display.
-- Arcade-style controllable getaway van with swept collision movement, follow camera, gas/steering, boost and brake.
+- Arcade-style controllable getaway van with an independent unscaled BoxComponent collision root, swept movement, follow camera, gas/steering, boost and brake.
+- Police pursuit car with a separate collision root and flashing red/blue beacons following the van during the escape.
 - Police pursuit car with red/blue flashing beacons that follows the van during the escape.
 - Default virtual joystick configuration for Android testing.
 
