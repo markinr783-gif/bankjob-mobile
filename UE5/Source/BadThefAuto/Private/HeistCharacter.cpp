@@ -168,6 +168,11 @@ UStaticMeshComponent* AHeistCharacter::AddVisualPart(
         HeadParts.Add(Part);
         HeadPartBaseTransforms.Add(Part->GetRelativeTransform());
     }
+    if (PartLabel.Contains(TEXT("Thigh")) || PartLabel.Contains(TEXT("Shin")) || PartLabel.Contains(TEXT("Boot")))
+    {
+        LegParts.Add(Part);
+        LegPartBaseTransforms.Add(Part->GetRelativeTransform());
+    }
     return Part;
 }
 
@@ -180,6 +185,7 @@ void AHeistCharacter::RebuildVisuals()
     VisualParts.Reset();
     ArmParts.Reset();
     LegParts.Reset();
+    LegPartBaseTransforms.Reset();
     HeadParts.Reset();
     HeadPartBaseTransforms.Reset();
     TorsoPart = nullptr;
@@ -279,12 +285,12 @@ void AHeistCharacter::RebuildVisuals()
 
         AddVisualPart(Side < 0 ? TEXT("HandL") : TEXT("HandR"),
             FVector(16, Side * 43, 80), FVector(14, 14, 15), Skin, true);
-        LegParts.Add(AddVisualPart(Side < 0 ? TEXT("ThighL") : TEXT("ThighR"),
-            FVector(0, Side * 15, 52), FVector(24, 24, 44), Pants, false, true));
-        LegParts.Add(AddVisualPart(Side < 0 ? TEXT("ShinL") : TEXT("ShinR"),
-            FVector(2, Side * 15, 20), FVector(20, 20, 31), Pants, false, true));
-        LegParts.Add(AddVisualPart(Side < 0 ? TEXT("BootL") : TEXT("BootR"),
-            FVector(13, Side * 15, 7), FVector(38, 22, 13), FLinearColor(0.025f, 0.025f, 0.03f)));
+        AddVisualPart(Side < 0 ? TEXT("ThighL") : TEXT("ThighR"),
+            FVector(0, Side * 15, 52), FVector(24, 24, 44), Pants, false, true);
+        AddVisualPart(Side < 0 ? TEXT("ShinL") : TEXT("ShinR"),
+            FVector(2, Side * 15, 20), FVector(20, 20, 31), Pants, false, true);
+        AddVisualPart(Side < 0 ? TEXT("BootL") : TEXT("BootR"),
+            FVector(13, Side * 15, 7), FVector(38, 22, 13), FLinearColor(0.025f, 0.025f, 0.03f));
     }
 
     if (Role == EHeistRole::Michael || Role == EHeistRole::Trevor || Role == EHeistRole::Brad)
@@ -338,9 +344,9 @@ void AHeistCharacter::ApplyPose()
         HeadPart->SetRelativeRotation(FRotator::ZeroRotator);
     }
 
-    for (UStaticMeshComponent* Leg : LegParts)
+    for (int32 Index = 0; Index < LegParts.Num() && Index < LegPartBaseTransforms.Num(); ++Index)
     {
-        if (Leg) Leg->SetRelativeRotation(FRotator::ZeroRotator);
+        if (LegParts[Index]) LegParts[Index]->SetRelativeTransform(LegPartBaseTransforms[Index]);
     }
     if (ArmParts.Num() < 4) return;
 
