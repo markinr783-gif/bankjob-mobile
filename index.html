@@ -583,6 +583,12 @@ function drawHuman(x,z,yaw,shirt,phase,role='person',surrender=false){
   part(-.078,1.94,.205,.048,.045,.025,'#302724',S);
   part(.078,1.94,.205,.048,.045,.025,'#302724',S);
   part(0,1.865,.218,.06,.085,.055,'#b67e5c',S);
+  // Robbery masks stay on until the guard tears Michael's mask away.
+  if(role==='robber'&&!(michael&&state.michaelMaskRemoved)){
+    part(0,1.82,.238,.32,.15,.045,'#171c22');
+    part(-.12,1.84,.255,.045,.045,.018,'#d7d0c0');
+    part(.12,1.84,.255,.045,.045,.018,'#d7d0c0');
+  }
   if(trevor)part(0,1.765,.18,.24,.12,.13,'#625044',S);
   if(michael){
     part(-.19,1.54,.205,.19,.12,.05,'#e1ded3');
@@ -639,21 +645,82 @@ function drawFallenHuman(x,z,yaw,shirt){
   draw(S,[x+Math.sin(yaw)*.48,.34,z+Math.cos(yaw)*.48],[.28,.25,.28],'#c99775',yaw);
   draw(C,[x-Math.sin(yaw)*.27,.31,z-Math.cos(yaw)*.27],[.28,.18,.52],'#252d35',yaw+Math.PI/2);
 }
+function drawVaultDoor(){
+ const x=state.vaultOpen?2.45:0;
+ const yaw=state.vaultOpen?Math.PI/2:0;
+ draw(C,[x,1.75,32.12],[3.8,3.35,.35],'#626c76',yaw);
+ draw(C,[x,1.75,31.91],[2.65,2.52,.09],'#7e8991',yaw);
+ draw(Y,[x,1.75,31.81],[.22,.95,.22],'#d7ad55',yaw);
+ draw(S,[x,1.75,31.78],[.5,.5,.16],'#c1a56f',yaw);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  draw(S,[x+Math.cos(a)*1.25,1.75+Math.sin(a)*1.25,31.78],[.15,.15,.12],'#d5dce0',yaw);
+ }
+}
+function drawVaultLoot(){
+ if(!state.vaultOpen||state.cashCollected)return;
+ for(let row=0;row<2;row++){
+  const z=32.55+row*.34;
+  draw(C,[-1.42,.65,z],[.16,1.2,.16],'#6b6254');
+  draw(C,[1.42,.65,z],[.16,1.2,.16],'#6b6254');
+  draw(C,[0,.28,z],[2.95,.13,.42],'#64513d');
+  for(let col=0;col<4;col++){
+   const x=-1.05+col*.7;
+   for(let stack=0;stack<3;stack++){
+    const y=.48+stack*.18;
+    draw(C,[x,y,z],[.52,.14,.27],stack%2?'#78936a':'#5f805c');
+    draw(C,[x,y+.076,z-.14],[.5,.025,.025],'#d8c99a');
+   }
+  }
+ }
+ draw(C,[0,.55,32.35],[1.0,.62,.48],'#79624b');
+ draw(C,[0,.9,32.35],[.75,.12,.4],'#b49a70');
+}
+function drawRearExit(){
+ if(!state.backDoorBlown){
+  draw(C,[9.58,1.55,22.05],[.16,2.86,3.68],'#111a22');
+  draw(C,[9.47,1.55,22.05],[.06,2.58,3.36],'#26333c');
+  draw(C,[9.40,1.55,20.72],[.05,.46,.12],'#b99b63');
+  draw(C,[9.4,1.55,23.38],[.05,.46,.12],'#b99b63');
+ }
+ if(state.chargePlaced){
+  draw(C,[9.24,.5,21.35],[.22,.34,.34],'#b83b35');
+  draw(C,[9.24,.5,21.35],[.24,.08,.36],'#272d31');
+  draw(S,[9.08,.72,21.35],[.09,.09,.09],'#ecbe55');
+ }
+ if(state.explosionTimer>0){
+  const pulse=1.5+(1.35-state.explosionTimer)*1.5;
+  draw(S,[9.5,1.55,22.05],[pulse,pulse,pulse],'#ed8a38');
+  draw(S,[9.4,2.35,22.0],[pulse*.75,pulse*.8,pulse*.75],'#5b5550');
+  draw(C,[9.35,.55,20.8],[.72,.28,.7],'#454648',.3);
+  draw(C,[9.45,.42,23.05],[.82,.2,.62],'#343a40',-.35);
+ }else if(state.backDoorBlown){
+  draw(C,[9.54,.22,20.72],[.7,.32,.7],'#464a4d',.25);
+  draw(C,[9.45,.18,23.35],[.75,.27,.54],'#3e4144',-.3);
+ }
+}
 function drawVan(){const v=state.van;const x=v.x,z=v.z,yaw=v.yaw;draw(C,[x,.55,z],[2.0,.9,4.35],'#d2d7d2',yaw);draw(C,[x,1.23,z-.12],[1.82,.92,2.25],'#7e9da7',yaw);draw(C,[x,1.29,z+.92],[1.5,.72,.12],'#425966',yaw);draw(C,[x,1.28,z-1.13],[1.5,.68,.12],'#344653',yaw);draw(C,[x-.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x+.83,.78,z+2.19],[.24,.22,.11],'#e9d8a4',yaw);draw(C,[x-.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);draw(C,[x+.83,.78,z-2.19],[.24,.22,.11],'#a52e32',yaw);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.98:.98),wz=z+(i<2?1.35:-1.35);draw(Y,[wx,.37,wz],[.42,.72,.42],'#181c22',yaw+(i<2?Math.max(-.3,Math.min(.3,input.left.x*.35)):0)+Math.PI/2);draw(Y,[wx,.37,wz],[.2,.75,.2],'#68727a',yaw+Math.PI/2);}}
 function drawPolice(){const p=state.police,x=p.x,z=p.z,y=p.yaw;draw(C,[x,.48,z],[1.96,.78,4.15],'#18365b',y);draw(C,[x,1.05,z-.1],[1.55,.67,1.95],'#73909e',y);draw(C,[x-.38,1.48,z-.1],[.42,.17,.34],'#d94745',y);draw(C,[x+.38,1.48,z-.1],[.42,.17,.34],'#3e82e0',y);for(let i=0;i<4;i++){const wx=x+(i%2===0?-.94:.94),wz=z+(i<2?1.2:-1.2);draw(Y,[wx,.32,wz],[.42,.68,.42],'#171b20',y+Math.PI/2);}}
 function render(){const w=canvas.clientWidth,h=canvas.clientHeight;const pixelRatio=Math.min(1.5,window.devicePixelRatio||1);if(canvas.width!==Math.floor(w*pixelRatio)||canvas.height!==Math.floor(h*pixelRatio)){canvas.width=Math.floor(w*pixelRatio);canvas.height=Math.floor(h*pixelRatio);gl.viewport(0,0,canvas.width,canvas.height);}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);perspective(projection,Math.PI/3,canvas.width/canvas.height,.1,240);
   const target=getPlayer();const yaw=state.driving?state.van.yaw:state.cameraYaw;const distCam=state.driving?12:5.8;const pitch=state.driving?.32:state.cameraPitch;const eye=[target.x-Math.sin(yaw)*Math.cos(pitch)*distCam,target.y+2.2+Math.sin(pitch)*distCam,target.z-Math.cos(yaw)*Math.cos(pitch)*distCam];const center=[target.x,target.y+1.1,target.z];lookAt(view,eye,center,[0,1,0]);
   for(const o of renderSolids)draw(o.mesh,o.p,o.s,o.col,0,o.pattern||0);
+  drawVaultDoor();
+  drawVaultLoot();
+  drawRearExit();
   // Michael and Trevor are the only playable characters; Brad remains an NPC.
   for(let i=0;i<state.crew.length;i++){if(i+1===state.selectedHero)continue;const n=state.crew[i];drawHuman(n.x,n.z,n.yaw||0,HEROES[i+1].shirt,i*2,'robber');}
   if(state.selectedHero===1&&!state.driving){
     const companion=state.player;
-    drawHuman(companion.x,companion.z,companion.yaw||0,HEROES[0].shirt,0,'robber');
+    drawHuman(companion.x,companion.z,companion.yaw||0,HEROES[0].shirt,0,state.stage===4?'hostage':'robber');
   }
   if(state.brad.dead)drawFallenHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38');
   else drawHuman(state.brad.x,state.brad.z,state.brad.yaw,'#7b3e38',4,'robber');
   // Bank staff and hostages.
   drawHuman(state.guard.x,state.guard.z,state.guard.surrendered?0:Math.PI,'#25425d',1,'guard',state.guard.surrendered);
+  if(state.escapeGuard.active&&!state.escapeGuard.down){
+    drawHuman(state.escapeGuard.x,state.escapeGuard.z,Math.PI,'#25425d',5,'guard');
+    draw(C,[state.escapeGuard.x+.25,1.62,state.escapeGuard.z+.22],[.14,.42,.14],'#25425d');
+  }
   for(let i=0;i<state.hostages.length;i++){const n=state.hostages[i];drawHuman(n.x,n.z,n.yaw||0,i===0?'#874b39':i===1?'#35634a':'#9a7a3d',i+3,'hostage');if(n.freed)draw(S,[n.x,2.55,n.z],[.13,.13,.13],'#e7c56e');}
   if(!state.driving){const p=getActiveHero();drawHuman(p.x,p.z,p.yaw||0,HEROES[state.selectedHero].shirt,state.selectedHero*2,'robber');}
   drawVan();if(state.stage===8)drawPolice();
