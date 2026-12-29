@@ -89,6 +89,10 @@ private:
     FString Objective;
     FString Hint;
     float BeatTimer = 0.0f;
+    float ActionPoseTimer = 0.0f;
+
+    UPROPERTY()
+    TObjectPtr<AHeistCharacter> TimedPoseCharacter;
 
     void BuildBankInterior();
     void SpawnBankPeople();
