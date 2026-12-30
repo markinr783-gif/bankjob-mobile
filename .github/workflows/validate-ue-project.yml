@@ -114,6 +114,9 @@ jobs:
           assert "CylinderAsset" in character and "bUseCylinder" in character, "Rounded character limb meshes missing"
           assert "FVector(0.0f, 0.0f, -92.0f)" in character, "Character capsule pivot correction missing"
           assert "SetGrappled(bool bIsGrappled)" in character, "Grapple movement lock missing"
+          bound_block = character[character.index("void AHeistCharacter::SetBound"):character.index("\nvoid AHeistCharacter::SetGrappled")]
+          assert "if (bIsBound)" in bound_block and "StopMovementImmediately" in bound_block, "Binding must stop character movement"
+          assert "SetDowned(false)" in bound_block, "Releasing restraints must restore the character to a movable state"
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
