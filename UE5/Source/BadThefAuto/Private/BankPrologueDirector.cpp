@@ -762,15 +762,15 @@ void ABankPrologueDirector::BuildBankInterior()
         if (Side < 0)
         {
             AddBox(TEXT("AvenueCurb"), FVector(10400, -1360, 18), FVector(19200, 42, 44),
-                FLinearColor(0.56f, 0.55f, 0.51f));
+                FLinearColor(0.56f, 0.55f, 0.51f), false);
         }
         else
         {
             // Two curb sections leave a 2600 cm-wide opening aligned with the dock junction.
             AddBox(TEXT("AvenueCurbNorthWest"), FVector(4200, 1360, 18), FVector(6800, 42, 44),
-                FLinearColor(0.56f, 0.55f, 0.51f));
+                FLinearColor(0.56f, 0.55f, 0.51f), false);
             AddBox(TEXT("AvenueCurbNorthEast"), FVector(15100, 1360, 18), FVector(9800, 42, 44),
-                FLinearColor(0.56f, 0.55f, 0.51f));
+                FLinearColor(0.56f, 0.55f, 0.51f), false);
         }
     }
     for (int32 X = 1900; X <= 18900; X += 850)
