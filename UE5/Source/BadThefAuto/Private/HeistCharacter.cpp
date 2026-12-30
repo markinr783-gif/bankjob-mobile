@@ -589,12 +589,13 @@ void AHeistCharacter::Interact()
 }
 void AHeistCharacter::FireAction()
 {
-    if (!GetWorld() || Health <= 0.0f || AmmoInMagazine <= 0 ||
+    if (!GetWorld() || !FollowCamera || Health <= 0.0f || AmmoInMagazine <= 0 ||
         Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
     {
         return;
     }
 
+    // Do not consume a round unless the camera is ready to perform the weapon trace.
     --AmmoInMagazine;
 
     // Preserve the scripted prologue beat, then resolve a real hitscan impact.
@@ -604,11 +605,6 @@ void AHeistCharacter::FireAction()
         {
             Director->HandleFire(this);
         }
-    }
-
-    if (!FollowCamera)
-    {
-        return;
     }
 
     const FVector TraceStart = FollowCamera->GetComponentLocation();
