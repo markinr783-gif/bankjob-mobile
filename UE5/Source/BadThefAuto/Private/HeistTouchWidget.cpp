@@ -36,6 +36,10 @@ void UHeistTouchWidget::NativeOnInitialized()
     if (UButton* BrakeButton = AddControlButton(TEXT("BrakeButton"), FText::FromString(TEXT("ТОРМОЗ")),
         FVector2D(-172.0f, -138.0f), FLinearColor(0.42f, 0.20f, 0.08f, 0.94f)))
         BrakeButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnBrakeClicked);
+
+    if (UButton* ReloadButton = AddControlButton(TEXT("ReloadButton"), FText::FromString(TEXT("ПЕРЕЗАРЯДКА")),
+        FVector2D(-18.0f, -138.0f), FLinearColor(0.16f, 0.24f, 0.34f, 0.94f)))
+        ReloadButton->OnClicked.AddDynamic(this, &UHeistTouchWidget::OnReloadClicked);
 }
 
 UButton* UHeistTouchWidget::AddControlButton(
@@ -103,6 +107,11 @@ void UHeistTouchWidget::OnSprintClicked()
         return;
     }
     if (AHeistCharacter* Character = GetControlledHeistCharacter()) Character->TouchSprint();
+}
+
+void UHeistTouchWidget::OnReloadClicked()
+{
+    if (AHeistCharacter* Character = GetControlledHeistCharacter()) Character->TouchReload();
 }
 
 void UHeistTouchWidget::OnBrakeClicked()
