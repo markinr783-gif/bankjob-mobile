@@ -224,6 +224,27 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
     }
 }
 
+
+FString ABankPrologueDirector::GetWaypointStatus() const
+{
+    if (Beat != EPrologueBeat::ReachSafehouse)
+    {
+        return FString();
+    }
+
+    const ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(
+        GetWorld() ? GetWorld()->GetAuthGameMode() : nullptr);
+    const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+    if (!Van)
+    {
+        return TEXT("МАРШРУТ ДО ГАРАЖА");
+    }
+
+    const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
+    const float DistanceMeters = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation) / 100.0f;
+    return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"), DistanceMeters);
+}
+
 void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter)
 {
     if (!InteractingCharacter) return;
