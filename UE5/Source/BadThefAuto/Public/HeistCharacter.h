@@ -33,6 +33,7 @@ enum class EHeistPose : uint8
     Binding,
     Planting,
     Aiming,
+    HitReact,
     Grappled,
     Down,
     Bound
@@ -102,6 +103,8 @@ private:
 
     UPROPERTY(VisibleInstanceOnly, Category="Combat")
     int32 ReserveAmmo = 60;
+
+    float HitReactRemaining = 0.0f;
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> FollowTarget;
