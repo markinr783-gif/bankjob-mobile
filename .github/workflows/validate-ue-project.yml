@@ -126,7 +126,10 @@ jobs:
           assert "EPrologueBeat::BradAtRearExit" in director
           assert "GM->EnterVan(InteractingCharacter)" in director and "EPrologueBeat::PoliceChase" in director
           assert "GetVan()->" not in director or "GetVan()" in director
-          assert "GetSpeedKmh() > 35.0f" in director and "DistanceFromBank > 7600.0f" in director
+          assert "GetSpeedKmh() > 35.0f" in director and "DistanceFromBank > 12500.0f" in director
+          assert "ParkedCarBody" in director and "ParkedCarWheel" in director, "Parked vehicle meshes are missing from the avenue"
+          assert "CityCrosswalkStripe" in director and "CityCrossStreet" in director, "City junction and crosswalk geometry are missing"
+          assert "CityBuildingMass" in director and "StreetLampPole" in director, "Exterior city blocks and street lamps are missing"
           assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van_header and 'SetCollisionProfileName(TEXT("BlockAll"))' in van
           assert "CreateDefaultSubobject<UBoxComponent>" in van and "VehicleBody->SetupAttachment(RootComponent)" in van, "Van must use an unscaled collision root"
           assert "CreateDefaultSubobject<UBoxComponent>" in police and "Body->SetupAttachment(RootComponent)" in police, "Police car must use an unscaled collision root"
