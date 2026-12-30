@@ -6,6 +6,8 @@ on:
     paths:
       - 'UE5/**'
       - '.github/workflows/package-unreal-source.yml'
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,12 @@ jobs:
           test -s UE5/BadThefAuto.uproject
           test -s UE5/Source/BadThefAuto/Private/HeistGameMode.cpp
           test -s UE5/Source/BadThefAuto/Private/BankPrologueDirector.cpp
+          test -s UE5/Scripts/BuildAndroid.bat
+          test -s UE5/Scripts/BuildAndroid.sh
+          test ! -e index.html
+          test ! -e bankprops-data.js
+          test ! -e app/src/main/java/com/markin/badthefauto/MainActivity.java
+          test ! -e .github/workflows/build-apk.yml
 
       - name: Create source archive
         run: |
