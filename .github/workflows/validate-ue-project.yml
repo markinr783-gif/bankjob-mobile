@@ -191,6 +191,19 @@ jobs:
           assert "Companion && !IsNear(Companion, WorkbenchTarget, 700.0f)" in director, "Both crew members must regroup before the debrief"
           assert "ДО ВЕРСТАКА: %.0f м" in director and "GetWaypointStatus" in hud, "Workbench waypoint must be shown in HUD"
           assert "BeatTimer = 5.5f" in director and "Сначала выясним, кто сообщил полиции наш маршрут" in director, "Safehouse dialogue beat is missing"
+          assert "ChaseBlockingBarriers.Add(BarrierWest)" in director and "ChaseBlockingBarriers.Add(BarrierEast)" in director, "Chase blockers must be tracked for cleanup"
+          assert "ChaseBlockingBarriers.Reset()" in finish_block and "Barrier->SetCollisionEnabled(ECollisionEnabled::NoCollision)" in finish_block, "Temporary roadwork barriers must be cleared after the chase"
+          assert "AvenueCurbNorthWest" in director and "AvenueCurbNorthEast" in director, "Dock access curb sections must preserve the junction opening"
+          assert 'FLinearColor(0.56f, 0.55f, 0.51f), false);' in director, "Decorative avenue curbs must remain non-blocking"
+          assert "ReturnToSafehouse" in director_header and "AnalyzePhone" in director_header, "Post-dock return and phone analysis states are missing"
+          assert "bReturnArrivalPromptShown" in director_header, "Return arrival prompt must be guarded against repeated triggers"
+          assert "EPrologueBeat::ReturnToSafehouse" in director and "SafehouseDistance < 620.0f" in director, "Return drive must finish only after reaching the garage"
+          assert "IsNear(InteractingCharacter, Van->GetActorLocation(), 720.0f)" in director and "GM->EnterVan(InteractingCharacter)" in director, "Player must be able to re-enter the van at the dock"
+          assert "EPrologueBeat::AnalyzePhone" in director and "LaptopTarget(18550.0f, -430.0f, 87.0f)" in director, "Phone analysis must require reaching the safehouse laptop"
+          assert "SafehouseLaptopScreen" in director and "SafehouseLaptopKeyboard" in director, "Safehouse laptop prop is missing"
+          assert "ДО НОУТБУКА: %.0f м" in director and "GetWaypointStatus" in hud, "Phone analysis waypoint must be displayed"
+          assert "EPrologueBeat::PhoneAnalysisDialogue" in director and "BeatTimer = 5.0f" in director, "Phone analysis dialogue must advance through a timed story beat"
+          assert "EPrologueBeat::MissionFourReady" in director and "Northline" in director, "Phone recording must reveal the next campaign lead"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
