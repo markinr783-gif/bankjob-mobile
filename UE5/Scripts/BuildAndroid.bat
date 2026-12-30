@@ -12,6 +12,11 @@ if not exist "%PROJECT%" (
     echo ERROR: Unreal project not found: "%PROJECT%"
     exit /b 1
 )
+if not exist "%PROJECT_DIR%\Content\Maps\BankPrologue.umap" (
+    echo ERROR: Game map is missing: "%PROJECT_DIR%\Content\Maps\BankPrologue.umap"
+    echo Open Unreal Engine 5.9 and run Content\Python\CreateBankPrologueMap.py before packaging.
+    exit /b 3
+)
 if not exist "%UAT%" (
     echo ERROR: RunUAT.bat not found: "%UAT%"
     echo Set UE_5_9_ROOT to your Unreal Engine 5.9 installation directory.
