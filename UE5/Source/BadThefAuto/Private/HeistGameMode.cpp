@@ -86,9 +86,22 @@ void ABadThefAutoGameMode::SwitchHero()
     AHeistCharacter* Current = Cast<AHeistCharacter>(PC->GetPawn());
     if (!Current) return;
 
-    PossessRole(Current->GetRole() == EHeistRole::Michael
-        ? EHeistRole::Trevor
-        : EHeistRole::Michael);
+    // Only the two active crew members are switchable in the current story chapter.
+    // Brad is a story NPC here and must not be selected while his prologue fate is unresolved.
+    AHeistCharacter* TargetHero = nullptr;
+    if (Current == Michael) TargetHero = Trevor;
+    else if (Current == Trevor) TargetHero = Michael;
+    else return;
+
+    if (!TargetHero || TargetHero->IsActorHiddenInGame() ||
+        TargetHero->GetPose() == EHeistPose::Down ||
+        TargetHero->GetPose() == EHeistPose::Bound ||
+        TargetHero->GetPose() == EHeistPose::Grappled)
+    {
+        return;
+    }
+
+    PossessRole(TargetHero->GetRole());
 }
 
 void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
@@ -162,17 +175,25 @@ void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
     if (!PC) return;
 
-    if (Role == EHeistRole::Michael && Michael)
+    auto IsAvailableHero = [](const AHeistCharacter* Hero)
+    {
+        return Hero && !Hero->IsActorHiddenInGame() &&
+            Hero->GetPose() != EHeistPose::Down &&
+            Hero->GetPose() != EHeistPose::Bound &&
+            Hero->GetPose() != EHeistPose::Grappled;
+    };
+
+    if (Role == EHeistRole::Michael && IsAvailableHero(Michael))
     {
         PC->Possess(Michael);
         Michael->SetFollowTarget(nullptr);
-        if (Trevor) Trevor->SetFollowTarget(Michael);
+        if (Trevor && IsAvailableHero(Trevor)) Trevor->SetFollowTarget(Michael);
     }
-    else if (Role == EHeistRole::Trevor && Trevor)
+    else if (Role == EHeistRole::Trevor && IsAvailableHero(Trevor))
     {
         PC->Possess(Trevor);
         Trevor->SetFollowTarget(nullptr);
-        if (Michael) Michael->SetFollowTarget(Trevor);
+        if (Michael && IsAvailableHero(Michael)) Michael->SetFollowTarget(Trevor);
     }
 }
 
