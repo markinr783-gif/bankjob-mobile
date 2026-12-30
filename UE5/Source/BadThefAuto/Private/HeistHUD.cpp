@@ -17,7 +17,7 @@ void AHeistHUD::DrawHUD()
     const FLinearColor Gold(0.91f, 0.72f, 0.34f, 1.0f);
     const FLinearColor White(0.93f, 0.95f, 0.98f, 1.0f);
 
-    FCanvasTextItem Title(FVector2D(38.0f, 32.0f), FText::FromString(TEXT("BAD THEF AUTO / ПРОЛОГ")), Font, Gold);
+    FCanvasTextItem Title(FVector2D(38.0f, 32.0f), FText::FromString(TEXT("BAD THEF AUTO / КАМПАНИЯ")), Font, Gold);
     Title.Scale = FVector2D(1.0f, 1.0f);
     Canvas->DrawItem(Title);
 
