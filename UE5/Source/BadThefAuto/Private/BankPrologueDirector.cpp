@@ -735,6 +735,29 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             break;
         }
 
+        case EPrologueBeat::NorthlineReconComplete:
+        {
+            const FVector GateRoute(11600.0f, 4300.0f, 87.0f);
+            const FVector FenceRoute(9000.0f, 5000.0f, 87.0f);
+            if (IsNear(InteractingCharacter, GateRoute, 480.0f))
+            {
+                SetBeat(EPrologueBeat::NorthlineGateRoute,
+                    TEXT("ВЫБРАН МАРШРУТ: БОКОВЫЕ ВОРОТА"),
+                    TEXT("Ты решил проникнуть под видом ночной доставки. Следующая задача — достать пропуск диспетчера."));
+            }
+            else if (IsNear(InteractingCharacter, FenceRoute, 480.0f))
+            {
+                SetBeat(EPrologueBeat::NorthlineFenceRoute,
+                    TEXT("ВЫБРАН МАРШРУТ: ПРОЛОМ В ОГРАЖДЕНИИ"),
+                    TEXT("Ты решил обойти пост охраны через пролом. Следующая задача — найти тихий путь к диспетчерской."));
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Выбери маршрут: подойди к боковым воротам или к пролому в западной ограде."));
+            }
+            break;
+        }
+
         case EPrologueBeat::NorthlineRecon:
         {
             const FVector Lookout(8500.0f, 3900.0f, 87.0f);
@@ -1099,6 +1122,10 @@ void ABankPrologueDirector::BuildBankInterior()
     }
     AddBox(TEXT("NorthlineLookoutWall"), FVector(8500.0f, 3900.0f, 68.0f),
         FVector(420.0f, 85.0f, 136.0f), FLinearColor(0.25f, 0.27f, 0.25f));
+    AddBox(TEXT("NorthlineSideGateMarker"), FVector(11600.0f, 4300.0f, 18.0f),
+        FVector(180.0f, 26.0f, 36.0f), FLinearColor(0.76f, 0.60f, 0.20f), false);
+    AddBox(TEXT("NorthlineFenceGapMarker"), FVector(9000.0f, 5000.0f, 18.0f),
+        FVector(180.0f, 26.0f, 36.0f), FLinearColor(0.24f, 0.52f, 0.34f), false);
     AddBox(TEXT("DockYardLampPole"), FVector(10900.0f, 4100.0f, 260.0f),
         FVector(24.0f, 24.0f, 520.0f), FLinearColor(0.13f, 0.15f, 0.17f), false);
     AddBox(TEXT("DockYardLampHead"), FVector(10900.0f, 4100.0f, 525.0f),
