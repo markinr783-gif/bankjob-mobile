@@ -25,6 +25,7 @@ enum class EPrologueBeat : uint8
     BradAtRearExit,
     EscapeToVan,
     PoliceChase,
+    ReachSafehouse,
     BradDies,
     Complete
 };
@@ -95,6 +96,8 @@ private:
     bool bBackupUnitDispatched = false;
     bool bRoadHazardSpawned = false;
     bool bRoadHazardCleared = false;
+    bool bSafehouseMissionStarted = false;
+    bool bSafehouseArrivalPromptShown = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
