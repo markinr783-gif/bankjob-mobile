@@ -119,7 +119,8 @@ void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
 void ABadThefAutoGameMode::ExitVan()
 {
     if (!Van || !VehicleDriver) return;
-    if (Van->GetSpeedKmh() > 8.0f) return;
+    // Signed velocity allowed exiting while reversing quickly. Check magnitude instead.
+    if (FMath::Abs(Van->GetSpeedKmh()) > 8.0f) return;
 
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
     if (!PC) return;
