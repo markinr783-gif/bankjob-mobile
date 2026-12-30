@@ -62,6 +62,10 @@ require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in
         "Police pursuit checks solid street obstacles and slides along blocked axes")
 require("function choosePoliceHeading(" in js and "const offsets=[0,-.58,.58,-1.12,1.12]" in js and "if(blockedPolice(x,z))continue;" in js,
         "Police probes alternate steering angles to route around obstacles")
+require("cityRoofPlantL" in js and "cityRoofPlantR" in js and "cityFacadeRibL" in js,
+        "City blocks include rooftop structures and layered facade architecture")
+require("cityShopGlassL" in js and "winLFrameTop" in js and "winRFrameTop" in js,
+        "Street-level storefront glazing and framed building windows are present")
 require('src="bankprops-data.js"' in html and "function addBankPropModels()" in js,
         "Original low-poly bank geometry is loaded into the WebGL scene")
 require("raw.split(/\\r?\\n/)" in js and "line.split(/\\s+/)" in js,
