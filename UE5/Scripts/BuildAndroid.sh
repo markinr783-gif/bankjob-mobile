@@ -12,6 +12,8 @@ fi
 UAT="${ENGINE_ROOT}/Engine/Build/BatchFiles/RunUAT.sh"
 
 [[ -s "${PROJECT}" ]] || { echo "ERROR: Unreal project not found: ${PROJECT}" >&2; exit 1; }
+MAP_FILE="${PROJECT_DIR}/Content/Maps/BankPrologue.umap"
+[[ -s "${MAP_FILE}" ]] || { echo "ERROR: Game map is missing: ${MAP_FILE}. Open UE 5.9 and run Content/Python/CreateBankPrologueMap.py before packaging." >&2; exit 3; }
 [[ -x "${UAT}" ]] || { echo "ERROR: RunUAT.sh not found or not executable: ${UAT}" >&2; exit 2; }
 
 "${UAT}" BuildCookRun \
