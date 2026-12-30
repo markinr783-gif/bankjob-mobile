@@ -130,17 +130,30 @@ void AHeistVanPawn::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    const float MaxSpeed = bBoost ? 2450.0f : 1760.0f;
-    const float DesiredSpeed = bBrake ? 0.0f : ThrottleInput * MaxSpeed;
-    const float InterpSpeed = bBrake ? 5.0f : (FMath::IsNearlyZero(ThrottleInput) ? 1.35f : 2.1f);
+    // Keep reverse controllable on touch screens; boost only affects forward travel.
+    const float ForwardMaxSpeed = bBoost ? 2450.0f : 1760.0f;
+    const float ReverseMaxSpeed = 820.0f;
+    const float DesiredSpeed = bBrake
+        ? 0.0f
+        : (ThrottleInput >= 0.0f
+            ? ThrottleInput * ForwardMaxSpeed
+            : ThrottleInput * ReverseMaxSpeed);
+    const bool bChangingDirection = !FMath::IsNearlyZero(SpeedCmPerSecond) &&
+        !FMath::IsNearlyZero(DesiredSpeed) &&
+        FMath::Sign(SpeedCmPerSecond) != FMath::Sign(DesiredSpeed);
+    const float InterpSpeed = bBrake ? 6.5f
+        : (bChangingDirection ? 4.5f
+            : (FMath::IsNearlyZero(ThrottleInput) ? 1.45f : 2.6f));
 
     SpeedCmPerSecond = FMath::FInterpTo(SpeedCmPerSecond, DesiredSpeed, DeltaSeconds, InterpSpeed);
 
-    const float SpeedRatio = FMath::Clamp(FMath::Abs(SpeedCmPerSecond) / MaxSpeed, 0.12f, 1.0f);
+    const float SpeedLimit = SpeedCmPerSecond < 0.0f ? ReverseMaxSpeed : ForwardMaxSpeed;
+    const float SpeedRatio = FMath::Clamp(FMath::Abs(SpeedCmPerSecond) / SpeedLimit, 0.16f, 1.0f);
     if (!FMath::IsNearlyZero(SteeringInput) && !FMath::IsNearlyZero(SpeedCmPerSecond))
     {
         const float Direction = FMath::Sign(SpeedCmPerSecond);
-        AddActorLocalRotation(FRotator(0.0f, SteeringInput * 78.0f * SpeedRatio * Direction * DeltaSeconds, 0.0f));
+        const float SteeringRate = FMath::Lerp(28.0f, 92.0f, SpeedRatio);
+        AddActorLocalRotation(FRotator(0.0f, SteeringInput * SteeringRate * Direction * DeltaSeconds, 0.0f));
     }
 
     if (!FMath::IsNearlyZero(SpeedCmPerSecond))
@@ -153,7 +166,6 @@ void AHeistVanPawn::Tick(float DeltaSeconds)
         }
     }
 }
-
 void AHeistVanPawn::MoveThrottle(float Value)
 {
     ThrottleInput = FMath::Clamp(Value, -1.0f, 1.0f);
