@@ -308,6 +308,58 @@ function buildWorld(){
     box('treeTrunk',x,.7,z,.3,1.4,.3,'#594635');
   }
 
+
+  // Street dressing: parked traffic, a marked crossing and a signalised side street.
+  // Vehicle bodies remain solid so the getaway van and pursuing police must steer around them.
+  function addParkedCar(x,z,paint,glass){
+    box('parkedCarChassis',x,.39,z,1.82,.34,3.92,'#1c242b');
+    box('parkedCarBody',x,.66,z,1.86,.56,4.02,paint);
+    box('parkedCarHood',x,.91,z+1.34,1.78,.16,1.22,paint);
+    box('parkedCarTrunk',x,.9,z-1.48,1.78,.14,.92,paint);
+    box('parkedCarRoof',x,1.32,z-.08,1.44,.15,1.86,paint);
+    box('parkedCarWindshield',x,1.15,z+.83,1.39,.42,.055,glass);
+    box('parkedCarRearGlass',x,1.14,z-1.02,1.38,.4,.055,glass);
+    for(const side of [-1,1]){
+      box('parkedCarWindow',x+side*.735,1.14,z-.08,.045,.4,1.58,glass);
+      for(const axle of [-1,1]){
+        box('parkedCarWheel',x+side*.91,.38,z+axle*1.25,.24,.52,.7,'#151a20');
+        box('parkedCarHub',x+side*1.04,.38,z+axle*1.25,.035,.23,.3,'#879098');
+      }
+      box('parkedCarHeadlight',x+side*.57,.68,z+2.025,.3,.16,.055,'#e5d7a8');
+      box('parkedCarTailLight',x+side*.57,.67,z-2.025,.28,.18,.055,'#963b38');
+    }
+    box('parkedCarPlate',x,.62,z+2.06,.52,.16,.035,'#d6d2c4');
+  }
+  const parkedTraffic=[
+    [-5.8,-9,'#536b7d','#263b49'],
+    [5.8,-31,'#8a6b55','#273b46'],
+    [-5.8,-53,'#68796e','#263d45'],
+    [5.8,-76,'#7c7d82','#2b414b'],
+    [-5.8,-99,'#8b4e43','#273b46'],
+    [5.8,-122,'#b1a16e','#2b414b']
+  ];
+  for(const car of parkedTraffic)addParkedCar(car[0],car[1],car[2],car[3]);
+
+  // A perpendicular local street breaks up the long getaway corridor.
+  box('crossStreetAsphalt',0,-.005,-64,42,.09,7.6,'#303a40');
+  for(let x=-18;x<=18;x+=6){
+    box('crossStreetDash',x,.052,-64,2.8,.025,.13,'#d9c98d');
+  }
+  for(const z of [-68.1,-59.9]){
+    for(let x=-6.4;x<=6.41;x+=1.6){
+      box('crosswalkStripe',x,.052,z,.78,.026,1.55,'#d8d6cb');
+    }
+  }
+  // Traffic signals stand beyond the van's driveable lane and are visible from the street.
+  for(const x of [-8.15,8.15]){
+    box('trafficSignalPole',x,2.35,-60.6,.14,4.7,.14,'#343c42');
+    box('trafficSignalArm',x*.92,4.55,-60.6,.7,.12,.12,'#343c42');
+    box('trafficSignalHousing',x,3.65,-60.6,.42,.94,.34,'#222b32');
+    sphere('trafficSignalRed',x,3.96,-60.4,.13,.13,.09,'#b53e39');
+    sphere('trafficSignalAmber',x,3.66,-60.4,.13,.13,.09,'#c39b4e');
+    sphere('trafficSignalGreen',x,3.36,-60.4,.13,.13,.09,'#527d59');
+  }
+
   // Premium bank identity wall: raised lettering and a lit stone feature panel.
   box('brandPanel',0,3.9,33.62,9.3,2.4,.12,'#817765');
   pixelText('FLEECA',0,4.35,33.51,.16,'#d9c39d');
