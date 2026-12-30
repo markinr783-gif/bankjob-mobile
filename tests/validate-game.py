@@ -59,6 +59,8 @@ require("if(!blockedVehicle(nx,v.z))" in js and "if(!blockedVehicle(v.x,nz))" in
         "Getaway van movement resolves collisions on both axes")
 require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in js,
         "Police pursuit checks solid street obstacles and slides along blocked axes")
+require("function choosePoliceHeading(" in js and "const offsets=[0,-.58,.58,-1.12,1.12]" in js and "if(blockedPolice(x,z))continue;" in js,
+        "Police probes alternate steering angles to route around obstacles")
 require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
         "Pursuit pressure and getaway completion conditions exist")
 require("function exitVan(){if(!state.driving)return;if(state.stage===8)" in js,
