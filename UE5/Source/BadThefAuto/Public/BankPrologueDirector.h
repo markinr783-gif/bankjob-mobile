@@ -26,6 +26,9 @@ enum class EPrologueBeat : uint8
     EscapeToVan,
     PoliceChase,
     ReachSafehouse,
+    MeetAtWorkbench,
+    SafehouseDebrief,
+    CampaignReady,
     BradDies,
     Complete
 };
