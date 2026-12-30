@@ -145,6 +145,12 @@ jobs:
           assert "PursuitSpeed = FMath::Lerp(980.0f, 2050.0f, DistanceFactor)" in police, "Pursuit speed must adapt to distance"
           assert "SlideDirection" in police and "SideHit.IsValidBlockingHit()" in police, "Police car must attempt swept obstacle avoidance"
           assert "SafeDelta = FMath::Clamp(DeltaSeconds, 0.0f, 0.05f)" in police, "Police movement must clamp frame spikes"
+          police_header = (root / "Source/BadThefAuto/Public/HeistPoliceCar.h").read_text()
+          assert "SetPursuitOffset" in police_header and "PursuitBackDistanceCm" in police_header, "Police units need configurable chase lanes"
+          assert "SetActorEnableCollision(bActive)" in police and "ECollisionEnabled::NoCollision" in police, "Inactive police units must not block the world"
+          assert "BackupPoliceCar" in director and "DistanceFromBank > 7600.0f" in director, "Second patrol unit must join at the city junction"
+          assert "SetPursuitOffset(1380.0f, -360.0f)" in director and "BackupPoliceCar->Activate(Van)" in director, "Backup patrol must use its own pursuit lane"
+          assert "BackupPoliceCar->Deactivate()" in director, "All police units must be cleaned up when the prologue ends"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
