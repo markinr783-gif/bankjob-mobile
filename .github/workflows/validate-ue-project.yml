@@ -212,7 +212,7 @@ jobs:
           assert "DriveToNorthline" in director_header and "NorthlineRecon" in director_header, "Northline mission travel and stakeout states are missing"
           assert "NorthlineTruckBody" in director and "NorthlineLookoutWall" in director, "Northline surveillance scene geometry is missing"
           assert "BeatTimer = 9.0f" in director and "Dist2D(PlayerPawn->GetActorLocation(), Lookout) > 280.0f" in director, "Stakeout must require remaining in cover for its full duration"
-          assert "EPrologueBeat::NorthlineGateRoute" in director_header and "EPrologueBeat::NorthlineFenceRoute" in director_header, "Northline route choice branches are missing"
+          assert "NorthlineGateRoute" in director_header and "NorthlineFenceRoute" in director_header, "Northline route choice branches are missing"
           assert "NorthlineSideGateMarker" in director and "NorthlineFenceGapMarker" in director, "Northline entry route markers are missing"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
