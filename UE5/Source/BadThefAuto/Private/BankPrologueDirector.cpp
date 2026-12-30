@@ -190,6 +190,44 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         return;
     }
 
+    if (Beat == EPrologueBeat::DriveToDocks)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                const FVector DockArrivalLocation(9500.0f, 3400.0f, 87.0f);
+                const float DockDistance = FVector::Dist2D(Van->GetActorLocation(), DockArrivalLocation);
+                const float VehicleSpeedKmh = FMath::Abs(Van->GetSpeedKmh());
+
+                if (DockDistance < 1800.0f && !bDockArrivalPromptShown)
+                {
+                    bDockArrivalPromptShown = true;
+                    SetBeat(
+                        EPrologueBeat::DriveToDocks,
+                        TEXT("СТАРЫЙ ПРИЧАЛ ВПЕРЕДИ — СБРОСЬ СКОРОСТЬ"),
+                        TEXT("Сверни с проспекта на подъездную дорогу и остановись во дворе склада."));
+                }
+
+                if (DockDistance < 650.0f && VehicleSpeedKmh <= 12.0f)
+                {
+                    Van->StopVehicle();
+                    GM->ExitVan();
+                    DockContact = SpawnPerson(EHeistRole::BankEmployee, FVector(9300.0f, 3900.0f, 87.0f));
+                    if (DockContact)
+                    {
+                        DockContact->SetActorRotation(FRotator(0.0f, -90.0f, 0.0f));
+                    }
+                    SetBeat(
+                        EPrologueBeat::FindDockContact,
+                        TEXT("МИССИЯ 3 — НАЙДИ КУРЬЕРА У СКЛАДА"),
+                        TEXT("Фургон оставлен во дворе. Найди человека у контейнеров и нажми E."));
+                }
+            }
+        }
+        return;
+    }
+
     if (BeatTimer <= 0.0f) return;
     BeatTimer -= DeltaSeconds;
     if (BeatTimer > 0.0f) return;
@@ -230,7 +268,14 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
             SetBeat(
                 EPrologueBeat::CampaignReady,
                 TEXT("ПОДГОТОВКА К СЛЕДУЮЩЕЙ РАБОТЕ"),
-                TEXT("Майкл и Тревор решили найти человека, который выдал полиции маршрут ограбления. Это станет началом следующего дела."));
+                TEXT("Подойди к доске у задней стены гаража и изучи отметку старого причала."));
+            break;
+
+        case EPrologueBeat::DockContactDialogue:
+            SetBeat(
+                EPrologueBeat::SearchDockContainer,
+                TEXT("ОСМОТРИ КОНТЕЙНЕР С ЗАПИСЬЮ"),
+                TEXT("Курьер оставил телефон в ящике рядом с синим контейнером. Найди его и нажми E."));
             break;
 
         default:
@@ -241,28 +286,65 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
 
 FString ABankPrologueDirector::GetWaypointStatus() const
 {
-    if (Beat != EPrologueBeat::ReachSafehouse && Beat != EPrologueBeat::MeetAtWorkbench)
-    {
-        return FString();
-    }
-
     const ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(
         GetWorld() ? GetWorld()->GetAuthGameMode() : nullptr);
+
     if (Beat == EPrologueBeat::ReachSafehouse)
     {
         const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
         if (!Van) return TEXT("МАРШРУТ ДО ГАРАЖА");
-        const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
-        const float DistanceMeters = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation) / 100.0f;
-        return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"), DistanceMeters);
+        const FVector Target(18000.0f, 0.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"),
+            FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
     }
 
     const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
     const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
-    if (!PlayerPawn) return TEXT("МАРШРУТ ДО ВЕРСТАКА");
-    const FVector WorkbenchTarget(18280.0f, 0.0f, 87.0f);
-    const float DistanceMeters = FVector::Dist2D(PlayerPawn->GetActorLocation(), WorkbenchTarget) / 100.0f;
-    return FString::Printf(TEXT("ДО ВЕРСТАКА: %.0f м"), DistanceMeters);
+
+    if (Beat == EPrologueBeat::MeetAtWorkbench)
+    {
+        if (!PlayerPawn) return TEXT("МАРШРУТ ДО ВЕРСТАКА");
+        const FVector Target(18280.0f, 0.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ВЕРСТАКА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::CampaignReady)
+    {
+        if (!PlayerPawn) return TEXT("МАРШРУТ ДО ДОСКИ ПЛАНА");
+        const FVector Target(18760.0f, -450.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ДОСКИ ПЛАНА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::DriveToDocks)
+    {
+        const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+        if (!Van) return TEXT("МАРШРУТ ДО СТАРОГО ПРИЧАЛА");
+        const FVector Target(9500.0f, 3400.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ПРИЧАЛА: %.0f м"),
+            FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FindDockContact)
+    {
+        if (!PlayerPawn) return TEXT("НАЙДИ КУРЬЕРА У СКЛАДА");
+        const FVector Target = DockContact
+            ? DockContact->GetActorLocation()
+            : FVector(9300.0f, 3900.0f, 87.0f);
+        return FString::Printf(TEXT("ДО КУРЬЕРА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::SearchDockContainer)
+    {
+        if (!PlayerPawn) return TEXT("НАЙДИ КОНТЕЙНЕР С ЗАПИСЬЮ");
+        const FVector Target(10150.0f, 4350.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ЗАПИСИ: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
+    }
+
+    return FString();
 }
 
 void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter)
@@ -431,6 +513,66 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 SetBeat(Beat, Objective, TEXT("Фургон ждёт на парковке справа от чёрного выхода."));
             }
             break;
+
+        case EPrologueBeat::CampaignReady:
+        {
+            const FVector BoardTarget(18760.0f, -450.0f, 87.0f);
+            if (!IsNear(InteractingCharacter, BoardTarget, 430.0f))
+            {
+                SetBeat(Beat, Objective, TEXT("Доска плана находится у дальней стены гаража, справа от верстака."));
+                break;
+            }
+
+            if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+            {
+                if (AHeistVanPawn* Van = GM->GetVan())
+                {
+                    GM->EnterVan(InteractingCharacter);
+                    Van->SetActorLocation(FVector(16800.0f, 0.0f, 87.0f), false, nullptr, ETeleportType::TeleportPhysics);
+                    Van->SetActorRotation(FRotator(0.0f, 180.0f, 0.0f));
+                    bDockArrivalPromptShown = false;
+                    SetBeat(
+                        EPrologueBeat::DriveToDocks,
+                        TEXT("МИССИЯ 3 — ДОБЕРИСЬ ДО СТАРОГО ПРИЧАЛА"),
+                        TEXT("Покинь гараж через передний выезд. На старом складе тебя ждёт курьер."));
+                }
+            }
+            break;
+        }
+
+        case EPrologueBeat::FindDockContact:
+            if (DockContact && IsNear(InteractingCharacter, DockContact->GetActorLocation(), 470.0f))
+            {
+                DockContact->SetPose(EHeistPose::Calming);
+                SetBeat(
+                    EPrologueBeat::DockContactDialogue,
+                    TEXT("КУРЬЕР: Я НЕ ЗВОНИЛ В ПОЛИЦИЮ"),
+                    TEXT("Курьер говорит, что видел передачу телефона у склада. Запись должна быть в контейнере."));
+                BeatTimer = 4.5f;
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Курьер стоит возле контейнеров во дворе склада. Подойди ближе."));
+            }
+            break;
+
+        case EPrologueBeat::SearchDockContainer:
+        {
+            const FVector EvidenceTarget(10150.0f, 4350.0f, 87.0f);
+            if (IsNear(InteractingCharacter, EvidenceTarget, 470.0f))
+            {
+                if (DockEvidenceItem) DockEvidenceItem->SetVisibility(false, true);
+                SetBeat(
+                    EPrologueBeat::MissionThreeComplete,
+                    TEXT("ДЕЛО №3 ЗАВЕРШЕНО — ЗАПИСЬ НАЙДЕНА"),
+                    TEXT("На телефоне слышен голос человека из окружения полиции. Следующая цель — установить его личность."));
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Ищи телефон на ящике рядом с синим контейнером."));
+            }
+            break;
+        }
 
         case EPrologueBeat::MeetAtWorkbench:
         {
@@ -661,6 +803,37 @@ void ABankPrologueDirector::BuildBankInterior()
         FVector(10.0f, 230.0f, 14.0f), FLinearColor(0.68f, 0.76f, 0.78f), false);
     AddBox(TEXT("SafehouseWorkbenchMarker"), FVector(18280.0f, 0.0f, 7.0f),
         FVector(90.0f, 520.0f, 8.0f), FLinearColor(0.90f, 0.73f, 0.35f), false);
+
+    // Dock access branches off the city junction and opens into a small container yard.
+    AddBox(TEXT("DockAccessJunction"), FVector(8700.0f, 1250.0f, -3.0f),
+        FVector(2600.0f, 1400.0f, 16.0f), FLinearColor(0.10f, 0.12f, 0.13f), false);
+    AddBox(TEXT("DockAccessRoad"), FVector(9500.0f, 2700.0f, -3.0f),
+        FVector(1300.0f, 3000.0f, 16.0f), FLinearColor(0.095f, 0.11f, 0.12f), false);
+    AddBox(TEXT("DockContainerYard"), FVector(9500.0f, 4250.0f, -4.0f),
+        FVector(2600.0f, 1800.0f, 18.0f), FLinearColor(0.18f, 0.20f, 0.20f), false);
+
+    AddBox(TEXT("DockWarehouseBody"), FVector(9500.0f, 5850.0f, 470.0f),
+        FVector(1800.0f, 300.0f, 940.0f), FLinearColor(0.25f, 0.28f, 0.29f));
+    AddBox(TEXT("DockWarehouseRoof"), FVector(9500.0f, 5850.0f, 950.0f),
+        FVector(1880.0f, 360.0f, 40.0f), FLinearColor(0.12f, 0.15f, 0.17f), false);
+    AddBox(TEXT("DockWarehouseDoor"), FVector(9500.0f, 5688.0f, 300.0f),
+        FVector(620.0f, 18.0f, 600.0f), FLinearColor(0.12f, 0.16f, 0.18f), false);
+
+    AddBox(TEXT("DockContainerWest"), FVector(8500.0f, 4800.0f, 260.0f),
+        FVector(620.0f, 300.0f, 520.0f), FLinearColor(0.12f, 0.26f, 0.31f));
+    AddBox(TEXT("DockContainerCenter"), FVector(9500.0f, 4950.0f, 260.0f),
+        FVector(620.0f, 300.0f, 520.0f), FLinearColor(0.31f, 0.22f, 0.14f));
+    AddBox(TEXT("DockContainerEast"), FVector(10600.0f, 4800.0f, 260.0f),
+        FVector(620.0f, 300.0f, 520.0f), FLinearColor(0.16f, 0.29f, 0.22f));
+
+    AddBox(TEXT("DockEvidenceCrate"), FVector(10150.0f, 4350.0f, 100.0f),
+        FVector(260.0f, 240.0f, 200.0f), FLinearColor(0.34f, 0.25f, 0.16f));
+    DockEvidenceItem = AddBox(TEXT("DockEvidencePhone"), FVector(10150.0f, 4350.0f, 215.0f),
+        FVector(62.0f, 38.0f, 18.0f), FLinearColor(0.08f, 0.52f, 0.48f), false);
+    AddBox(TEXT("DockYardLampPole"), FVector(10900.0f, 4100.0f, 260.0f),
+        FVector(24.0f, 24.0f, 520.0f), FLinearColor(0.13f, 0.15f, 0.17f), false);
+    AddBox(TEXT("DockYardLampHead"), FVector(10900.0f, 4100.0f, 525.0f),
+        FVector(130.0f, 90.0f, 30.0f), FLinearColor(0.85f, 0.72f, 0.45f), false);
 
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
