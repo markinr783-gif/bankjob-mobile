@@ -89,6 +89,11 @@ private:
     UPROPERTY()
     TObjectPtr<AHeistPoliceCar> PoliceCar;
 
+    UPROPERTY()
+    TObjectPtr<AHeistPoliceCar> BackupPoliceCar;
+
+    bool bBackupUnitDispatched = false;
+
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
     FString Hint;
