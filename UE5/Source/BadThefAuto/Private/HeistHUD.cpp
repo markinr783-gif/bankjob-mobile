@@ -1,6 +1,8 @@
 #include "HeistHUD.h"
 
 #include "HeistGameMode.h"
+#include "HeistCharacter.h"
+#include "GameFramework/PlayerController.h"
 #include "BankPrologueDirector.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -42,6 +44,24 @@ void AHeistHUD::DrawHUD()
                 Gold);
             Waypoint.Scale = FVector2D(1.1f, 1.1f);
             Canvas->DrawItem(Waypoint);
+        }
+    }
+
+    if (PlayerOwner)
+    {
+        if (const AHeistCharacter* ActiveCharacter = Cast<AHeistCharacter>(PlayerOwner->GetPawn()))
+        {
+            const FString HealthLabel = FString::Printf(
+                TEXT("ЗДОРОВЬЕ  %.0f / %.0f"),
+                ActiveCharacter->GetHealth(),
+                ActiveCharacter->GetMaxHealth());
+            FCanvasTextItem HealthItem(
+                FVector2D(38.0f, 184.0f),
+                FText::FromString(HealthLabel),
+                GEngine->GetSmallFont(),
+                White);
+            HealthItem.Scale = FVector2D(1.15f, 1.15f);
+            Canvas->DrawItem(HealthItem);
         }
     }
 
