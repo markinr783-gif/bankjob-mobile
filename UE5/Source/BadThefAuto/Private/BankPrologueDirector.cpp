@@ -176,6 +176,10 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         Van->StopVehicle();
                         FinishBradBeat();
                         GM->ExitVan();
+                        SetBeat(
+                            EPrologueBeat::MeetAtWorkbench,
+                            TEXT("МИССИЯ 3 — ВСТРЕТЬТЕСЬ У ВЕРСТАКА"),
+                            TEXT("Фургон спрятан. Подойди к верстаку: Майкл и Тревор должны обсудить исчезновение Брэда."));
                     }
                 }
             }
@@ -219,6 +223,13 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
             FinishBradBeat();
             break;
 
+        case EPrologueBeat::SafehouseDebrief:
+            SetBeat(
+                EPrologueBeat::CampaignReady,
+                TEXT("ПОДГОТОВКА К СЛЕДУЮЩЕЙ РАБОТЕ"),
+                TEXT("Майкл и Тревор решили найти человека, который выдал полиции маршрут ограбления. Это станет началом следующего дела."));
+            break;
+
         default:
             break;
     }
@@ -227,22 +238,28 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
 
 FString ABankPrologueDirector::GetWaypointStatus() const
 {
-    if (Beat != EPrologueBeat::ReachSafehouse)
+    if (Beat != EPrologueBeat::ReachSafehouse && Beat != EPrologueBeat::MeetAtWorkbench)
     {
         return FString();
     }
 
     const ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(
         GetWorld() ? GetWorld()->GetAuthGameMode() : nullptr);
-    const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
-    if (!Van)
+    if (Beat == EPrologueBeat::ReachSafehouse)
     {
-        return TEXT("МАРШРУТ ДО ГАРАЖА");
+        const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+        if (!Van) return TEXT("МАРШРУТ ДО ГАРАЖА");
+        const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
+        const float DistanceMeters = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation) / 100.0f;
+        return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"), DistanceMeters);
     }
 
-    const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
-    const float DistanceMeters = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation) / 100.0f;
-    return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"), DistanceMeters);
+    const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
+    const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+    if (!PlayerPawn) return TEXT("МАРШРУТ ДО ВЕРСТАКА");
+    const FVector WorkbenchTarget(18280.0f, 0.0f, 87.0f);
+    const float DistanceMeters = FVector::Dist2D(PlayerPawn->GetActorLocation(), WorkbenchTarget) / 100.0f;
+    return FString::Printf(TEXT("ДО ВЕРСТАКА: %.0f м"), DistanceMeters);
 }
 
 void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter)
@@ -411,6 +428,30 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 SetBeat(Beat, Objective, TEXT("Фургон ждёт на парковке справа от чёрного выхода."));
             }
             break;
+
+        case EPrologueBeat::MeetAtWorkbench:
+        {
+            const FVector WorkbenchTarget(18280.0f, 0.0f, 87.0f);
+            if (!IsNear(InteractingCharacter, WorkbenchTarget, 440.0f))
+            {
+                SetBeat(Beat, Objective, TEXT("Верстак находится у дальней стены гаража. Подойди к золотой отметке."));
+                break;
+            }
+
+            AHeistCharacter* Companion = InteractingCharacter == Michael ? Trevor : Michael;
+            if (Companion && !IsNear(Companion, WorkbenchTarget, 700.0f))
+            {
+                SetBeat(Beat, Objective, TEXT("Подожди, пока напарник подойдёт к верстаку."));
+                break;
+            }
+
+            SetBeat(
+                EPrologueBeat::SafehouseDebrief,
+                TEXT("МАЙКЛ: БРЭД ДОЛЖЕН БЫЛ ВЫЙТИ С НАМИ"),
+                TEXT("ТРЕВОР: Сначала выясним, кто сообщил полиции наш маршрут. Потом вернёмся за ним."));
+            BeatTimer = 5.5f;
+            break;
+        }
 
         default:
             break;
@@ -597,6 +638,26 @@ void ABankPrologueDirector::BuildBankInterior()
     SafehouseLight->SetAttenuationRadius(1500.0f);
     SafehouseLight->SetLightColor(FLinearColor(1.0f, 0.78f, 0.52f));
     SafehouseLight->RegisterComponent();
+
+    // A readable mission-planning corner gives the next story beat a physical destination.
+    AddBox(TEXT("SafehouseWorkbenchTop"), FVector(18550.0f, 0.0f, 130.0f),
+        FVector(300.0f, 720.0f, 30.0f), FLinearColor(0.30f, 0.20f, 0.13f));
+    for (int32 LegX : {18425, 18675})
+    {
+        for (int32 LegY : {-315, 315})
+        {
+            AddBox(TEXT("SafehouseWorkbenchLeg"), FVector(LegX, LegY, 62.0f),
+                FVector(42.0f, 42.0f, 124.0f), FLinearColor(0.16f, 0.12f, 0.09f));
+        }
+    }
+    AddBox(TEXT("SafehouseMissionBoard"), FVector(18838.0f, 0.0f, 390.0f),
+        FVector(22.0f, 700.0f, 390.0f), FLinearColor(0.10f, 0.14f, 0.16f), false);
+    AddBox(TEXT("SafehouseBoardMarkerA"), FVector(18822.0f, -210.0f, 430.0f),
+        FVector(10.0f, 180.0f, 14.0f), FLinearColor(0.86f, 0.55f, 0.20f), false);
+    AddBox(TEXT("SafehouseBoardMarkerB"), FVector(18822.0f, 80.0f, 350.0f),
+        FVector(10.0f, 230.0f, 14.0f), FLinearColor(0.68f, 0.76f, 0.78f), false);
+    AddBox(TEXT("SafehouseWorkbenchMarker"), FVector(18280.0f, 0.0f, 7.0f),
+        FVector(90.0f, 520.0f, 8.0f), FLinearColor(0.90f, 0.73f, 0.35f), false);
 
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
