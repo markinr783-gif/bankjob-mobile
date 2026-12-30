@@ -62,6 +62,13 @@ require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in
         "Police pursuit checks solid street obstacles and slides along blocked axes")
 require("function choosePoliceHeading(" in js and "const offsets=[0,-.58,.58,-1.12,1.12]" in js and "if(blockedPolice(x,z))continue;" in js,
         "Police probes alternate steering angles to route around obstacles")
+parked = re.search(r"const parkedTraffic=\\[(.*?)\\];", js, re.S)
+require("function addParkedCar(" in js and parked and
+        len(re.findall(r"^\\s*\\[", parked.group(1), re.M)) == 6 and
+        "addParkedCar(car[0],car[1],car[2],car[3])" in js,
+        "Six parked cars are built from real collision geometry")
+require("crossStreetAsphalt" in js and "crosswalkStripe" in js and "trafficSignalHousing" in js,
+        "Street has a perpendicular junction, marked crossings and traffic signals")
 require("cityRoofPlantL" in js and "cityRoofPlantR" in js and "cityFacadeRibL" in js,
         "City blocks include rooftop structures and layered facade architecture")
 require("cityShopGlassL" in js and "winLFrameTop" in js and "winRFrameTop" in js,
