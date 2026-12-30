@@ -56,6 +56,8 @@ public:
     EHeistPose GetPose() const { return Pose; }
     float GetHealth() const { return Health; }
     float GetMaxHealth() const { return MaxHealth; }
+    int32 GetAmmoInMagazine() const { return AmmoInMagazine; }
+    int32 GetReserveAmmo() const { return ReserveAmmo; }
     void SetFollowTarget(AHeistCharacter* NewTarget);
     void SetDowned(bool bIsDown);
     void SetBound(bool bIsBound);
@@ -63,6 +65,7 @@ public:
     void SetMaskVisible(bool bVisible);
     void TouchInteract() { Interact(); }
     void TouchFire() { FireAction(); }
+    void TouchReload() { ReloadAction(); }
     void TouchSwitchHero() { SwitchHero(); }
     void TouchSprint() { bSprinting ? StopSprint() : StartSprint(); }
 
@@ -87,6 +90,18 @@ private:
 
     UPROPERTY(VisibleInstanceOnly, Category="Combat")
     float Health = 100.0f;
+
+    UPROPERTY(EditDefaultsOnly, Category="Combat", meta=(ClampMin="1"))
+    int32 MagazineCapacity = 12;
+
+    UPROPERTY(VisibleInstanceOnly, Category="Combat")
+    int32 AmmoInMagazine = 12;
+
+    UPROPERTY(EditDefaultsOnly, Category="Combat", meta=(ClampMin="0"))
+    int32 StartingReserveAmmo = 60;
+
+    UPROPERTY(VisibleInstanceOnly, Category="Combat")
+    int32 ReserveAmmo = 60;
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> FollowTarget;
@@ -156,5 +171,6 @@ private:
     void StopSprint();
     void Interact();
     void FireAction();
+    void ReloadAction();
     void SwitchHero();
 };
