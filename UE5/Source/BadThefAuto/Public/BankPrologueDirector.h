@@ -93,6 +93,8 @@ private:
     TObjectPtr<AHeistPoliceCar> BackupPoliceCar;
 
     bool bBackupUnitDispatched = false;
+    bool bRoadHazardSpawned = false;
+    bool bRoadHazardCleared = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
