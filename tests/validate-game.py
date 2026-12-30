@@ -69,9 +69,9 @@ require("raw.split(/\\\\r?\\\\n/)" in js and "line.split(/\\\\s+/)" in js,
 require("ATMBody" in js and "TellerCounterBody" in js and "VaultDoorSteelDisk" not in js,
         "Imported 3D props include teller counters, ATMs, benches and bank fixtures")
 asset_source = Path("bankprops-data.js").read_text(encoding="utf-8")
-asset_match = re.search(r"window\\.BANK_PROP_OBJ=(.*);\\s*$", asset_source, re.S)
-require(asset_match is not None, "Packed 3D bank source asset is valid JavaScript data")
-obj_source = json.loads(asset_match.group(1))
+asset_payload = asset_source.split("window.BANK_PROP_OBJ=", 1)[1].strip()
+require(asset_payload.endswith(";"), "Packed 3D bank source asset is valid JavaScript data")
+obj_source = json.loads(asset_payload[:-1])
 obj_groups = re.findall(r"^o ", obj_source, re.M)
 require(len(obj_groups) >= 90 and "o ATMBody" in obj_source and "o VaultDoorSteelDisk" in obj_source,
         "Packed bank kit contains the full grouped low-poly prop set")
