@@ -151,6 +151,10 @@ jobs:
           assert "BackupPoliceCar" in director and "DistanceFromBank > 7600.0f" in director, "Second patrol unit must join at the city junction"
           assert "SetPursuitOffset(1380.0f, -360.0f)" in director and "BackupPoliceCar->Activate(Van)" in director, "Backup patrol must use its own pursuit lane"
           assert "BackupPoliceCar->Deactivate()" in director, "All police units must be cleaned up when the prologue ends"
+          assert "bRoadHazardSpawned" in director and "DistanceFromBank > 8400.0f" in director, "Roadworks event must trigger once during the chase"
+          assert "RoadworkBarrierWest" in director and "RoadworkBarrierEast" in director, "Chase roadworks must block alternating lanes"
+          assert "bRoadHazardCleared" in director and "DistanceFromBank > 11400.0f" in director, "Roadworks event must clear after the detour"
+          assert "ДОРОГА ПЕРЕКРЫТА" in director and "ПРЕОДОЛЕЙ ПОСЛЕДНИЙ УЧАСТОК" in director, "Chase objectives must communicate the roadworks event"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
