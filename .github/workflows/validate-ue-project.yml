@@ -112,6 +112,7 @@ jobs:
           assert "virtual float TakeDamage(float DamageAmount" in character_header, "Character must expose Unreal damage handling"
           assert "float MaxHealth = 100.0f" in character_header and "float Health = 100.0f" in character_header, "Character health values are missing"
           assert "Health = MaxHealth" in character, "Character health must initialize at BeginPlay"
+          assert "float GetHealth() const { return Health; }" in character_header and "float GetMaxHealth() const { return MaxHealth; }" in character_header, "HUD health accessors are missing"
           damage_block = character[character.index("float AHeistCharacter::TakeDamage"):character.index("\\nvoid AHeistCharacter::Tick")]
           assert "Super::TakeDamage" in damage_block and "FMath::Clamp(AcceptedDamage, 0.0f, Health)" in damage_block, "Damage must be clamped to remaining health"
           assert "Pose == EHeistPose::Down" in damage_block and "Pose == EHeistPose::Bound" in damage_block and "Pose == EHeistPose::Grappled" in damage_block, "Incapacitated characters must ignore further damage"
@@ -133,6 +134,10 @@ jobs:
           bound_block = character[character.index("void AHeistCharacter::SetBound"):character.index("\nvoid AHeistCharacter::SetGrappled")]
           assert "if (bIsBound)" in bound_block and "StopMovementImmediately" in bound_block, "Binding must stop character movement"
           assert "SetDowned(false)" in bound_block, "Releasing restraints must restore the character to a movable state"
+          exit_van_block = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
+          assert "SetDowned(false)" not in exit_van_block, "Exiting a vehicle must not revive a downed crew member"
+          hud = (root / "Source/BadThefAuto/Private/HeistHUD.cpp").read_text()
+          assert "GetHealth()" in hud and "GetMaxHealth()" in hud and "ЗДОРОВЬЕ" in hud, "Active character health must be visible in the HUD"
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
