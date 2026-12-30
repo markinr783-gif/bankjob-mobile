@@ -24,7 +24,7 @@ The easiest supported setup is Unreal Editor → **Platforms → SDK Management 
 ## Build a development APK
 
 - Windows: run `UE5/Scripts/BuildAndroid.bat`.
-- Linux: run `UE5/Scripts/BuildAndroid.sh`.
+- Linux: run `bash UE5/Scripts/BuildAndroid.sh`.
 
 If the engine is not in its standard install location, set `UE_5_9_ROOT` to the Unreal Engine 5.9 installation directory. The scripts call Unreal Automation Tool (BuildCookRun), compile and cook the project, stage Android assets, and archive an ASTC Android build under `UE5/Build/Android`.
 
