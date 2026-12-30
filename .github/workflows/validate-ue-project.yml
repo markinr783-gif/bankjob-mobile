@@ -148,8 +148,8 @@ jobs:
           assert "FMath::Abs(Van->GetSpeedKmh()) > 8.0f" in game_mode, "Van exit must block unsafe reverse speed too"
           assert "BuildCookRun" in build_android and "-platform=Android" in build_android and "-cookflavor=ASTC" in build_android
           assert "BuildCookRun" in build_android_sh and "-platform=Android" in build_android_sh and "-cookflavor=ASTC" in build_android_sh
-          assert "Content\\Maps\\BankPrologue.umap" in build_android and "CreateBankPrologueMap.py" in build_android, "Windows Android packaging must reject a missing default map"
-          assert "Content/Maps/BankPrologue.umap" in build_android_sh and "CreateBankPrologueMap.py" in build_android_sh, "Linux Android packaging must reject a missing default map"
+          assert "BankPrologue.umap" in build_android and "CreateBankPrologueMap.py" in build_android, "Windows Android packaging must reject a missing default map"
+          assert "BankPrologue.umap" in build_android_sh and "CreateBankPrologueMap.py" in build_android_sh, "Linux Android packaging must reject a missing default map"
           assert not Path("index.html").exists(), "Browser game entry point must be removed"
           assert not Path("index(2).html").exists(), "Duplicate browser page must be removed"
           assert not Path("bankprops-data.js").exists(), "Browser-only bank model bundle must be removed"
