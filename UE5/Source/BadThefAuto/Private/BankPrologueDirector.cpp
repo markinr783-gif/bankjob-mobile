@@ -76,81 +76,107 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         }
     }
 
-    if (Beat == EPrologueBeat::PoliceChase)
+    if (Beat == EPrologueBeat::PoliceChase || Beat == EPrologueBeat::ReachSafehouse)
     {
         if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
         {
             if (AHeistVanPawn* Van = GM->GetVan())
             {
-                const float DistanceFromBank = FVector::Dist2D(Van->GetActorLocation(), FVector(0.0f, 0.0f, 0.0f));
+                const float DistanceFromBank = FVector::Dist2D(Van->GetActorLocation(), FVector::ZeroVector);
 
-                // A second patrol unit joins only after the getaway reaches the city junction.
-                if (!bBackupUnitDispatched && DistanceFromBank > 7600.0f)
+                if (Beat == EPrologueBeat::PoliceChase)
                 {
-                    BackupPoliceCar = GetWorld()->SpawnActor<AHeistPoliceCar>(
-                        AHeistPoliceCar::StaticClass(),
-                        FVector(5600.0f, -1120.0f, 87.0f),
-                        FRotator::ZeroRotator);
-                    if (BackupPoliceCar)
+                    if (!bBackupUnitDispatched && DistanceFromBank > 7600.0f)
                     {
-                        BackupPoliceCar->SetPursuitOffset(1380.0f, -360.0f);
-                        BackupPoliceCar->Activate(Van);
-                        bBackupUnitDispatched = true;
+                        BackupPoliceCar = GetWorld()->SpawnActor<AHeistPoliceCar>(
+                            AHeistPoliceCar::StaticClass(),
+                            FVector(5600.0f, -1120.0f, 87.0f),
+                            FRotator::ZeroRotator);
+                        if (BackupPoliceCar)
+                        {
+                            BackupPoliceCar->SetPursuitOffset(1380.0f, -360.0f);
+                            BackupPoliceCar->Activate(Van);
+                            bBackupUnitDispatched = true;
+                            SetBeat(
+                                EPrologueBeat::PoliceChase,
+                                TEXT("ПОЛИЦИЯ ВЫЗЫВАЕТ ПОДКРЕПЛЕНИЕ"),
+                                TEXT("Второй патрульный экипаж пытается перехватить фургон. Используй перекрёсток и не теряй скорость."));
+                        }
+                    }
+
+                    if (!bRoadHazardSpawned && DistanceFromBank > 8400.0f)
+                    {
+                        AddBox(TEXT("RoadworkBarrierWest"), FVector(9300.0f, -330.0f, 90.0f),
+                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
+                        AddBox(TEXT("RoadworkBarrierEast"), FVector(10600.0f, 330.0f, 90.0f),
+                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
+
+                        for (int32 Stripe = 0; Stripe < 6; ++Stripe)
+                        {
+                            const float WestY = -650.0f + Stripe * 125.0f;
+                            const float EastY = -40.0f + Stripe * 125.0f;
+                            const FLinearColor StripeColor = (Stripe % 2 == 0)
+                                ? FLinearColor(0.92f, 0.88f, 0.72f)
+                                : FLinearColor(0.18f, 0.20f, 0.22f);
+                            AddBox(TEXT("RoadworkReflectorWest"), FVector(9195.0f, WestY, 92.0f),
+                                FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
+                            AddBox(TEXT("RoadworkReflectorEast"), FVector(10495.0f, EastY, 92.0f),
+                                FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
+                        }
+
+                        AddBox(TEXT("RoadworkWarningWest"), FVector(9000.0f, -850.0f, 120.0f),
+                            FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
+                        AddBox(TEXT("RoadworkWarningEast"), FVector(10300.0f, 850.0f, 120.0f),
+                            FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
+
+                        bRoadHazardSpawned = true;
                         SetBeat(
                             EPrologueBeat::PoliceChase,
-                            TEXT("ПОЛИЦИЯ ВЫЗЫВАЕТ ПОДКРЕПЛЕНИЕ"),
-                            TEXT("Второй патрульный экипаж пытается перехватить фургон. Используй перекрёсток и не теряй скорость."));
+                            TEXT("ДОРОГА ПЕРЕКРЫТА — ОБЪЕДЬ РЕМОНТ"),
+                            TEXT("Стройбарьеры перекрывают часть полос. Маневрируй между ними, не сбрасывая скорость."));
                     }
-                }
 
-                // A staggered roadworks blockade forces a short left-right steering manoeuvre.
-                if (!bRoadHazardSpawned && DistanceFromBank > 8400.0f)
-                {
-                    AddBox(TEXT("RoadworkBarrierWest"), FVector(9300.0f, -330.0f, 90.0f),
-                        FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
-                    AddBox(TEXT("RoadworkBarrierEast"), FVector(10600.0f, 330.0f, 90.0f),
-                        FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
-
-                    // Reflective panels and warning blocks are visual-only; the barriers do the blocking.
-                    for (int32 Stripe = 0; Stripe < 6; ++Stripe)
+                    if (bRoadHazardSpawned && !bRoadHazardCleared && DistanceFromBank > 11400.0f)
                     {
-                        const float WestY = -650.0f + Stripe * 125.0f;
-                        const float EastY = -40.0f + Stripe * 125.0f;
-                        const FLinearColor StripeColor = (Stripe % 2 == 0)
-                            ? FLinearColor(0.92f, 0.88f, 0.72f)
-                            : FLinearColor(0.18f, 0.20f, 0.22f);
-                        AddBox(TEXT("RoadworkReflectorWest"), FVector(9195.0f, WestY, 92.0f),
-                            FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
-                        AddBox(TEXT("RoadworkReflectorEast"), FVector(10495.0f, EastY, 92.0f),
-                            FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
+                        bRoadHazardCleared = true;
+                        SetBeat(
+                            EPrologueBeat::PoliceChase,
+                            TEXT("ПРЕОДОЛЕЙ ПОСЛЕДНИЙ УЧАСТОК"),
+                            TEXT("Ты прошёл ремонтную зону. Удерживай фургон на дороге и уходи от преследования."));
                     }
 
-                    AddBox(TEXT("RoadworkWarningWest"), FVector(9000.0f, -850.0f, 120.0f),
-                        FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
-                    AddBox(TEXT("RoadworkWarningEast"), FVector(10300.0f, 850.0f, 120.0f),
-                        FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
-
-                    bRoadHazardSpawned = true;
-                    SetBeat(
-                        EPrologueBeat::PoliceChase,
-                        TEXT("ДОРОГА ПЕРЕКРЫТА — ОБЪЕДЬ РЕМОНТ"),
-                        TEXT("Стройбарьеры перекрывают часть полос. Маневрируй между ними, не сбрасывая скорость."));
+                    // Continue the escape into a distinct post-prologue objective.
+                    if (!bSafehouseMissionStarted && DistanceFromBank > 12500.0f)
+                    {
+                        bSafehouseMissionStarted = true;
+                        SetBeat(
+                            EPrologueBeat::ReachSafehouse,
+                            TEXT("МИССИЯ 2 — ДОБЕРИСЬ ДО ГАРАЖА"),
+                            TEXT("Полиция всё ещё преследует вас. Двигайся по проспекту к старому гаражу и спрячь фургон."));
+                    }
                 }
 
-                if (bRoadHazardSpawned && !bRoadHazardCleared && DistanceFromBank > 11400.0f)
+                if (Beat == EPrologueBeat::ReachSafehouse)
                 {
-                    bRoadHazardCleared = true;
-                    SetBeat(
-                        EPrologueBeat::PoliceChase,
-                        TEXT("ПРЕОДОЛЕЙ ПОСЛЕДНИЙ УЧАСТОК"),
-                        TEXT("Ты прошёл ремонтную зону. Удерживай фургон на дороге и уходи от преследования."));
-                }
+                    const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
+                    const float SafehouseDistance = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation);
+                    const float VehicleSpeedKmh = FMath::Abs(Van->GetSpeedKmh());
 
-                if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 12500.0f)
-                {
-                    Van->StopVehicle();
-                    FinishBradBeat();
-                    GM->ExitVan();
+                    if (SafehouseDistance < 1900.0f && !bSafehouseArrivalPromptShown)
+                    {
+                        bSafehouseArrivalPromptShown = true;
+                        SetBeat(
+                            EPrologueBeat::ReachSafehouse,
+                            TEXT("ГАРАЖ ВПЕРЕДИ — СБРОСЬ СКОРОСТЬ"),
+                            TEXT("Заедь внутрь гаража и полностью останови фургон. Нажми «ТОРМОЗ» перед завершением задания."));
+                    }
+
+                    if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 12.0f)
+                    {
+                        Van->StopVehicle();
+                        FinishBradBeat();
+                        GM->ExitVan();
+                    }
                 }
             }
         }
@@ -401,7 +427,7 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
 void ABankPrologueDirector::BuildBankInterior()
 {
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
-    AddBox(TEXT("RearExitApron"), FVector(7550, 0, -55), FVector(13500, 2800, 100), FLinearColor(0.12f, 0.14f, 0.15f));
+    AddBox(TEXT("RearExitApron"), FVector(10400, 0, -55), FVector(19200, 2800, 100), FLinearColor(0.12f, 0.14f, 0.15f));
     AddBox(TEXT("RearExitRoadStripe"), FVector(7550, 0, -2), FVector(13500, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
     for (int32 X = 1900; X <= 11800; X += 900)
     {
@@ -411,12 +437,12 @@ void ABankPrologueDirector::BuildBankInterior()
     // Expanded getaway avenue: curbs, lane markings and a visible city junction.
     for (int32 Side : {-1, 1})
     {
-        AddBox(TEXT("AvenueSidewalk"), FVector(7550, Side * 1490, -2), FVector(13500, 220, 30),
+        AddBox(TEXT("AvenueSidewalk"), FVector(10400, Side * 1490, -2), FVector(19200, 220, 30),
             FLinearColor(0.36f, 0.37f, 0.36f), false);
-        AddBox(TEXT("AvenueCurb"), FVector(7550, Side * 1360, 18), FVector(13500, 42, 44),
+        AddBox(TEXT("AvenueCurb"), FVector(10400, Side * 1360, 18), FVector(19200, 42, 44),
             FLinearColor(0.56f, 0.55f, 0.51f), false);
     }
-    for (int32 X = 1900; X <= 13300; X += 850)
+    for (int32 X = 1900; X <= 18900; X += 850)
     {
         AddBox(TEXT("AvenueLaneDashL"), FVector(X, -420, 3), FVector(320, 16, 6),
             FLinearColor(0.82f, 0.80f, 0.70f), false);
@@ -507,7 +533,7 @@ void ABankPrologueDirector::BuildBankInterior()
     }
 
     // Street lamps are kept outside the drivable lane.
-    for (int32 X = 3000; X <= 12000; X += 3000)
+    for (int32 X = 3000; X <= 15000; X += 3000)
     {
         for (int32 Side : {-1, 1})
         {
@@ -519,6 +545,30 @@ void ABankPrologueDirector::BuildBankInterior()
                 FVector(150, 90, 34), FLinearColor(0.82f, 0.74f, 0.55f), false);
         }
     }
+    // Safehouse garage at the far end of the extended avenue; the open end faces oncoming traffic.
+    AddBox(TEXT("SafehouseDriveway"), FVector(16900, 0, -4), FVector(3600, 1700, 12),
+        FLinearColor(0.16f, 0.18f, 0.19f), false);
+    AddBox(TEXT("SafehouseGarageFloor"), FVector(18000, 0, -18), FVector(1900, 1580, 32),
+        FLinearColor(0.24f, 0.25f, 0.25f));
+    AddBox(TEXT("SafehouseGarageWallNorth"), FVector(18000, 760, 300), FVector(1800, 100, 600),
+        FLinearColor(0.25f, 0.28f, 0.29f));
+    AddBox(TEXT("SafehouseGarageWallSouth"), FVector(18000, -760, 300), FVector(1800, 100, 600),
+        FLinearColor(0.25f, 0.28f, 0.29f));
+    AddBox(TEXT("SafehouseGarageBackWall"), FVector(18900, 0, 300), FVector(100, 1600, 600),
+        FLinearColor(0.20f, 0.23f, 0.25f));
+    AddBox(TEXT("SafehouseGarageRoof"), FVector(18000, 0, 650), FVector(1900, 1600, 80),
+        FLinearColor(0.13f, 0.15f, 0.17f));
+    AddBox(TEXT("SafehouseGaragePostNorth"), FVector(17100, 700, 300), FVector(100, 120, 600),
+        FLinearColor(0.18f, 0.20f, 0.21f));
+    AddBox(TEXT("SafehouseGaragePostSouth"), FVector(17100, -700, 300), FVector(100, 120, 600),
+        FLinearColor(0.18f, 0.20f, 0.21f));
+    AddBox(TEXT("SafehouseGarageFrontBeam"), FVector(17100, 0, 590), FVector(100, 1500, 90),
+        FLinearColor(0.17f, 0.19f, 0.20f));
+    AddBox(TEXT("SafehouseGarageSign"), FVector(17035, 0, 720), FVector(35, 620, 90),
+        FLinearColor(0.78f, 0.55f, 0.22f), false);
+    AddBox(TEXT("SafehouseGarageMarker"), FVector(16600, 0, 6), FVector(600, 18, 8),
+        FLinearColor(0.90f, 0.73f, 0.35f), false);
+
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
     AddBox(TEXT("RightWallFront"), FVector(1400, -1025, 300), FVector(80, 1550, 600), FLinearColor(0.31f, 0.32f, 0.33f));
@@ -723,6 +773,6 @@ void ABankPrologueDirector::FinishBradBeat()
 
     SetBeat(
         EPrologueBeat::Complete,
-        TEXT("ПРОЛОГ ЗАВЕРШЁН — БРЭД ПОГИБ"),
-        TEXT("Майкл и Тревор выбрались. Брэд не пережил отход."));
+        TEXT("ПРОЛОГ ЗАВЕРШЁН — ФУРГОН СПРЯТАН"),
+        TEXT("Майкл и Тревор добрались до укрытия. Команда получила первое безопасное место для дальнейших заданий."));
 }
