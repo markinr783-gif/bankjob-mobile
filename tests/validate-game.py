@@ -68,7 +68,6 @@ require("raw.split(/\\\\r?\\\\n/)" in js and "line.split(/\\\\s+/)" in js,
         "OBJ parser splits source geometry into valid records")
 require("ATMBody" in js and "TellerCounterBody" in js and "VaultDoorSteelDisk" in js and "vaultAssetObjects.length" in js,
         "Imported 3D props include teller counters, ATMs, benches, bank fixtures and a detailed vault door")
-        "Imported 3D props include teller counters, ATMs, benches and bank fixtures")
 asset_source = Path("bankprops-data.js").read_text(encoding="utf-8")
 asset_payload = asset_source.split("window.BANK_PROP_OBJ=", 1)[1].strip()
 require(asset_payload.endswith(";"), "Packed 3D bank source asset is valid JavaScript data")
