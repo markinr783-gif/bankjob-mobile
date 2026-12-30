@@ -2,6 +2,7 @@
 """Static regression checks for Bad Thef Auto's browser game."""
 from pathlib import Path
 import re
+import json
 
 html = Path("index.html").read_text(encoding="utf-8")
 readme = Path("README.md").read_text(encoding="utf-8")
@@ -67,6 +68,13 @@ require("raw.split(/\\\\r?\\\\n/)" in js and "line.split(/\\\\s+/)" in js,
         "OBJ parser splits source geometry into valid records")
 require("ATMBody" in js and "TellerCounterBody" in js and "VaultDoorSteelDisk" not in js,
         "Imported 3D props include teller counters, ATMs, benches and bank fixtures")
+asset_source = Path("bankprops-data.js").read_text(encoding="utf-8")
+asset_match = re.search(r"window\\.BANK_PROP_OBJ=(.*);\\s*$", asset_source, re.S)
+require(asset_match is not None, "Packed 3D bank source asset is valid JavaScript data")
+obj_source = json.loads(asset_match.group(1))
+obj_groups = re.findall(r"^o ", obj_source, re.M)
+require(len(obj_groups) >= 90 and "o ATMBody" in obj_source and "o VaultDoorSteelDisk" in obj_source,
+        "Packed bank kit contains the full grouped low-poly prop set")
 require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
         "Pursuit pressure and getaway completion conditions exist")
 require("function exitVan(){if(!state.driving)return;if(state.stage===8)" in js,
