@@ -67,18 +67,43 @@ void AHeistCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
-    if (!IsPlayerControlled() && FollowTarget && !FollowTarget->IsActorBeingDestroyed())
+    if (IsPlayerControlled() || !FollowTarget)
     {
-        FVector ToTarget = FollowTarget->GetActorLocation() - GetActorLocation();
-        ToTarget.Z = 0.0f;
-        const float Distance = ToTarget.Size();
-
-        if (Distance > 260.0f)
-        {
-            ToTarget.Normalize();
-            AddMovementInput(ToTarget, Distance > 850.0f ? 1.0f : 0.72f, true);
-        }
+        return;
     }
+
+    // Incapacitated crew members must not keep trying to follow their partner.
+    if (Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
+    {
+        GetCharacterMovement()->StopMovementImmediately();
+        return;
+    }
+
+    // Do not chase a hidden, destroyed, or incapacitated follow target.
+    const EHeistPose TargetPose = FollowTarget->GetPose();
+    const bool bTargetUnavailable = FollowTarget->IsActorBeingDestroyed() ||
+        FollowTarget->IsActorHiddenInGame() ||
+        TargetPose == EHeistPose::Down ||
+        TargetPose == EHeistPose::Bound ||
+        TargetPose == EHeistPose::Grappled;
+    if (bTargetUnavailable)
+    {
+        GetCharacterMovement()->StopMovementImmediately();
+        return;
+    }
+
+    FVector ToTarget = FollowTarget->GetActorLocation() - GetActorLocation();
+    ToTarget.Z = 0.0f;
+    const float Distance = ToTarget.Size();
+
+    if (Distance <= 260.0f)
+    {
+        GetCharacterMovement()->StopMovementImmediately();
+        return;
+    }
+
+    ToTarget /= Distance;
+    AddMovementInput(ToTarget, Distance > 850.0f ? 1.0f : 0.72f, true);
 }
 
 void AHeistCharacter::SetRole(EHeistRole NewRole)
