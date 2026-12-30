@@ -6,6 +6,12 @@ on:
     paths:
       - 'UE5/**'
       - '.github/workflows/validate-ue-project.yml'
+      - 'README.md'
+      - 'ANDROID_BUILD.md'
+      - 'index.html'
+      - 'app/**'
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -56,6 +62,8 @@ jobs:
               "Config/DefaultInput.ini",
               "Content/Python/CreateBankPrologueMap.py",
               "Content/Python/ImportBankProps.py",
+              "Scripts/BuildAndroid.bat",
+              "Scripts/BuildAndroid.sh",
               "ArtSource/BankPropsPack.obj",
               "ArtSource/BankPropsPack.mtl",
           ]
@@ -72,6 +80,8 @@ jobs:
           police_header = (root / "Source/BadThefAuto/Public/HeistPoliceCar.h").read_text()
           engine_ini = (root / "Config/DefaultEngine.ini").read_text()
           input_ini = (root / "Config/DefaultInput.ini").read_text()
+          build_android = (root / "Scripts/BuildAndroid.bat").read_text()
+          build_android_sh = (root / "Scripts/BuildAndroid.sh").read_text()
 
           obj_path = root / "ArtSource/BankPropsPack.obj"
           mtl_path = root / "ArtSource/BankPropsPack.mtl"
@@ -131,6 +141,16 @@ jobs:
           assert "DefaultTouchInterface=" in engine_ini
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
           assert "TargetSDKVersion=36" in engine_ini
+          assert "GameDefaultMap=/Game/Maps/BankPrologue" in engine_ini, "Native bank map is not the game default"
+          assert "FMath::Abs(Van->GetSpeedKmh()) > 8.0f" in game_mode, "Van exit must block unsafe reverse speed too"
+          assert "BuildCookRun" in build_android and "-platform=Android" in build_android and "-cookflavor=ASTC" in build_android
+          assert "BuildCookRun" in build_android_sh and "-platform=Android" in build_android_sh and "-cookflavor=ASTC" in build_android_sh
+          assert not Path("index.html").exists(), "Browser game entry point must be removed"
+          assert not Path("index(2).html").exists(), "Duplicate browser page must be removed"
+          assert not Path("bankprops-data.js").exists(), "Browser-only bank model bundle must be removed"
+          assert not Path("app/src/main/java/com/markin/badthefauto/MainActivity.java").exists(), "Android WebView shell must be removed"
+          assert not Path(".github/workflows/build-apk.yml").exists(), "WebView APK workflow must be removed"
+          assert not Path("build.gradle.kts").exists() and not Path("app").exists(), "Browser wrapper Gradle project must be removed"
 
           print(f"Validated {len(objects)} bank prop groups, {vertex_count} vertices and {len(face_lines)} faces.")
           print("Static source checks passed for the native UE 5.9 project.")
