@@ -141,6 +141,10 @@ jobs:
           assert "BindAction(TEXT(\"Brake\")" in van and "TouchBrake()" in van_header
           assert "Activate(GM->GetVan())" in director and "Deactivate()" in director
           assert "TargetVan->GetActorLocation()" in police and "RInterpTo" in police
+          assert "PredictedVanLocation" in police and "LeadTime" in police, "Police pursuit must predict the van route"
+          assert "PursuitSpeed = FMath::Lerp(980.0f, 2050.0f, DistanceFactor)" in police, "Pursuit speed must adapt to distance"
+          assert "SlideDirection" in police and "SideHit.IsValidBlockingHit()" in police, "Police car must attempt swept obstacle avoidance"
+          assert "SafeDelta = FMath::Clamp(DeltaSeconds, 0.0f, 0.05f)" in police, "Police movement must clamp frame spikes"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
