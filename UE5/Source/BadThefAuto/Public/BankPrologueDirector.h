@@ -46,6 +46,7 @@ public:
     FString GetObjective() const { return Objective; }
     FString GetHint() const { return Hint; }
     EPrologueBeat GetBeat() const { return Beat; }
+    FString GetWaypointStatus() const;
 
 private:
     UPROPERTY()
