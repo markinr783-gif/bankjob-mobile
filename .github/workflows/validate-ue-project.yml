@@ -77,6 +77,9 @@ jobs:
           assert "HitCharacter->GetRole() == EHeistRole::SecurityGuard" in character, "Player hitscan must not damage crew or civilians"
           assert "FPointDamageEvent DamageEvent(34.0f" in character and "HitCharacter->TakeDamage(34.0f" in character, "Weapon hits must apply character damage"
           assert "Health <= 0.0f" in character and "Pose == EHeistPose::Bound" in character, "Downed characters must not fire"
+          assert "AmmoInMagazine <= 0" in character and "--AmmoInMagazine" in character, "Firing must consume magazine ammunition"
+          assert "void AHeistCharacter::ReloadAction()" in character and "FMath::Min(NeededAmmo, ReserveAmmo)" in character, "Reload must transfer only available reserve ammunition"
+          assert "GetAmmoInMagazine" in character_header and "GetReserveAmmo" in character_header, "Ammo accessors are missing"
           director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
           game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
           touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
@@ -252,6 +255,8 @@ jobs:
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
+          assert "ПЕРЕЗАРЯДКА" in touch and "OnReloadClicked" in touch, "Mobile reload control is missing"
+          assert "ActionName=\"Reload\"" in input_ini and "Key=R" in input_ini, "Keyboard reload mapping is missing"
           assert "ActionName=\"Brake\"" in input_ini
           assert "DefaultTouchInterface=" in engine_ini
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
