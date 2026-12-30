@@ -99,6 +99,7 @@ void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
     if (!PC) return;
 
     VehicleDriver = Driver;
+    Van->PrepareForDrive();
     Driver->SetFollowTarget(nullptr);
     Driver->GetCharacterMovement()->StopMovementImmediately();
     Driver->SetActorHiddenInGame(true);
