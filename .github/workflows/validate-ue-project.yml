@@ -117,6 +117,11 @@ jobs:
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
+          switch_block = game_mode[game_mode.index("void ABadThefAutoGameMode::SwitchHero"):game_mode.index("\nvoid ABadThefAutoGameMode::EnterVan")]
+          possess_block = game_mode[game_mode.index("void ABadThefAutoGameMode::PossessRole"):game_mode.index("\nFString ABadThefAutoGameMode::GetObjective")]
+          assert "TargetHero" in switch_block and "Current == Michael" in switch_block and "Current == Trevor" in switch_block, "Hero switching must explicitly cycle only the active crew"
+          assert "IsActorHiddenInGame" in switch_block and "EHeistPose::Down" in switch_block and "EHeistPose::Bound" in switch_block and "EHeistPose::Grappled" in switch_block, "Switching must reject unavailable or incapacitated heroes"
+          assert "IsAvailableHero" in possess_block and "PC->Possess(Michael)" in possess_block and "PC->Possess(Trevor)" in possess_block, "Possession must validate hero availability before changing control"
           assert "FRotator(-8.0f, 90.0f, 0.0f)" in game_mode, "Camera must face the bank lobby"
           assert "SetMaskVisible(false)" in director
           assert "UMaterialInstanceDynamic::Create" in director and "SetIntensity(3500.0f)" in director, "Bank environment material or lighting missing"
