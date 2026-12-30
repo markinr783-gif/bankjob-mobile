@@ -31,7 +31,7 @@
 Сначала настройте Android SDK через **Platforms → SDK Management → Android → Install SDK** (Turnkey). Затем выполните:
 
 - Windows: `UE5/Scripts/BuildAndroid.bat`
-- Linux: `UE5/Scripts/BuildAndroid.sh`
+- Linux: `bash UE5/Scripts/BuildAndroid.sh`
 
 Скриптам требуется установленный Unreal Engine 5.9. Укажите путь к движку в переменной окружения `UE_5_9_ROOT`, если он установлен не в стандартное место. Подробности — в [ANDROID_BUILD.md](ANDROID_BUILD.md).
 
