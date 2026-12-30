@@ -100,8 +100,19 @@ void AHeistPoliceCar::Activate(AHeistVanPawn* Target)
     bActive = TargetVan != nullptr;
     SetActorTickEnabled(bActive);
     SetActorHiddenInGame(!bActive);
+    SetActorEnableCollision(bActive);
+    if (CollisionBody)
+    {
+        CollisionBody->SetCollisionEnabled(bActive ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+    }
     if (RedBeacon) RedBeacon->SetVisibility(bActive, true);
     if (BlueBeacon) BlueBeacon->SetVisibility(bActive, true);
+}
+
+void AHeistPoliceCar::SetPursuitOffset(float BackDistanceCm, float SideOffsetCm)
+{
+    PursuitBackDistanceCm = FMath::Clamp(BackDistanceCm, 350.0f, 2400.0f);
+    PursuitSideOffsetCm = FMath::Clamp(SideOffsetCm, -700.0f, 700.0f);
 }
 
 void AHeistPoliceCar::Deactivate()
@@ -110,6 +121,8 @@ void AHeistPoliceCar::Deactivate()
     TargetVan = nullptr;
     SetActorTickEnabled(false);
     SetActorHiddenInGame(true);
+    SetActorEnableCollision(false);
+    if (CollisionBody) CollisionBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 void AHeistPoliceCar::Tick(float DeltaSeconds)
@@ -141,8 +154,8 @@ void AHeistPoliceCar::Tick(float DeltaSeconds)
     const FVector PredictedVanLocation = VanLocation + VanVelocity * LeadTime;
 
     const FVector DesiredLocation = PredictedVanLocation
-        - TargetVan->GetActorForwardVector() * 660.0f
-        + TargetVan->GetActorRightVector() * 100.0f;
+        - TargetVan->GetActorForwardVector() * PursuitBackDistanceCm
+        + TargetVan->GetActorRightVector() * PursuitSideOffsetCm;
     FVector ToTarget = DesiredLocation - GetActorLocation();
     ToTarget.Z = 0.0f;
     const float Distance = ToTarget.Size();
