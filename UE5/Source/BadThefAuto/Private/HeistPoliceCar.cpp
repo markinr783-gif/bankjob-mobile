@@ -117,7 +117,8 @@ void AHeistPoliceCar::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!bActive || !TargetVan) return;
 
-    SirenPhase += DeltaSeconds * 11.0f;
+    const float SafeDelta = FMath::Clamp(DeltaSeconds, 0.0f, 0.05f);
+    SirenPhase += SafeDelta * 11.0f;
     const bool bRed = FMath::Sin(SirenPhase) > 0.0f;
     if (RedBeaconMaterial)
     {
@@ -130,9 +131,18 @@ void AHeistPoliceCar::Tick(float DeltaSeconds)
             bRed ? FLinearColor(0.015f, 0.05f, 0.18f) : FLinearColor(0.025f, 0.22f, 1.0f));
     }
 
-    const FVector DesiredLocation = TargetVan->GetActorLocation()
-        - TargetVan->GetActorForwardVector() * 820.0f
-        + TargetVan->GetActorRightVector() * 120.0f;
+    // Predict the van's near-future position so the patrol car cuts off turns
+    // instead of endlessly chasing the point where the van used to be.
+    const FVector VanLocation = TargetVan->GetActorLocation();
+    const float VanSpeedCmPerSecond = TargetVan->GetSpeedKmh() / 0.036f;
+    const FVector VanVelocity = TargetVan->GetActorForwardVector() * VanSpeedCmPerSecond;
+    const float RangeToVan = FVector::Dist2D(GetActorLocation(), VanLocation);
+    const float LeadTime = FMath::Clamp(RangeToVan / 2600.0f, 0.10f, 0.42f);
+    const FVector PredictedVanLocation = VanLocation + VanVelocity * LeadTime;
+
+    const FVector DesiredLocation = PredictedVanLocation
+        - TargetVan->GetActorForwardVector() * 660.0f
+        + TargetVan->GetActorRightVector() * 100.0f;
     FVector ToTarget = DesiredLocation - GetActorLocation();
     ToTarget.Z = 0.0f;
     const float Distance = ToTarget.Size();
@@ -140,14 +150,30 @@ void AHeistPoliceCar::Tick(float DeltaSeconds)
 
     const FVector Direction = ToTarget / Distance;
     const FRotator DesiredRotation = Direction.Rotation();
-    SetActorRotation(FMath::RInterpTo(GetActorRotation(), DesiredRotation, DeltaSeconds, 2.8f));
+    const float DistanceFactor = FMath::Clamp(Distance / 3000.0f, 0.0f, 1.0f);
+    const float TurnResponsiveness = FMath::Lerp(5.5f, 2.8f, DistanceFactor);
+    SetActorRotation(FMath::RInterpTo(GetActorRotation(), DesiredRotation, SafeDelta, TurnResponsiveness));
 
-    const float Step = FMath::Min(Distance, 1420.0f * DeltaSeconds);
+    // Close the gap faster at long range, but avoid ramming the getaway van.
+    const float PursuitSpeed = FMath::Lerp(980.0f, 2050.0f, DistanceFactor);
+    const float Step = FMath::Min(Distance, PursuitSpeed * SafeDelta);
     FHitResult Hit;
     AddActorWorldOffset(Direction * Step, true, &Hit);
     if (Hit.IsValidBlockingHit())
     {
-        // Collision is retained; the pursuer re-approaches on the next tick.
-        SetActorLocation(GetActorLocation() + GetActorForwardVector() * 4.0f);
+        // Try a swept lateral avoidance move; if both sides are blocked, back off.
+        FVector SlideDirection = FVector::CrossProduct(FVector::UpVector, Hit.ImpactNormal).GetSafeNormal();
+        if (SlideDirection.IsNearlyZero())
+        {
+            SlideDirection = GetActorRightVector();
+        }
+
+        FHitResult SideHit;
+        AddActorWorldOffset(SlideDirection * 170.0f, true, &SideHit);
+        if (SideHit.IsValidBlockingHit())
+        {
+            FHitResult BackoffHit;
+            AddActorWorldOffset(-Direction * 110.0f, true, &BackoffHit);
+        }
     }
 }
