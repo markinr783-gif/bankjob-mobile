@@ -87,6 +87,7 @@ h1{font-size:clamp(28px,7vw,46px);margin:7px 0 5px;line-height:1;letter-spacing:
     <div id="help">Управление: левый стик — движение / руль, правый — камера. Кнопки «ДЕЙСТВИЕ», «МАШИНА», «ГАЗ» и «ТОРМОЗ». На компьютере: WASD, мышь/стрелки, E — действие, R — выстрел Тревора, F — машина, Q — смена героя, 1/2 — выбор героя, Shift — бег. Переключение только между Майклом и Тревором.</div>
   </div>
 </div>
+<script src="bankprops-data.js"></script>
 <script>
 (() => {
 'use strict';
@@ -407,11 +408,67 @@ function drawQueuePost(x,z){
   box('queuePostBase'+x+'_'+z,x,.08,z,.42,.14,.42,'#626a6e');
 }
 buildWorld();
+function addBankPropModels(){
+  const raw=window.BANK_PROP_OBJ;
+  if(typeof raw!=='string'||raw.length<1000)throw new Error('Bank prop geometry asset is missing');
+  const sourceVertices=[],groups=new Map();
+  let current=null;
+  for(const rawLine of raw.split(/\\r?\\n/)){
+    const line=rawLine.trim();if(!line||line[0]==='#')continue;
+    const parts=line.split(/\\s+/),kind=parts[0];
+    if(kind==='o'){
+      const name=parts.slice(1).join(' ');
+      current={name,material:'wood',faces:[]};groups.set(name,current);
+    }else if(kind==='usemtl'&&current){current.material=parts[1]||'wood';}
+    else if(kind==='v'){
+      const v=parts.slice(1,4).map(Number);
+      if(v.length===3&&v.every(Number.isFinite))sourceVertices.push(v);
+    }else if(kind==='f'&&current){
+      const face=parts.slice(1).map(token=>{const n=parseInt(token.split('/')[0],10);return n<0?sourceVertices.length+n:n-1;});
+      if(face.length>=3&&face.every(n=>n>=0&&n<sourceVertices.length))current.faces.push(face);
+    }
+  }
+  const colors={wood:'#62452e',darkmetal:'#303b44',marble:'#bcb6a9',brass:'#c49a52',screen:'#387e8c',glass:'#7eabb3',ceramic:'#b6b9b1',paper:'#d8c99a',plant:'#48664f',ivory:'#d8d0bd',leather:'#454a50',sign:'#9b3933',cash:'#5f805c'};
+  function addSet(names,anchor,target){
+    for(const name of names){
+      const group=groups.get(name);if(!group)continue;
+      const vertices=[],indices=[];
+      for(const face of group.faces)for(let k=1;k<face.length-1;k++){
+        // OBJ is Z-up; the game is Y-up. Reverse winding after swapping Y/Z.
+        const ids=[face[0],face[k+1],face[k]];
+        const points=ids.map(id=>{const v=sourceVertices[id];return [(v[0]-anchor[0])*.01,(v[2]-anchor[2])*.01,(v[1]-anchor[1])*.01];});
+        const a=points[0],b=points[1],c=points[2];
+        const ab=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ac=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+        let nx=ab[1]*ac[2]-ab[2]*ac[1],ny=ab[2]*ac[0]-ab[0]*ac[2],nz=ab[0]*ac[1]-ab[1]*ac[0];
+        const length=Math.hypot(nx,ny,nz)||1;nx/=length;ny/=length;nz/=length;
+        for(const p of points){const offset=vertices.length/6;vertices.push(p[0],p[1],p[2],nx,ny,nz);indices.push(offset);}
+      }
+      if(vertices.length)solids.push({name:'bankAssetVisual_'+name,p:target.slice(),s:[1,1,1],col:colors[group.material]||'#888888',mesh:meshData(vertices,indices),assetVisual:true});
+    }
+  }
+  const teller=['TellerCounterBody','TellerCounterFrontPanel','TellerCounterMarbleTop','TellerCounterBrassReveal'];
+  for(let i=0;i<3;i++)teller.push('TellerMonitorBezel'+i,'TellerMonitorScreen'+i,'TellerKeyboard'+i,'TellerGlass'+i,'TellerGlassFrame'+i);
+  addSet(teller,[0,0,0],[-5.4,0,25]);
+  const atm=['ATMBody','ATMFace','ATMDisplayBezel','ATMDisplay','ATMKeypad','ATMCardSlot','ATMReceiptSlot','ATMStatusLight'];
+  addSet(atm,[520,0,118],[-8.55,1.18,18]);
+  addSet(atm,[520,0,118],[8.55,1.18,18]);
+  const bench=['BenchSeat','BenchBack','BenchArm0','BenchArm1','BenchLeg0_0','BenchLeg0_1','BenchLeg1_0','BenchLeg1_1'];
+  addSet(bench,[1580,0,48],[-5.5,.55,17.4]);
+  addSet(bench,[1580,0,48],[5.5,.55,17.4]);
+  addSet(['StaffDoorFrame','StaffDoorLeaf','StaffDoorInset','StaffDoorPlaque','StaffDoorHandle','StaffDoorKickPlate'],[3360,0,145],[5.25,1.5,33.65]);
+  addSet(['PlanterPot','PlanterRim','PlanterLeafA','PlanterLeafB','PlanterLeafC'],[3900,0,35],[8,0,31]);
+  addSet(['BankSignBack','BankSignPanel','BankSignTop','BankSignBottom'],[4440,0,120],[0,3.9,33.62]);
+  addSet(['CeilingLightFrame','CeilingLightDiffuser','CeilingLightEdge0','CeilingLightEdge1'],[2460,0,0],[0,5.18,24]);
+  const cashNames=['CashShelf'];
+  for(let row=0;row<2;row++)for(let col=0;col<4;col++)for(let stack=0;stack<3;stack++)cashNames.push('CashBundle_'+row+'_'+col+'_'+stack,'CashBand_'+row+'_'+col+'_'+stack);
+  addSet(cashNames,[2880,0,22],[0,0,32.2]);
+}
+addBankPropModels();
 // Physical collision bodies are derived from the same scene objects that are rendered.
 // This prevents the visual furniture/walls from being non-solid decorations.
 const staticColliders=solids.filter(o=>{
   const n=o.name||'';
-  if(/ground|road|lane|sidewalk|bankFloor|tileJoint|floorInlay|floorBorder|walkwayRunner|ceiling|brand|pixel|entranceGlass|doorPull|sign|light|window|screen|monitor|keyboard|paper|magazine|clock|camera|mullion|panel|glow|joint|rope|bolt|radial|wheel|rim|threshold|warning|cap|goldBand|brassTrim|drawer|leg|plantLeaf|treeTop|winL|winR|lampHead|plantL|plantR|atmDisplay|atmScreen|atmKeypad|atmSlot|atmLed|tellerLamp|vaultHinge|vaultRadial|vaultBolt|vaultWheel|queuePostCap|staffDoor/i.test(n))return false;
+  if(o.assetVisual||/ground|road|lane|sidewalk|bankFloor|tileJoint|floorInlay|floorBorder|walkwayRunner|ceiling|brand|pixel|entranceGlass|doorPull|sign|light|window|screen|monitor|keyboard|paper|magazine|clock|camera|mullion|panel|glow|joint|rope|bolt|radial|wheel|rim|threshold|warning|cap|goldBand|brassTrim|drawer|leg|plantLeaf|treeTop|winL|winR|lampHead|plantL|plantR|atmDisplay|atmScreen|atmKeypad|atmSlot|atmLed|tellerLamp|vaultHinge|vaultRadial|vaultBolt|vaultWheel|queuePostCap|staffDoor/i.test(n))return false;
   const bottom=o.p[1]-o.s[1]/2,top=o.p[1]+o.s[1]/2;
   return top>.28&&bottom<1.78&&o.s[0]>.09&&o.s[2]>.09;
 }).map(o=>({x:o.p[0],z:o.p[2],hx:o.s[0]/2,hz:o.s[2]/2,y:o.p[1],hy:o.s[1]/2,yaw:o.yaw||0,name:o.name}));
