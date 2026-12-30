@@ -83,7 +83,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
             if (AHeistVanPawn* Van = GM->GetVan())
             {
                 const float DistanceFromBank = FVector::Dist2D(Van->GetActorLocation(), FVector(0.0f, 0.0f, 0.0f));
-                if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 7600.0f)
+                if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 12500.0f)
                 {
                     Van->StopVehicle();
                     FinishBradBeat();
@@ -338,11 +338,123 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
 void ABankPrologueDirector::BuildBankInterior()
 {
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
-    AddBox(TEXT("RearExitApron"), FVector(5600, 0, -55), FVector(9000, 2400, 100), FLinearColor(0.12f, 0.14f, 0.15f));
-    AddBox(TEXT("RearExitRoadStripe"), FVector(5600, 0, -2), FVector(9000, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
-    for (int32 X = 1900; X <= 7100; X += 900)
+    AddBox(TEXT("RearExitApron"), FVector(7550, 0, -55), FVector(13500, 2800, 100), FLinearColor(0.12f, 0.14f, 0.15f));
+    AddBox(TEXT("RearExitRoadStripe"), FVector(7550, 0, -2), FVector(13500, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
+    for (int32 X = 1900; X <= 11800; X += 900)
     {
         AddBox(TEXT("ParkingDivider"), FVector(X, 760, -2), FVector(360, 12, 4), FLinearColor(0.78f, 0.78f, 0.72f), false);
+    }
+
+    // Expanded getaway avenue: curbs, lane markings and a visible city junction.
+    for (int32 Side : {-1, 1})
+    {
+        AddBox(TEXT("AvenueSidewalk"), FVector(7550, Side * 1490, -2), FVector(13500, 220, 30),
+            FLinearColor(0.36f, 0.37f, 0.36f), false);
+        AddBox(TEXT("AvenueCurb"), FVector(7550, Side * 1360, 18), FVector(13500, 42, 44),
+            FLinearColor(0.56f, 0.55f, 0.51f), false);
+    }
+    for (int32 X = 1900; X <= 13300; X += 850)
+    {
+        AddBox(TEXT("AvenueLaneDashL"), FVector(X, -420, 3), FVector(320, 16, 6),
+            FLinearColor(0.82f, 0.80f, 0.70f), false);
+        AddBox(TEXT("AvenueLaneDashR"), FVector(X, 420, 3), FVector(320, 16, 6),
+            FLinearColor(0.82f, 0.80f, 0.70f), false);
+    }
+
+    // Marked crossing and a darker perpendicular side-street surface.
+    AddBox(TEXT("CityCrossStreet"), FVector(7900, 0, -1), FVector(920, 2800, 16),
+        FLinearColor(0.095f, 0.11f, 0.125f), false);
+    for (int32 Y = -1050; Y <= 1050; Y += 210)
+    {
+        AddBox(TEXT("CityCrosswalkStripe"), FVector(7900, Y, 9), FVector(112, 150, 6),
+            FLinearColor(0.82f, 0.83f, 0.80f), false);
+    }
+    AddBox(TEXT("CityStopLine"), FVector(7600, 0, 8), FVector(18, 2300, 6),
+        FLinearColor(0.88f, 0.87f, 0.82f), false);
+
+    // Low-poly parked cars use blocking bodies; glass, wheels and lamps stay visual-only.
+    const FLinearColor CarPaints[] = {
+        FLinearColor(0.12f, 0.20f, 0.28f),
+        FLinearColor(0.34f, 0.20f, 0.14f),
+        FLinearColor(0.22f, 0.28f, 0.23f),
+        FLinearColor(0.38f, 0.37f, 0.34f)
+    };
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        const float CarX = 2200.0f + Index * 2500.0f;
+        const float CarY = (Index % 2 == 0 ? -1.0f : 1.0f) * 980.0f;
+        const FLinearColor Paint = CarPaints[Index];
+        AddBox(TEXT("ParkedCarBody"), FVector(CarX, CarY, 53), FVector(430, 190, 106), Paint);
+        AddBox(TEXT("ParkedCarCabin"), FVector(CarX - 10, CarY, 130), FVector(220, 150, 58),
+            FLinearColor(0.11f, 0.20f, 0.24f), false);
+        AddBox(TEXT("ParkedCarRoof"), FVector(CarX - 10, CarY, 163), FVector(190, 138, 12), Paint, false);
+        AddBox(TEXT("ParkedCarWindshield"), FVector(CarX + 104, CarY, 130), FVector(8, 132, 45),
+            FLinearColor(0.20f, 0.34f, 0.39f), false);
+        AddBox(TEXT("ParkedCarRearGlass"), FVector(CarX - 124, CarY, 130), FVector(8, 132, 45),
+            FLinearColor(0.20f, 0.34f, 0.39f), false);
+        for (int32 Side : {-1, 1})
+        {
+            for (int32 Axle : {-1, 1})
+            {
+                AddBox(TEXT("ParkedCarWheel"),
+                    FVector(CarX + Axle * 130.0f, CarY + Side * 98.0f, 46),
+                    FVector(76, 26, 68), FLinearColor(0.025f, 0.03f, 0.035f), false);
+            }
+            AddBox(TEXT("ParkedCarHeadlamp"), FVector(CarX + 210, CarY + Side * 58.0f, 66),
+                FVector(22, 42, 20), FLinearColor(0.88f, 0.82f, 0.62f), false);
+            AddBox(TEXT("ParkedCarTailLamp"), FVector(CarX - 210, CarY + Side * 58.0f, 66),
+                FVector(22, 42, 20), FLinearColor(0.58f, 0.055f, 0.035f), false);
+        }
+    }
+
+    // Six city blocks face the avenue; repeated window panels provide scale and depth.
+    for (int32 Segment = 0; Segment < 3; ++Segment)
+    {
+        const float BuildingX = 3600.0f + Segment * 3600.0f;
+        const float BuildingHeight = (Segment % 2 == 0 ? 1080.0f : 1420.0f);
+        for (int32 Side : {-1, 1})
+        {
+            const float BuildingY = Side * 2550.0f;
+            const FLinearColor Facade = Segment % 2 == 0
+                ? FLinearColor(0.23f, 0.27f, 0.30f)
+                : FLinearColor(0.30f, 0.27f, 0.23f);
+            AddBox(TEXT("CityBuildingMass"),
+                FVector(BuildingX, BuildingY, BuildingHeight * 0.5f - 5.0f),
+                FVector(1850, 1050, BuildingHeight), Facade);
+            AddBox(TEXT("CityBuildingRoof"),
+                FVector(BuildingX, BuildingY, BuildingHeight + 8.0f),
+                FVector(1880, 1080, 26), FLinearColor(0.12f, 0.15f, 0.18f), false);
+            AddBox(TEXT("CityStorefrontBand"),
+                FVector(BuildingX, Side * 1990.0f, 150),
+                FVector(1450, 24, 230), FLinearColor(0.09f, 0.14f, 0.18f), false);
+            for (int32 Window = 0; Window < 3; ++Window)
+            {
+                const float WindowX = BuildingX + (Window - 1) * 470.0f;
+                AddBox(TEXT("CityWindow"),
+                    FVector(WindowX, Side * 1980.0f, 500),
+                    FVector(190, 18, 180), FLinearColor(0.20f, 0.36f, 0.42f), false);
+                if (BuildingHeight > 1200.0f)
+                {
+                    AddBox(TEXT("CityUpperWindow"),
+                        FVector(WindowX, Side * 1980.0f, 930),
+                        FVector(190, 18, 180), FLinearColor(0.18f, 0.31f, 0.37f), false);
+                }
+            }
+        }
+    }
+
+    // Street lamps are kept outside the drivable lane.
+    for (int32 X = 3000; X <= 12000; X += 3000)
+    {
+        for (int32 Side : {-1, 1})
+        {
+            AddBox(TEXT("StreetLampPole"), FVector(X, Side * 1660.0f, 250),
+                FVector(28, 28, 500), FLinearColor(0.12f, 0.14f, 0.16f), false);
+            AddBox(TEXT("StreetLampArm"), FVector(X, Side * 1550.0f, 490),
+                FVector(220, 26, 28), FLinearColor(0.12f, 0.14f, 0.16f), false);
+            AddBox(TEXT("StreetLampHead"), FVector(X, Side * 1450.0f, 480),
+                FVector(150, 90, 34), FLinearColor(0.82f, 0.74f, 0.55f), false);
+        }
     }
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
