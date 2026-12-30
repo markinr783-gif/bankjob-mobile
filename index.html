@@ -539,6 +539,23 @@ function blockedPolice(x,z,radius=.82){
   }
   return false;
 }
+function choosePoliceHeading(police,target,speed,dt,preferredYaw){
+  // Probe a short distance ahead at several angles and select the clearest
+  // route that still closes distance to the getaway van.
+  const offsets=[0,-.58,.58,-1.12,1.12];
+  const lookAhead=Math.max(.35,speed*Math.max(dt,.016)*2.2);
+  let bestYaw=preferredYaw,bestScore=Infinity;
+  for(const offset of offsets){
+    const yaw=wrapAngle(preferredYaw+offset);
+    const x=police.x+Math.sin(yaw)*lookAhead;
+    const z=police.z+Math.cos(yaw)*lookAhead;
+    if(blockedPolice(x,z))continue;
+    const remaining=Math.hypot(target.x-x,target.z-z);
+    const score=remaining+Math.abs(offset)*1.7;
+    if(score<bestScore){bestScore=score;bestYaw=yaw;}
+  }
+  return bestYaw;
+}
 function moveActor(actor,dx,dz,radius=.43){
   const distance=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(distance/.16)),sx=dx/steps,sz=dz/steps;
   for(let i=0;i<steps;i++){
@@ -713,7 +730,7 @@ function update(dt,now){if(!state.started)return;
   if(!state.driving&&!([1,3,5,7,9,11].includes(state.introBeat)&&state.stage===0)){const p=getActiveHero();let mx=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);let my=input.left.y+(keys.KeyW?1:0)-(keys.KeyS?1:0);if(keys.ArrowRight)mx+=1;if(keys.ArrowLeft)mx-=1;if(keys.ArrowUp)my+=1;if(keys.ArrowDown)my-=1;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l;}const f=[Math.sin(state.cameraYaw),Math.cos(state.cameraYaw)],r=[Math.cos(state.cameraYaw),-Math.sin(state.cameraYaw)];const sprint=input.sprint||keys.ShiftLeft||keys.ShiftRight;const sp=sprint?7.2:4.7;const dx=(f[0]*my+r[0]*mx)*sp*dt,dz=(f[1]*my+r[1]*mx)*sp*dt;if(Math.hypot(dx,dz)>.01){movePlayer(dx,dz);p.yaw=Math.atan2(dx,dz);}state.cameraYaw+=input.right.x*dt*2.15;state.cameraPitch=Math.max(.18,Math.min(.78,state.cameraPitch-input.right.y*dt*.65));if(state.stage===0&&state.introBeat===0){setStage(1);showToast('Ограбление началось. Охранник у служебной зоны.');}}
   else{
     const v=state.van;let steer=input.left.x+(keys.KeyD?1:0)-(keys.KeyA?1:0);steer=Math.max(-1,Math.min(1,steer));let accel=input.gas||keys.KeyW||keys.ArrowUp;let brake=input.brake||keys.KeyS||keys.ArrowDown;if(accel)v.speed+=16.5*dt;else if(brake)v.speed-=23*dt;else v.speed*=Math.max(0,1-1.6*dt);v.speed=Math.max(-7,Math.min(28,v.speed));const ratio=Math.min(1,Math.abs(v.speed)/20);v.yaw=wrapAngle(v.yaw+steer*dt*(.6+ratio*.8)*(v.speed<-.2?-1:1));const dx=Math.sin(v.yaw)*v.speed*dt,dz=Math.cos(v.yaw)*v.speed*dt;const nx=v.x+dx,nz=v.z+dz;if(!blockedVehicle(nx,v.z)){v.x=nx;}else{v.speed*=.12;}if(!blockedVehicle(v.x,nz)){v.z=nz;}else{v.speed*=.12;}
-    const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const targetYaw=Math.atan2(tx,tz);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeSpeed=dd>20?13.5:10.2;const policeX=p.x+Math.sin(p.yaw)*policeSpeed*dt,policeZ=p.z+Math.cos(p.yaw)*policeSpeed*dt;if(!blockedPolice(policeX,p.z))p.x=policeX;if(!blockedPolice(p.x,policeZ))p.z=policeZ;
+    const p=state.police;const tx=v.x-p.x,tz=v.z-p.z,dd=Math.hypot(tx,tz);const policeSpeed=dd>20?13.5:10.2;const preferredYaw=Math.atan2(tx,tz);const targetYaw=choosePoliceHeading(p,v,policeSpeed,dt,preferredYaw);const delta=wrapAngle(targetYaw-p.yaw);p.yaw=wrapAngle(p.yaw+Math.max(-1.05*dt,Math.min(1.05*dt,delta)));const policeX=p.x+Math.sin(p.yaw)*policeSpeed*dt,policeZ=p.z+Math.cos(p.yaw)*policeSpeed*dt;if(!blockedPolice(policeX,p.z))p.x=policeX;if(!blockedPolice(p.x,policeZ))p.z=policeZ;
     const separation=dist(v,p);if(v.z< -62&&separation>26){state.escapeTimer+=dt;if(state.escapeTimer>2.8){
         state.driving=false;state.van.speed=0;
         // Final non-graphic story beat: Brad is lost during the getaway.
