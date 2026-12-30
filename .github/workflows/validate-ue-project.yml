@@ -118,6 +118,7 @@ jobs:
           assert "Health <= 0.0f" in damage_block and "SetDowned(true)" in damage_block, "Lethal damage must incapacitate the character"
           down_block = character[character.index("void AHeistCharacter::SetDowned"):character.index("\\nvoid AHeistCharacter::SetBound")]
           assert "StopMovementImmediately()" in down_block and "DisableMovement()" in down_block, "Downing must stop character movement"
+          assert "if (Health <= 0.0f)" in down_block and "Health = MaxHealth" in down_block, "Reviving a lethally downed character must restore health"
           assert "CharacterMovementComponent.h" in character and "GetCharacterMovement()" in character
           assert "AddMovementInput" in character
           companion_tick = character[character.index("void AHeistCharacter::Tick"):character.index("\\nvoid AHeistCharacter::SetRole")]
