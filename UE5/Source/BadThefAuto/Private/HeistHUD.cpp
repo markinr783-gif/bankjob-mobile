@@ -1,6 +1,7 @@
 #include "HeistHUD.h"
 
 #include "HeistGameMode.h"
+#include "BankPrologueDirector.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -28,6 +29,21 @@ void AHeistHUD::DrawHUD()
     FCanvasTextItem Hint(FVector2D(38.0f, 110.0f), FText::FromString(GM->GetHint()), GEngine->GetSmallFont(), White);
     Hint.Scale = FVector2D(1.0f, 1.0f);
     Canvas->DrawItem(Hint);
+
+    if (const ABankPrologueDirector* Director = GM->GetDirector())
+    {
+        const FString WaypointStatus = Director->GetWaypointStatus();
+        if (!WaypointStatus.IsEmpty())
+        {
+            FCanvasTextItem Waypoint(
+                FVector2D(38.0f, 148.0f),
+                FText::FromString(WaypointStatus),
+                GEngine->GetSmallFont(),
+                Gold);
+            Waypoint.Scale = FVector2D(1.1f, 1.1f);
+            Canvas->DrawItem(Waypoint);
+        }
+    }
 
     FCanvasTextItem ActiveHero(
         FVector2D(Canvas->ClipX - 240.0f, 34.0f),
