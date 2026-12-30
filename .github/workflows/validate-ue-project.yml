@@ -72,6 +72,11 @@ jobs:
 
           character = (root / "Source/BadThefAuto/Private/HeistCharacter.cpp").read_text()
           character_header = (root / "Source/BadThefAuto/Public/HeistCharacter.h").read_text()
+          assert "GetWorld()->LineTraceSingleByChannel" in character and "ECC_Visibility" in character, "Player firing must perform a world hitscan trace"
+          assert "FollowCamera->GetForwardVector() * 4500.0f" in character, "Weapon trace range must be bounded"
+          assert "HitCharacter->GetRole() == EHeistRole::SecurityGuard" in character, "Player hitscan must not damage crew or civilians"
+          assert "FPointDamageEvent DamageEvent(34.0f" in character and "HitCharacter->TakeDamage(34.0f" in character, "Weapon hits must apply character damage"
+          assert "Health <= 0.0f" in character and "Pose == EHeistPose::Bound" in character, "Downed characters must not fire"
           director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
           game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
           touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
