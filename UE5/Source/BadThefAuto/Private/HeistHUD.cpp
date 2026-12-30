@@ -62,6 +62,18 @@ void AHeistHUD::DrawHUD()
                 White);
             HealthItem.Scale = FVector2D(1.15f, 1.15f);
             Canvas->DrawItem(HealthItem);
+
+            const FString AmmoLabel = FString::Printf(
+                TEXT("ПАТРОНЫ  %d / %d"),
+                ActiveCharacter->GetAmmoInMagazine(),
+                ActiveCharacter->GetReserveAmmo());
+            FCanvasTextItem AmmoItem(
+                FVector2D(38.0f, 216.0f),
+                FText::FromString(AmmoLabel),
+                GEngine->GetSmallFont(),
+                White);
+            AmmoItem.Scale = FVector2D(1.15f, 1.15f);
+            Canvas->DrawItem(AmmoItem);
         }
     }
 
