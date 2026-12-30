@@ -428,7 +428,7 @@ void ABankPrologueDirector::BuildBankInterior()
 {
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
     AddBox(TEXT("RearExitApron"), FVector(10400, 0, -55), FVector(19200, 2800, 100), FLinearColor(0.12f, 0.14f, 0.15f));
-    AddBox(TEXT("RearExitRoadStripe"), FVector(7550, 0, -2), FVector(13500, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
+    AddBox(TEXT("RearExitRoadStripe"), FVector(10400, 0, -2), FVector(19200, 22, 4), FLinearColor(0.77f, 0.68f, 0.38f), false);
     for (int32 X = 1900; X <= 11800; X += 900)
     {
         AddBox(TEXT("ParkingDivider"), FVector(X, 760, -2), FVector(360, 12, 4), FLinearColor(0.78f, 0.78f, 0.72f), false);
@@ -533,7 +533,7 @@ void ABankPrologueDirector::BuildBankInterior()
     }
 
     // Street lamps are kept outside the drivable lane.
-    for (int32 X = 3000; X <= 15000; X += 3000)
+    for (int32 X = 3000; X <= 18000; X += 3000)
     {
         for (int32 Side : {-1, 1})
         {
@@ -568,6 +568,14 @@ void ABankPrologueDirector::BuildBankInterior()
         FLinearColor(0.78f, 0.55f, 0.22f), false);
     AddBox(TEXT("SafehouseGarageMarker"), FVector(16600, 0, 6), FVector(600, 18, 8),
         FLinearColor(0.90f, 0.73f, 0.35f), false);
+
+    UPointLightComponent* SafehouseLight = NewObject<UPointLightComponent>(this, TEXT("SafehouseGarageLight"));
+    SafehouseLight->SetupAttachment(RootComponent);
+    SafehouseLight->SetRelativeLocation(FVector(18000.0f, 0.0f, 500.0f));
+    SafehouseLight->SetIntensity(3200.0f);
+    SafehouseLight->SetAttenuationRadius(1500.0f);
+    SafehouseLight->SetLightColor(FLinearColor(1.0f, 0.78f, 0.52f));
+    SafehouseLight->RegisterComponent();
 
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
