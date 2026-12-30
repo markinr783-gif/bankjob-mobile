@@ -29,6 +29,11 @@ enum class EPrologueBeat : uint8
     MeetAtWorkbench,
     SafehouseDebrief,
     CampaignReady,
+    DriveToDocks,
+    FindDockContact,
+    DockContactDialogue,
+    SearchDockContainer,
+    MissionThreeComplete,
     BradDies,
     Complete
 };
@@ -60,6 +65,9 @@ private:
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> Brad;
+
+    UPROPERTY()
+    TObjectPtr<AHeistCharacter> DockContact;
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> MainGuard;
@@ -102,6 +110,7 @@ private:
     bool bRoadHazardCleared = false;
     bool bSafehouseMissionStarted = false;
     bool bSafehouseArrivalPromptShown = false;
+    bool bDockArrivalPromptShown = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
