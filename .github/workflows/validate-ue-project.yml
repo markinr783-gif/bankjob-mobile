@@ -71,6 +71,7 @@ jobs:
               assert (root / item).is_file(), f"Missing required UE file: {item}"
 
           character = (root / "Source/BadThefAuto/Private/HeistCharacter.cpp").read_text()
+          character_header = (root / "Source/BadThefAuto/Public/HeistCharacter.h").read_text()
           director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
           game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
           touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
@@ -108,6 +109,15 @@ jobs:
                       index = int(token.split("/")[0])
                       assert 1 <= index <= vertex_count, "OBJ face index is out of range"
 
+          assert "virtual float TakeDamage(float DamageAmount" in character_header, "Character must expose Unreal damage handling"
+          assert "float MaxHealth = 100.0f" in character_header and "float Health = 100.0f" in character_header, "Character health values are missing"
+          assert "Health = MaxHealth" in character, "Character health must initialize at BeginPlay"
+          damage_block = character[character.index("float AHeistCharacter::TakeDamage"):character.index("\\nvoid AHeistCharacter::Tick")]
+          assert "Super::TakeDamage" in damage_block and "FMath::Clamp(AcceptedDamage, 0.0f, Health)" in damage_block, "Damage must be clamped to remaining health"
+          assert "Pose == EHeistPose::Down" in damage_block and "Pose == EHeistPose::Bound" in damage_block and "Pose == EHeistPose::Grappled" in damage_block, "Incapacitated characters must ignore further damage"
+          assert "Health <= 0.0f" in damage_block and "SetDowned(true)" in damage_block, "Lethal damage must incapacitate the character"
+          down_block = character[character.index("void AHeistCharacter::SetDowned"):character.index("\\nvoid AHeistCharacter::SetBound")]
+          assert "StopMovementImmediately()" in down_block and "DisableMovement()" in down_block, "Downing must stop character movement"
           assert "CharacterMovementComponent.h" in character and "GetCharacterMovement()" in character
           assert "AddMovementInput" in character
           companion_tick = character[character.index("void AHeistCharacter::Tick"):character.index("\\nvoid AHeistCharacter::SetRole")]
