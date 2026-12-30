@@ -110,6 +110,11 @@ jobs:
 
           assert "CharacterMovementComponent.h" in character and "GetCharacterMovement()" in character
           assert "AddMovementInput" in character
+          companion_tick = character[character.index("void AHeistCharacter::Tick"):character.index("\\nvoid AHeistCharacter::SetRole")]
+          assert "IsPlayerControlled() || !FollowTarget" in companion_tick, "Companion follow must ignore player-controlled characters and missing targets"
+          assert "EHeistPose::Down" in companion_tick and "EHeistPose::Bound" in companion_tick and "EHeistPose::Grappled" in companion_tick, "Incapacitated companions must not follow"
+          assert "IsActorHiddenInGame()" in companion_tick and "IsActorBeingDestroyed()" in companion_tick, "Companions must reject hidden or destroyed targets"
+          assert "Distance <= 260.0f" in companion_tick and "StopMovementImmediately()" in companion_tick, "Companions must stop cleanly when regrouped"
           assert "BasicShapeMaterial.BasicShapeMaterial" in character and "UMaterialInstanceDynamic::Create" in character, "Character colour material setup missing"
           assert "CylinderAsset" in character and "bUseCylinder" in character, "Rounded character limb meshes missing"
           assert "FVector(0.0f, 0.0f, -92.0f)" in character, "Character capsule pivot correction missing"
