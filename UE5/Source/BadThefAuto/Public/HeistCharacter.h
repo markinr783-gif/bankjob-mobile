@@ -54,6 +54,8 @@ public:
     EHeistRole GetRole() const { return Role; }
     void SetPose(EHeistPose NewPose);
     EHeistPose GetPose() const { return Pose; }
+    float GetHealth() const { return Health; }
+    float GetMaxHealth() const { return MaxHealth; }
     void SetFollowTarget(AHeistCharacter* NewTarget);
     void SetDowned(bool bIsDown);
     void SetBound(bool bIsBound);
