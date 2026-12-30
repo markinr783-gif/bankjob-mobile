@@ -445,6 +445,17 @@ FString ABankPrologueDirector::GetWaypointStatus() const
             FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
     }
 
+    if (Beat == EPrologueBeat::NorthlineReconComplete)
+    {
+        if (!PlayerPawn) return TEXT("ВЫБЕРИ ПУТЬ ПРОНИКНОВЕНИЯ");
+        const FVector GateRoute(11600.0f, 4300.0f, 87.0f);
+        const FVector FenceRoute(9000.0f, 5000.0f, 87.0f);
+        const float GateDistance = FVector::Dist2D(PlayerPawn->GetActorLocation(), GateRoute);
+        const float FenceDistance = FVector::Dist2D(PlayerPawn->GetActorLocation(), FenceRoute);
+        return FString::Printf(TEXT("ВЫБОР: ВОРОТА %.0f м | ПРОЛОМ %.0f м"),
+            GateDistance / 100.0f, FenceDistance / 100.0f);
+    }
+
     if (Beat == EPrologueBeat::NorthlineRecon)
     {
         const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
@@ -456,6 +467,12 @@ FString ABankPrologueDirector::GetWaypointStatus() const
         return FString::Printf(TEXT("ДО УКРЫТИЯ: %.0f м"),
             FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
     }
+
+    if (Beat == EPrologueBeat::NorthlineGateRoute)
+        return TEXT("МАРШРУТ: ПОДОЙДИ К БОКОВЫМ ВОРОТАМ NORTHLINE");
+
+    if (Beat == EPrologueBeat::NorthlineFenceRoute)
+        return TEXT("МАРШРУТ: ПРОЙДИ ЧЕРЕЗ ПРОЛОМ В ОГРАЖДЕНИИ");
 
     if (Beat == EPrologueBeat::ReturnToSafehouse)
     {
