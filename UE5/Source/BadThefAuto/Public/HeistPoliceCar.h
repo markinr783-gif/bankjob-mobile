@@ -22,6 +22,7 @@ public:
 
     void Activate(AHeistVanPawn* Target);
     void Deactivate();
+    void SetPursuitOffset(float BackDistanceCm, float SideOffsetCm);
 
 private:
     UPROPERTY(VisibleAnywhere, Category="Police")
@@ -53,6 +54,8 @@ private:
 
     bool bActive = false;
     float SirenPhase = 0.0f;
+    float PursuitBackDistanceCm = 660.0f;
+    float PursuitSideOffsetCm = 100.0f;
 
     UStaticMeshComponent* AddPart(
         const TCHAR* Name,
