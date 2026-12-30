@@ -566,8 +566,41 @@ void AHeistCharacter::Interact()
 }
 void AHeistCharacter::FireAction()
 {
-    if (ABadThefAutoGameMode* GM = GetWorld() ? Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
-        if (ABankPrologueDirector* Director = GM->GetDirector()) Director->HandleFire(this);
+    if (!GetWorld() || Health <= 0.0f ||
+        Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
+    {
+        return;
+    }
+
+    // Preserve the scripted prologue beat, then resolve a real hitscan impact.
+    if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+    {
+        if (ABankPrologueDirector* Director = GM->GetDirector())
+        {
+            Director->HandleFire(this);
+        }
+    }
+
+    if (!FollowCamera)
+    {
+        return;
+    }
+
+    const FVector TraceStart = FollowCamera->GetComponentLocation();
+    const FVector TraceEnd = TraceStart + FollowCamera->GetForwardVector() * 4500.0f;
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(HeistWeaponTrace), true, this);
+    QueryParams.AddIgnoredActor(this);
+
+    FHitResult Hit;
+    if (GetWorld()->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, QueryParams))
+    {
+        AHeistCharacter* HitCharacter = Cast<AHeistCharacter>(Hit.GetActor());
+        if (HitCharacter && HitCharacter != this && HitCharacter->GetRole() == EHeistRole::SecurityGuard)
+        {
+            FPointDamageEvent DamageEvent(34.0f, Hit, FollowCamera->GetForwardVector(), nullptr);
+            HitCharacter->TakeDamage(34.0f, DamageEvent, GetController(), this);
+        }
+    }
 }
 void AHeistCharacter::SwitchHero()
 {
