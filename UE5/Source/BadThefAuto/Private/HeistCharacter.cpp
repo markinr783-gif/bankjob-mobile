@@ -63,6 +63,9 @@ void AHeistCharacter::BeginPlay()
     Super::BeginPlay();
     MaxHealth = FMath::Max(1.0f, MaxHealth);
     Health = MaxHealth;
+    MagazineCapacity = FMath::Max(1, MagazineCapacity);
+    AmmoInMagazine = MagazineCapacity;
+    ReserveAmmo = FMath::Max(0, StartingReserveAmmo);
 }
 
 float AHeistCharacter::TakeDamage(
@@ -566,11 +569,13 @@ void AHeistCharacter::Interact()
 }
 void AHeistCharacter::FireAction()
 {
-    if (!GetWorld() || Health <= 0.0f ||
+    if (!GetWorld() || Health <= 0.0f || AmmoInMagazine <= 0 ||
         Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
     {
         return;
     }
+
+    --AmmoInMagazine;
 
     // Preserve the scripted prologue beat, then resolve a real hitscan impact.
     if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
@@ -602,6 +607,20 @@ void AHeistCharacter::FireAction()
         }
     }
 }
+void AHeistCharacter::ReloadAction()
+{
+    if (Health <= 0.0f || AmmoInMagazine >= MagazineCapacity || ReserveAmmo <= 0 ||
+        Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
+    {
+        return;
+    }
+
+    const int32 NeededAmmo = MagazineCapacity - AmmoInMagazine;
+    const int32 ReloadedAmmo = FMath::Min(NeededAmmo, ReserveAmmo);
+    AmmoInMagazine += ReloadedAmmo;
+    ReserveAmmo -= ReloadedAmmo;
+}
+
 void AHeistCharacter::SwitchHero()
 {
     if (ABadThefAutoGameMode* GM = GetWorld() ? Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()) : nullptr)
@@ -619,5 +638,6 @@ void AHeistCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComp
     PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AHeistCharacter::StopSprint);
     PlayerInputComponent->BindAction(TEXT("Interact"), IE_Pressed, this, &AHeistCharacter::Interact);
     PlayerInputComponent->BindAction(TEXT("Fire"), IE_Pressed, this, &AHeistCharacter::FireAction);
+    PlayerInputComponent->BindAction(TEXT("Reload"), IE_Pressed, this, &AHeistCharacter::ReloadAction);
     PlayerInputComponent->BindAction(TEXT("SwitchHero"), IE_Pressed, this, &AHeistCharacter::SwitchHero);
 }
