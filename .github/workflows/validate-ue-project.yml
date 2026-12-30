@@ -171,6 +171,13 @@ jobs:
           finish_block = director[director.rfind("void ABankPrologueDirector::FinishBradBeat"): ]
           assert "Brad->SetDowned(true)" in finish_block and "Brad->SetActorLocation(Van->GetActorLocation()" not in finish_block, "Brad must remain at the rear exit instead of teleporting to the safehouse"
           assert "Брэд не вернулся с места ограбления." in finish_block, "Safehouse ending must preserve the story outcome for Brad"
+          assert "MeetAtWorkbench" in director_header and "SafehouseDebrief" in director_header, "Safehouse follow-up story beats are missing"
+          assert "SafehouseWorkbenchTop" in director and "SafehouseMissionBoard" in director and "SafehouseWorkbenchMarker" in director, "Safehouse planning area geometry is missing"
+          assert "EPrologueBeat::MeetAtWorkbench" in director and "EPrologueBeat::SafehouseDebrief" in director, "Safehouse story transition is missing"
+          assert "FVector WorkbenchTarget(18280.0f, 0.0f, 87.0f)" in director and "IsNear(InteractingCharacter, WorkbenchTarget, 440.0f)" in director, "Workbench interaction range is missing"
+          assert "Companion && !IsNear(Companion, WorkbenchTarget, 700.0f)" in director, "Both crew members must regroup before the debrief"
+          assert "ДО ВЕРСТАКА: %.0f м" in director and "GetWaypointStatus" in hud, "Workbench waypoint must be shown in HUD"
+          assert "BeatTimer = 5.5f" in director and "Сначала выясним, кто сообщил полиции наш маршрут" in director, "Safehouse dialogue beat is missing"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
