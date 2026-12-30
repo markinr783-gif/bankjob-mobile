@@ -90,7 +90,13 @@ float AHeistCharacter::TakeDamage(
     Health = FMath::Max(0.0f, Health - AppliedDamage);
     if (Health <= 0.0f)
     {
+        HitReactRemaining = 0.0f;
         SetDowned(true);
+    }
+    else
+    {
+        HitReactRemaining = 0.28f;
+        SetPose(EHeistPose::HitReact);
     }
     return AppliedDamage;
 }
@@ -98,6 +104,15 @@ float AHeistCharacter::TakeDamage(
 void AHeistCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+
+    if (HitReactRemaining > 0.0f)
+    {
+        HitReactRemaining = FMath::Max(0.0f, HitReactRemaining - DeltaSeconds);
+        if (HitReactRemaining <= 0.0f && Pose == EHeistPose::HitReact)
+        {
+            SetPose(EHeistPose::Neutral);
+        }
+    }
 
     if (IsPlayerControlled() || !FollowTarget)
     {
@@ -457,6 +472,11 @@ void AHeistCharacter::ApplyPose()
             ArmParts[1]->SetRelativeRotation(FRotator(-35.0f, 0.0f, -10.0f));
             ArmParts[2]->SetRelativeRotation(FRotator(-45.0f, 0.0f, 22.0f));
             ArmParts[3]->SetRelativeRotation(FRotator(-35.0f, 0.0f, 10.0f));
+            break;
+        case EHeistPose::HitReact:
+            ArmParts[0]->SetRelativeRotation(FRotator(-18.0f, 0.0f, -48.0f));
+            ArmParts[2]->SetRelativeRotation(FRotator(-12.0f, 0.0f, 38.0f));
+            if (TorsoPart) TorsoPart->SetRelativeRotation(FRotator(0.0f, 0.0f, -7.0f));
             break;
         case EHeistPose::HandsUp:
             ArmParts[0]->SetRelativeRotation(FRotator(0.0f, 0.0f, -135.0f));
