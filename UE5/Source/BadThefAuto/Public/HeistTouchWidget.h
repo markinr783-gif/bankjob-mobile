@@ -32,6 +32,9 @@ private:
     void OnFireClicked();
 
     UFUNCTION()
+    void OnReloadClicked();
+
+    UFUNCTION()
     void OnSwitchClicked();
 
     UFUNCTION()
