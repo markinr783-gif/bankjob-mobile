@@ -103,6 +103,49 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                     }
                 }
 
+                // A staggered roadworks blockade forces a short left-right steering manoeuvre.
+                if (!bRoadHazardSpawned && DistanceFromBank > 8400.0f)
+                {
+                    AddBox(TEXT("RoadworkBarrierWest"), FVector(9300.0f, -330.0f, 90.0f),
+                        FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
+                    AddBox(TEXT("RoadworkBarrierEast"), FVector(10600.0f, 330.0f, 90.0f),
+                        FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
+
+                    // Reflective panels and warning blocks are visual-only; the barriers do the blocking.
+                    for (int32 Stripe = 0; Stripe < 6; ++Stripe)
+                    {
+                        const float WestY = -650.0f + Stripe * 125.0f;
+                        const float EastY = -40.0f + Stripe * 125.0f;
+                        const FLinearColor StripeColor = (Stripe % 2 == 0)
+                            ? FLinearColor(0.92f, 0.88f, 0.72f)
+                            : FLinearColor(0.18f, 0.20f, 0.22f);
+                        AddBox(TEXT("RoadworkReflectorWest"), FVector(9195.0f, WestY, 92.0f),
+                            FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
+                        AddBox(TEXT("RoadworkReflectorEast"), FVector(10495.0f, EastY, 92.0f),
+                            FVector(16.0f, 90.0f, 140.0f), StripeColor, false);
+                    }
+
+                    AddBox(TEXT("RoadworkWarningWest"), FVector(9000.0f, -850.0f, 120.0f),
+                        FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
+                    AddBox(TEXT("RoadworkWarningEast"), FVector(10300.0f, 850.0f, 120.0f),
+                        FVector(90.0f, 110.0f, 240.0f), FLinearColor(0.95f, 0.48f, 0.07f), false);
+
+                    bRoadHazardSpawned = true;
+                    SetBeat(
+                        EPrologueBeat::PoliceChase,
+                        TEXT("ДОРОГА ПЕРЕКРЫТА — ОБЪЕДЬ РЕМОНТ"),
+                        TEXT("Стройбарьеры перекрывают часть полос. Маневрируй между ними, не сбрасывая скорость."));
+                }
+
+                if (bRoadHazardSpawned && !bRoadHazardCleared && DistanceFromBank > 11400.0f)
+                {
+                    bRoadHazardCleared = true;
+                    SetBeat(
+                        EPrologueBeat::PoliceChase,
+                        TEXT("ПРЕОДОЛЕЙ ПОСЛЕДНИЙ УЧАСТОК"),
+                        TEXT("Ты прошёл ремонтную зону. Удерживай фургон на дороге и уходи от преследования."));
+                }
+
                 if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 12500.0f)
                 {
                     Van->StopVehicle();
