@@ -41,6 +41,8 @@ enum class EPrologueBeat : uint8
     DriveToNorthline,
     NorthlineRecon,
     NorthlineReconComplete,
+    NorthlineGateRoute,
+    NorthlineFenceRoute,
     BradDies,
     Complete
 };
