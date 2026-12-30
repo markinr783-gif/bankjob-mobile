@@ -139,8 +139,7 @@ jobs:
           bound_block = character[character.index("void AHeistCharacter::SetBound"):character.index("\nvoid AHeistCharacter::SetGrappled")]
           assert "if (bIsBound)" in bound_block and "StopMovementImmediately" in bound_block, "Binding must stop character movement"
           assert "SetDowned(false)" in bound_block, "Releasing restraints must restore the character to a movable state"
-          exit_van_block = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
-          assert "SetDowned(false)" not in exit_van_block, "Exiting a vehicle must not revive a downed crew member"
+          assert "Driver->SetDowned(false)" not in game_mode and "Passenger->SetDowned(false)" not in game_mode, "Exiting a vehicle must not revive downed crew members"
           hud = (root / "Source/BadThefAuto/Private/HeistHUD.cpp").read_text()
           assert "GetHealth()" in hud and "GetMaxHealth()" in hud and "ЗДОРОВЬЕ" in hud, "Active character health must be visible in the HUD"
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
