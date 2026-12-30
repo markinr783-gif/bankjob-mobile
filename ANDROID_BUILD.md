@@ -18,7 +18,7 @@ The easiest supported setup is Unreal Editor → **Platforms → SDK Management 
 ## Prepare the game map
 
 1. Open `UE5/BadThefAuto.uproject` in Unreal Engine 5.9 and allow the C++ module to compile.
-2. Run `UE5/Content/Python/CreateBankPrologueMap.py` with **Tools → Execute Python Script**. It creates and saves `/Game/Maps/BankPrologue`, the configured Game Default Map.
+2. Run `UE5/Content/Python/CreateBankPrologueMap.py` with **Tools → Execute Python Script**. It creates and saves `/Game/Maps/BankPrologue`, the configured Game Default Map. The Android build scripts now stop with a clear error if `UE5/Content/Maps/BankPrologue.umap` is missing, preventing an accidental package with no playable start map.
 3. Optional: run `UE5/Content/Python/ImportBankProps.py` to import the separate grouped OBJ bank props into the Content Browser.
 
 ## Build a development APK
