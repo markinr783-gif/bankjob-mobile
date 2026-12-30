@@ -38,6 +38,9 @@ enum class EPrologueBeat : uint8
     AnalyzePhone,
     PhoneAnalysisDialogue,
     MissionFourReady,
+    DriveToNorthline,
+    NorthlineRecon,
+    NorthlineReconComplete,
     BradDies,
     Complete
 };
@@ -122,6 +125,7 @@ private:
     bool bSafehouseArrivalPromptShown = false;
     bool bDockArrivalPromptShown = false;
     bool bReturnArrivalPromptShown = false;
+    bool bNorthlineArrivalPromptShown = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
