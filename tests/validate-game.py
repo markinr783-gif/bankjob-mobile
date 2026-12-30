@@ -63,6 +63,8 @@ require("function choosePoliceHeading(" in js and "const offsets=[0,-.58,.58,-1.
         "Police probes alternate steering angles to route around obstacles")
 require('src="bankprops-data.js"' in html and "function addBankPropModels()" in js,
         "Original low-poly bank geometry is loaded into the WebGL scene")
+require("raw.split(/\\\\r?\\\\n/)" in js and "line.split(/\\\\s+/)" in js,
+        "OBJ parser splits source geometry into valid records")
 require("ATMBody" in js and "TellerCounterBody" in js and "VaultDoorSteelDisk" not in js,
         "Imported 3D props include teller counters, ATMs, benches and bank fixtures")
 require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
