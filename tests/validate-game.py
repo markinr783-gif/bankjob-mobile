@@ -61,6 +61,8 @@ require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in
         "Police pursuit checks solid street obstacles and slides along blocked axes")
 require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
         "Pursuit pressure and getaway completion conditions exist")
+require("function exitVan(){if(!state.driving)return;if(state.stage===8)" in js,
+        "Player cannot pause the active police chase by leaving the getaway van")
 require("if(!blockedVehicle(nx,v.z))" in js and "if(!blockedVehicle(v.x,nz))" in js,
         "Getaway van movement resolves collisions on both axes")
 require("Два игровых героя" in readme and "Брэд — сюжетный NPC" in readme,
