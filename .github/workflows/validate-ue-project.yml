@@ -78,7 +78,7 @@ jobs:
           assert "FPointDamageEvent DamageEvent(34.0f" in character and "HitCharacter->TakeDamage(34.0f" in character, "Weapon hits must apply character damage"
           assert "Health <= 0.0f" in character and "Pose == EHeistPose::Bound" in character, "Downed characters must not fire"
           assert "AmmoInMagazine <= 0" in character and "--AmmoInMagazine" in character, "Firing must consume magazine ammunition"
-          assert "EHeistPose::HitReact" in character_header and "HitReactRemaining = 0.28f" in character, "Non-lethal hits must trigger a timed visual reaction"
+          assert "HitReact," in character_header and "HitReactRemaining = 0.28f" in character, "Non-lethal hits must trigger a timed visual reaction"
           assert "HitReactRemaining <= 0.0f && Pose == EHeistPose::HitReact" in character, "Hit reaction timeout must not overwrite downed or scripted poses"
           assert "void AHeistCharacter::ReloadAction()" in character and "FMath::Min(NeededAmmo, ReserveAmmo)" in character, "Reload must transfer only available reserve ammunition"
           assert "GetAmmoInMagazine" in character_header and "GetReserveAmmo" in character_header, "Ammo accessors are missing"
