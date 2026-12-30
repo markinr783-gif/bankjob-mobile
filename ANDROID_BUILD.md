@@ -1,16 +1,35 @@
-# Bad Thef Auto Android APK
+# BAD THEFT AUTO — Native Android build (Unreal Engine 5.9)
 
-The Android app is a fullscreen WebView shell around the current mobile browser game.
+The Android target is built by **Unreal Engine**, not by Android WebView or a Gradle wrapper. The old browser/WebView APK pipeline has been retired.
 
-## Build
-GitHub Actions workflow: **Build Bad Thef Auto APK**.
+## Required toolchain
 
-Every push to `main` packages the current root `index.html` as an Android asset and builds:
-`app/build/outputs/apk/debug/app-debug.apk`.
+Use the versions listed in the [official Unreal Engine 5.9 Android requirements](https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes?application_version=5.9):
 
-The APK is uploaded as the workflow artifact **Bad-Thef-Auto-APK**.
+- Unreal Engine 5.9 with Android platform support.
+- Android SDK 36 (recommended by UE 5.9; SDK 34 is the minimum for compiling UE).
+- Android NDK r27c.
+- Android Build-tools 36.0.0.
+- OpenJDK 21.
+- ARM64 target; this project disables ARMv7.
 
-## Install
-Download `Bad-Thef-Auto-debug.apk` from the successful Actions run, install it on Android, and allow installation from the browser/files app if Android asks.
+The easiest supported setup is Unreal Editor → **Platforms → SDK Management → Android → Install SDK** (Turnkey). Confirm that Android SDK settings are valid in Project Settings before packaging.
 
-This is a debug APK, not a Play Store-signed release. The game itself remains a WebGL browser prototype running inside Android WebView.
+## Prepare the game map
+
+1. Open `UE5/BadThefAuto.uproject` in Unreal Engine 5.9 and allow the C++ module to compile.
+2. Run `UE5/Content/Python/CreateBankPrologueMap.py` with **Tools → Execute Python Script**. It creates and saves `/Game/Maps/BankPrologue`, the configured Game Default Map.
+3. Optional: run `UE5/Content/Python/ImportBankProps.py` to import the separate grouped OBJ bank props into the Content Browser.
+
+## Build a development APK
+
+- Windows: run `UE5/Scripts/BuildAndroid.bat`.
+- Linux: run `UE5/Scripts/BuildAndroid.sh`.
+
+If the engine is not in its standard install location, set `UE_5_9_ROOT` to the Unreal Engine 5.9 installation directory. The scripts call Unreal Automation Tool (BuildCookRun), compile and cook the project, stage Android assets, and archive an ASTC Android build under `UE5/Build/Android`.
+
+This is a **Development** build for device testing. A Play Store release additionally needs Android signing/keystore configuration and a Shipping build. Never commit signing keys or passwords to the repository.
+
+## CI status
+
+GitHub Actions validates Unreal source/configuration, checks the OBJ source kit and packages the Unreal project source archive. GitHub-hosted runners do not have this project's licensed Unreal Engine installation, so CI does not claim to compile Unreal C++ or generate an APK. A successful source-validation run is not a substitute for opening the project in UE 5.9 and testing it on an Android device.
