@@ -109,10 +109,16 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
 
                     if (!bRoadHazardSpawned && DistanceFromBank > 8400.0f)
                     {
-                        AddBox(TEXT("RoadworkBarrierWest"), FVector(9300.0f, -330.0f, 90.0f),
-                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
-                        AddBox(TEXT("RoadworkBarrierEast"), FVector(10600.0f, 330.0f, 90.0f),
-                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f));
+                        if (UStaticMeshComponent* BarrierWest = AddBox(TEXT("RoadworkBarrierWest"), FVector(9300.0f, -330.0f, 90.0f),
+                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f)))
+                        {
+                            ChaseBlockingBarriers.Add(BarrierWest);
+                        }
+                        if (UStaticMeshComponent* BarrierEast = AddBox(TEXT("RoadworkBarrierEast"), FVector(10600.0f, 330.0f, 90.0f),
+                            FVector(180.0f, 760.0f, 180.0f), FLinearColor(0.92f, 0.34f, 0.055f)))
+                        {
+                            ChaseBlockingBarriers.Add(BarrierEast);
+                        }
 
                         for (int32 Stripe = 0; Stripe < 6; ++Stripe)
                         {
@@ -641,13 +647,24 @@ void ABankPrologueDirector::BuildBankInterior()
         AddBox(TEXT("ParkingDivider"), FVector(X, 760, -2), FVector(360, 12, 4), FLinearColor(0.78f, 0.78f, 0.72f), false);
     }
 
-    // Expanded getaway avenue: curbs, lane markings and a visible city junction.
+    // Expanded getaway avenue: keep a curb opening where the dock access road branches north.
     for (int32 Side : {-1, 1})
     {
         AddBox(TEXT("AvenueSidewalk"), FVector(10400, Side * 1490, -2), FVector(19200, 220, 30),
             FLinearColor(0.36f, 0.37f, 0.36f), false);
-        AddBox(TEXT("AvenueCurb"), FVector(10400, Side * 1360, 18), FVector(19200, 42, 44),
-            FLinearColor(0.56f, 0.55f, 0.51f), false);
+        if (Side < 0)
+        {
+            AddBox(TEXT("AvenueCurb"), FVector(10400, -1360, 18), FVector(19200, 42, 44),
+                FLinearColor(0.56f, 0.55f, 0.51f));
+        }
+        else
+        {
+            // Two curb sections leave a 2600 cm-wide opening aligned with the dock junction.
+            AddBox(TEXT("AvenueCurbNorthWest"), FVector(4200, 1360, 18), FVector(6800, 42, 44),
+                FLinearColor(0.56f, 0.55f, 0.51f));
+            AddBox(TEXT("AvenueCurbNorthEast"), FVector(15100, 1360, 18), FVector(9800, 42, 44),
+                FLinearColor(0.56f, 0.55f, 0.51f));
+        }
     }
     for (int32 X = 1900; X <= 18900; X += 850)
     {
@@ -1025,6 +1042,17 @@ void ABankPrologueDirector::FinishBradBeat()
 {
     if (PoliceCar) PoliceCar->Deactivate();
     if (BackupPoliceCar) BackupPoliceCar->Deactivate();
+
+    // Roadwork blockers are temporary chase gameplay and must not obstruct later free driving.
+    for (UStaticMeshComponent* Barrier : ChaseBlockingBarriers)
+    {
+        if (Barrier)
+        {
+            Barrier->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Barrier->SetVisibility(false, true);
+        }
+    }
+    ChaseBlockingBarriers.Reset();
     // Brad remains at the rear exit where the crew last saw him; do not teleport him to the safehouse.
     if (Brad)
     {
