@@ -213,6 +213,8 @@ jobs:
           assert "NorthlineTruckBody" in director and "NorthlineLookoutWall" in director, "Northline surveillance scene geometry is missing"
           assert "BeatTimer = 9.0f" in director and "Dist2D(PlayerPawn->GetActorLocation(), Lookout) > 280.0f" in director, "Stakeout must require remaining in cover for its full duration"
           assert "NorthlineGateRoute" in director_header and "NorthlineFenceRoute" in director_header, "Northline route choice branches are missing"
+          assert "ВЫБОР: ВОРОТА %.0f м | ПРОЛОМ %.0f м" in director, "Northline route selection must expose both route distances"
+          assert "МАРШРУТ: ПОДОЙДИ К БОКОВЫМ ВОРОТАМ NORTHLINE" in director and "МАРШРУТ: ПРОЙДИ ЧЕРЕЗ ПРОЛОМ В ОГРАЖДЕНИИ" in director, "Chosen route must show its own navigation objective"
           assert "NorthlineSideGateMarker" in director and "NorthlineFenceGapMarker" in director, "Northline entry route markers are missing"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
