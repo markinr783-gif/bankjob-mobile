@@ -130,6 +130,7 @@ jobs:
           assert "ParkedCarBody" in director and "ParkedCarWheel" in director, "Parked vehicle meshes are missing from the avenue"
           assert "CityCrosswalkStripe" in director and "CityCrossStreet" in director, "City junction and crosswalk geometry are missing"
           assert "CityBuildingMass" in director and "StreetLampPole" in director, "Exterior city blocks and street lamps are missing"
+          assert "SafeDelta = FMath::Clamp(DeltaSeconds, 0.0f, 0.05f)" in van and "Super::Tick(SafeDelta)" in van, "Van movement must clamp frame spikes"
           assert "AddActorWorldOffset" in van and "GetSpeedKmh" in van_header and 'SetCollisionProfileName(TEXT("BlockAll"))' in van
           assert "ReverseMaxSpeed = 820.0f" in van, "Reverse speed must be limited for mobile control"
           assert "bChangingDirection" in van and "bBrake ? 6.5f" in van, "Braking and direction changes need responsive deceleration"
