@@ -163,6 +163,11 @@ jobs:
           assert "SafehouseGarageLight" in director and "SetAttenuationRadius(1500.0f)" in director, "Safehouse garage lighting is missing"
           assert "SafehouseDistance < 620.0f" in director and "VehicleSpeedKmh <= 12.0f" in director, "Safehouse mission must require arriving and slowing down"
           assert "ПРОЛОГ ЗАВЕРШЁН — ФУРГОН СПРЯТАН" in director, "Prologue completion must follow safehouse arrival"
+          hud = (root / "Source/BadThefAuto/Private/HeistHUD.cpp").read_text()
+          assert "BAD THEF AUTO / КАМПАНИЯ" in hud, "HUD title must not remain in prologue after the next mission starts"
+          finish_block = director[director.rfind("void ABankPrologueDirector::FinishBradBeat"): ]
+          assert "Brad->SetDowned(true)" in finish_block and "Brad->SetActorLocation(Van->GetActorLocation()" not in finish_block, "Brad must remain at the rear exit instead of teleporting to the safehouse"
+          assert "Брэд не вернулся с места ограбления." in finish_block, "Safehouse ending must preserve the story outcome for Brad"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
           assert "ТОРМОЗ" in touch and "OnBrakeClicked" in touch
           assert "OnInteractClicked" in touch and "OnFireClicked" in touch
