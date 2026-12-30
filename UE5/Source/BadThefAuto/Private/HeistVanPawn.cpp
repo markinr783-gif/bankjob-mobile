@@ -128,7 +128,9 @@ UStaticMeshComponent* AHeistVanPawn::AddVehiclePart(
 
 void AHeistVanPawn::Tick(float DeltaSeconds)
 {
-    Super::Tick(DeltaSeconds);
+    // Clamp frame spikes so touch input cannot move the van through collision geometry.
+    const float SafeDelta = FMath::Clamp(DeltaSeconds, 0.0f, 0.05f);
+    Super::Tick(SafeDelta);
 
     // Keep reverse controllable on touch screens; boost only affects forward travel.
     const float ForwardMaxSpeed = bBoost ? 2450.0f : 1760.0f;
@@ -145,7 +147,7 @@ void AHeistVanPawn::Tick(float DeltaSeconds)
         : (bChangingDirection ? 4.5f
             : (FMath::IsNearlyZero(ThrottleInput) ? 1.45f : 2.6f));
 
-    SpeedCmPerSecond = FMath::FInterpTo(SpeedCmPerSecond, DesiredSpeed, DeltaSeconds, InterpSpeed);
+    SpeedCmPerSecond = FMath::FInterpTo(SpeedCmPerSecond, DesiredSpeed, SafeDelta, InterpSpeed);
 
     const float SpeedLimit = SpeedCmPerSecond < 0.0f ? ReverseMaxSpeed : ForwardMaxSpeed;
     const float SpeedRatio = FMath::Clamp(FMath::Abs(SpeedCmPerSecond) / SpeedLimit, 0.16f, 1.0f);
