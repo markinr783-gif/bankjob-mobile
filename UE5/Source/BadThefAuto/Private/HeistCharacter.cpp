@@ -61,6 +61,35 @@ AHeistCharacter::AHeistCharacter()
 void AHeistCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    MaxHealth = FMath::Max(1.0f, MaxHealth);
+    Health = MaxHealth;
+}
+
+float AHeistCharacter::TakeDamage(
+    float DamageAmount,
+    FDamageEvent const& DamageEvent,
+    AController* EventInstigator,
+    AActor* DamageCauser)
+{
+    if (DamageAmount <= 0.0f || Health <= 0.0f ||
+        Pose == EHeistPose::Down || Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
+    {
+        return 0.0f;
+    }
+
+    const float AcceptedDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+    const float AppliedDamage = FMath::Clamp(AcceptedDamage, 0.0f, Health);
+    if (AppliedDamage <= 0.0f)
+    {
+        return 0.0f;
+    }
+
+    Health = FMath::Max(0.0f, Health - AppliedDamage);
+    if (Health <= 0.0f)
+    {
+        SetDowned(true);
+    }
+    return AppliedDamage;
 }
 
 void AHeistCharacter::Tick(float DeltaSeconds)
@@ -122,6 +151,8 @@ void AHeistCharacter::SetDowned(bool bIsDown)
     SetPose(bIsDown ? EHeistPose::Down : EHeistPose::Neutral);
     if (bIsDown)
     {
+        bSprinting = false;
+        GetCharacterMovement()->StopMovementImmediately();
         GetCharacterMovement()->DisableMovement();
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     }
