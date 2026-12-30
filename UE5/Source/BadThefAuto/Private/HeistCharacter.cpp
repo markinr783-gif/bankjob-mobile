@@ -158,6 +158,11 @@ void AHeistCharacter::SetDowned(bool bIsDown)
     }
     else
     {
+        // Explicit revival restores health; ordinary unbinding preserves remaining health.
+        if (Health <= 0.0f)
+        {
+            Health = MaxHealth;
+        }
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
         GetCapsuleComponent()->SetCollisionProfileName(TEXT("Pawn"));
         GetCharacterMovement()->SetMovementMode(MOVE_Walking);
