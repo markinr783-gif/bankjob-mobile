@@ -234,6 +234,39 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         return;
     }
 
+    if (Beat == EPrologueBeat::ReturnToSafehouse)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                const FVector SafehouseLocation(18000.0f, 0.0f, 87.0f);
+                const float SafehouseDistance = FVector::Dist2D(Van->GetActorLocation(), SafehouseLocation);
+                const float VehicleSpeedKmh = FMath::Abs(Van->GetSpeedKmh());
+
+                if (SafehouseDistance < 1900.0f && !bReturnArrivalPromptShown)
+                {
+                    bReturnArrivalPromptShown = true;
+                    SetBeat(
+                        EPrologueBeat::ReturnToSafehouse,
+                        TEXT("ГАРАЖ ВПЕРЕДИ — ВОЗВРАЩАЙСЯ К ВЕРСТАКУ"),
+                        TEXT("Заедь в гараж и останови фургон. Нужно прослушать найденную запись."));
+                }
+
+                if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 12.0f)
+                {
+                    Van->StopVehicle();
+                    GM->ExitVan();
+                    SetBeat(
+                        EPrologueBeat::AnalyzePhone,
+                        TEXT("ИЗУЧИ ЗАПИСЬ НА НОУТБУКЕ"),
+                        TEXT("Подойди к ноутбуку на верстаке. Майкл и Тревор должны разобрать запись с телефона."));
+                }
+            }
+        }
+        return;
+    }
+
     if (BeatTimer <= 0.0f) return;
     BeatTimer -= DeltaSeconds;
     if (BeatTimer > 0.0f) return;
@@ -284,6 +317,20 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                 TEXT("Курьер оставил телефон в ящике рядом с синим контейнером. Найди его и нажми E."));
             break;
 
+        case EPrologueBeat::MissionThreeComplete:
+            SetBeat(
+                EPrologueBeat::ReturnToSafehouse,
+                TEXT("ВОЗВРАЩАЙСЯ В ГАРАЖ — ПРОСЛУШАЙ ЗАПИСЬ"),
+                TEXT("Телефон найден. Вернись к гаражу, чтобы разобрать запись и установить, кто передавал информацию полиции."));
+            break;
+
+        case EPrologueBeat::PhoneAnalysisDialogue:
+            SetBeat(
+                EPrologueBeat::MissionFourReady,
+                TEXT("НОВАЯ ЗАЦЕПКА — НАЙТИ АВТОПАРК NORTHLINE"),
+                TEXT("На записи упоминается грузовой автопарк Northline. Команда должна выяснить, кто из его сотрудников связан с утечкой."));
+            break;
+
         default:
             break;
     }
@@ -330,6 +377,23 @@ FString ABankPrologueDirector::GetWaypointStatus() const
         const FVector Target(9500.0f, 3400.0f, 87.0f);
         return FString::Printf(TEXT("ДО ПРИЧАЛА: %.0f м"),
             FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::ReturnToSafehouse)
+    {
+        const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+        if (!Van) return TEXT("МАРШРУТ ДО ГАРАЖА");
+        const FVector Target(18000.0f, 0.0f, 87.0f);
+        return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"),
+            FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::AnalyzePhone)
+    {
+        if (!PlayerPawn) return TEXT("МАРШРУТ ДО НОУТБУКА");
+        const FVector Target(18550.0f, -430.0f, 87.0f);
+        return FString::Printf(TEXT("ДО НОУТБУКА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
     }
 
     if (Beat == EPrologueBeat::FindDockContact)
@@ -546,6 +610,47 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             break;
         }
 
+        case EPrologueBeat::ReturnToSafehouse:
+        {
+            if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+            {
+                if (AHeistVanPawn* Van = GM->GetVan())
+                {
+                    if (IsNear(InteractingCharacter, Van->GetActorLocation(), 720.0f))
+                    {
+                        GM->EnterVan(InteractingCharacter);
+                        SetBeat(
+                            EPrologueBeat::ReturnToSafehouse,
+                            TEXT("ВОЗВРАЩАЙСЯ В ГАРАЖ"),
+                            TEXT("Двигайся обратно по подъездной дороге и останови фургон в гараже."));
+                    }
+                    else
+                    {
+                        SetBeat(Beat, Objective, TEXT("Фургон стоит во дворе склада. Подойди к водительской двери и нажми E."));
+                    }
+                }
+            }
+            break;
+        }
+
+        case EPrologueBeat::AnalyzePhone:
+        {
+            const FVector LaptopTarget(18550.0f, -430.0f, 87.0f);
+            if (IsNear(InteractingCharacter, LaptopTarget, 470.0f))
+            {
+                SetBeat(
+                    EPrologueBeat::PhoneAnalysisDialogue,
+                    TEXT("ТРЕВОР: NORTHLINE — ЭТО НЕ СЛУЧАЙНЫЙ ЗВОНОК"),
+                    TEXT("Майкл сверяет время звонка с записью диспетчера. На фоне слышен код ворот грузового автопарка."));
+                BeatTimer = 5.0f;
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Ноутбук стоит на верстаке в дальнем углу гаража. Подойди ближе."));
+            }
+            break;
+        }
+
         case EPrologueBeat::FindDockContact:
             if (DockContact && IsNear(InteractingCharacter, DockContact->GetActorLocation(), 470.0f))
             {
@@ -571,7 +676,9 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                 SetBeat(
                     EPrologueBeat::MissionThreeComplete,
                     TEXT("ДЕЛО №3 ЗАВЕРШЕНО — ЗАПИСЬ НАЙДЕНА"),
-                    TEXT("На телефоне слышен голос человека из окружения полиции. Следующая цель — установить его личность."));
+                    TEXT("Телефон найден. Возвращайся в гараж: там можно прослушать запись и вычислить следующую зацепку."));
+                BeatTimer = 3.5f;
+                bReturnArrivalPromptShown = false;
             }
             else
             {
@@ -820,6 +927,12 @@ void ABankPrologueDirector::BuildBankInterior()
         FVector(10.0f, 230.0f, 14.0f), FLinearColor(0.68f, 0.76f, 0.78f), false);
     AddBox(TEXT("SafehouseWorkbenchMarker"), FVector(18280.0f, 0.0f, 7.0f),
         FVector(90.0f, 520.0f, 8.0f), FLinearColor(0.90f, 0.73f, 0.35f), false);
+    AddBox(TEXT("SafehouseLaptopScreen"), FVector(18550.0f, -130.0f, 174.0f),
+        FVector(12.0f, 150.0f, 92.0f), FLinearColor(0.08f, 0.20f, 0.24f), false);
+    AddBox(TEXT("SafehouseLaptopKeyboard"), FVector(18550.0f, -290.0f, 145.0f),
+        FVector(112.0f, 180.0f, 12.0f), FLinearColor(0.12f, 0.14f, 0.16f), false);
+    AddBox(TEXT("SafehouseLaptopScreenGlow"), FVector(18543.0f, -130.0f, 174.0f),
+        FVector(4.0f, 116.0f, 62.0f), FLinearColor(0.12f, 0.58f, 0.58f), false);
 
     // Dock access branches off the city junction and opens into a small container yard.
     AddBox(TEXT("DockAccessJunction"), FVector(8700.0f, 1250.0f, -3.0f),
