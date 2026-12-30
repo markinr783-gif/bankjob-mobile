@@ -53,6 +53,10 @@ require("setPointerCapture(pointer)" in js and "function bindTap(" in js and "po
         "Tap controls retain pointer capture and cancel cleanly")
 require("function clearInputState()" in js and "document.hidden" in js and "window.addEventListener('blur',clearInputState)" in js,
         "Held controls reset when the app loses focus or is backgrounded")
+require("function blockedVehicle(" in js and "circleHitsBox(x,z,radius,b)" in js,
+        "Getaway van checks solid street obstacles")
+require("if(!blockedVehicle(nx,v.z))" in js and "if(!blockedVehicle(v.x,nz))" in js,
+        "Getaway van movement resolves collisions on both axes")
 require("Два игровых героя" in readme and "Брэд — сюжетный NPC" in readme,
         "README accurately describes the playable cast")
 require(not re.search(r"ОСТАЛОСЬ\s*[:：]", html, re.I),
