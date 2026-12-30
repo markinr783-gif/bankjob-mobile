@@ -47,6 +47,7 @@ public:
     AHeistCharacter();
 
     virtual void Tick(float DeltaSeconds) override;
+    virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     void SetRole(EHeistRole NewRole);
@@ -78,6 +79,12 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category="Character")
     EHeistPose Pose = EHeistPose::Neutral;
+
+    UPROPERTY(EditDefaultsOnly, Category="Combat", meta=(ClampMin="1.0"))
+    float MaxHealth = 100.0f;
+
+    UPROPERTY(VisibleInstanceOnly, Category="Combat")
+    float Health = 100.0f;
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> FollowTarget;
