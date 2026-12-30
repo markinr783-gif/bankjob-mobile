@@ -3,6 +3,8 @@ name: Build Bad Thef Auto APK
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
   schedule:
     - cron: '25 2 * * *'
