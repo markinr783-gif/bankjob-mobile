@@ -166,10 +166,11 @@ void AHeistCharacter::SetFollowTarget(AHeistCharacter* NewTarget)
 
 void AHeistCharacter::SetDowned(bool bIsDown)
 {
+    bSprinting = false;
+    GetCharacterMovement()->MaxWalkSpeed = 360.0f;
     SetPose(bIsDown ? EHeistPose::Down : EHeistPose::Neutral);
     if (bIsDown)
     {
-        bSprinting = false;
         GetCharacterMovement()->StopMovementImmediately();
         GetCharacterMovement()->DisableMovement();
         GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -208,12 +209,15 @@ void AHeistCharacter::SetGrappled(bool bIsGrappled)
     SetPose(bIsGrappled ? EHeistPose::Grappled : EHeistPose::Neutral);
     if (bIsGrappled)
     {
+        bSprinting = false;
+        GetCharacterMovement()->MaxWalkSpeed = 360.0f;
         SetFollowTarget(nullptr);
         GetCharacterMovement()->StopMovementImmediately();
         GetCharacterMovement()->DisableMovement();
     }
     else
     {
+        GetCharacterMovement()->MaxWalkSpeed = 360.0f;
         GetCharacterMovement()->SetMovementMode(MOVE_Walking);
     }
 }
@@ -573,6 +577,12 @@ void AHeistCharacter::LookCamera(float Value) { AddControllerPitchInput(Value); 
 
 void AHeistCharacter::StartSprint()
 {
+    if (Health <= 0.0f || Pose == EHeistPose::Down ||
+        Pose == EHeistPose::Bound || Pose == EHeistPose::Grappled)
+    {
+        return;
+    }
+
     bSprinting = true;
     GetCharacterMovement()->MaxWalkSpeed = 610.0f;
 }
