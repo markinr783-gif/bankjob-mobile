@@ -153,7 +153,6 @@ void ABadThefAutoGameMode::ExitVan()
     Driver->SetActorRotation(FRotator(0.0f, Van->GetActorRotation().Yaw, 0.0f));
     Driver->SetActorHiddenInGame(false);
     Driver->SetActorEnableCollision(true);
-    Driver->SetDowned(false);
     Driver->SetFollowTarget(nullptr);
 
     if (Passenger)
@@ -162,7 +161,6 @@ void ABadThefAutoGameMode::ExitVan()
         Passenger->SetActorRotation(Driver->GetActorRotation());
         Passenger->SetActorHiddenInGame(false);
         Passenger->SetActorEnableCollision(true);
-        Passenger->SetDowned(false);
         Passenger->SetFollowTarget(Driver);
     }
 
