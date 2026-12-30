@@ -165,7 +165,9 @@ jobs:
           assert "ПРОЛОГ ЗАВЕРШЁН — ФУРГОН СПРЯТАН" in director, "Prologue completion must follow safehouse arrival"
           hud = (root / "Source/BadThefAuto/Private/HeistHUD.cpp").read_text()
           assert "BAD THEF AUTO / КАМПАНИЯ" in hud, "HUD title must not remain in prologue after the next mission starts"
-          finish_block = director[director.rfind("void ABankPrologueDirector::FinishBradBeat"): ]
+          assert "GetWaypointStatus" in (root / "Source/BadThefAuto/Public/BankPrologueDirector.h").read_text(), "Director waypoint query must be public"
+          assert "SafehouseLocation(18000.0f" in director and "ДО ГАРАЖА: %.0f м" in director, "Safehouse distance must be available to the HUD"
+          assert "Director->GetWaypointStatus()" in hud and "WaypointStatus.IsEmpty()" in hud, "HUD must display the active safehouse distance"          finish_block = director[director.rfind("void ABankPrologueDirector::FinishBradBeat"): ]
           assert "Brad->SetDowned(true)" in finish_block and "Brad->SetActorLocation(Van->GetActorLocation()" not in finish_block, "Brad must remain at the rear exit instead of teleporting to the safehouse"
           assert "Брэд не вернулся с места ограбления." in finish_block, "Safehouse ending must preserve the story outcome for Brad"
           assert "RedBeaconMaterial" in police_header and "BlueBeaconMaterial" in police_header
