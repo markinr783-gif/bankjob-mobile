@@ -34,6 +34,10 @@ enum class EPrologueBeat : uint8
     DockContactDialogue,
     SearchDockContainer,
     MissionThreeComplete,
+    ReturnToSafehouse,
+    AnalyzePhone,
+    PhoneAnalysisDialogue,
+    MissionFourReady,
     BradDies,
     Complete
 };
@@ -117,6 +121,7 @@ private:
     bool bSafehouseMissionStarted = false;
     bool bSafehouseArrivalPromptShown = false;
     bool bDockArrivalPromptShown = false;
+    bool bReturnArrivalPromptShown = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
