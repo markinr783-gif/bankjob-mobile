@@ -54,10 +54,13 @@ require("setPointerCapture(pointer)" in js and "function bindTap(" in js and "po
 require("function clearInputState()" in js and "document.hidden" in js and "window.addEventListener('blur',clearInputState)" in js,
         "Held controls reset when the app loses focus or is backgrounded")
 require("function blockedVehicle(" in js and "circleHitsBox(x,z,radius,b)" in js,
+        "Getaway van checks solid street obstacles")
+require("if(!blockedVehicle(nx,v.z))" in js and "if(!blockedVehicle(v.x,nz))" in js,
+        "Getaway van movement resolves collisions on both axes")
 require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in js,
         "Police pursuit checks solid street obstacles and slides along blocked axes")
-
-        "Getaway van checks solid street obstacles")
+require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
+        "Pursuit pressure and getaway completion conditions exist")
 require("if(!blockedVehicle(nx,v.z))" in js and "if(!blockedVehicle(v.x,nz))" in js,
         "Getaway van movement resolves collisions on both axes")
 require("Два игровых героя" in readme and "Брэд — сюжетный NPC" in readme,
