@@ -408,6 +408,7 @@ function drawQueuePost(x,z){
   box('queuePostBase'+x+'_'+z,x,.08,z,.42,.14,.42,'#626a6e');
 }
 buildWorld();
+const vaultAssetObjects=[];
 function addBankPropModels(){
   const raw=window.BANK_PROP_OBJ;
   if(typeof raw!=='string'||raw.length<1000)throw new Error('Bank prop geometry asset is missing');
@@ -443,7 +444,11 @@ function addBankPropModels(){
         const length=Math.hypot(nx,ny,nz)||1;nx/=length;ny/=length;nz/=length;
         for(const p of points){const offset=vertices.length/6;vertices.push(p[0],p[1],p[2],nx,ny,nz);indices.push(offset);}
       }
-      if(vertices.length)solids.push({name:'bankAssetVisual_'+name,p:target.slice(),s:[1,1,1],col:colors[group.material]||'#888888',mesh:meshData(vertices,indices),assetVisual:true});
+      if(vertices.length){
+        const part={mesh:meshData(vertices,indices),col:colors[group.material]||'#888888'};
+        if(name.startsWith('VaultDoor')||name.startsWith('VaultBolt')||name.startsWith('VaultWheelSpoke'))vaultAssetObjects.push(part);
+        else solids.push({name:'bankAssetVisual_'+name,p:target.slice(),s:[1,1,1],col:part.col,mesh:part.mesh,assetVisual:true});
+      }
     }
   }
   const teller=['TellerCounterBody','TellerCounterFrontPanel','TellerCounterMarbleTop','TellerCounterBrassReveal'];
@@ -459,6 +464,7 @@ function addBankPropModels(){
   addSet(['PlanterPot','PlanterRim','PlanterLeafA','PlanterLeafB','PlanterLeafC'],[3900,0,35],[8,0,31]);
   addSet(['BankSignBack','BankSignPanel','BankSignTop','BankSignBottom'],[4440,0,120],[0,3.9,33.62]);
   addSet(['CeilingLightFrame','CeilingLightDiffuser','CeilingLightEdge0','CeilingLightEdge1'],[2460,0,0],[0,5.18,24]);
+  addSet(['VaultDoorSteelDisk','VaultDoorInnerPlate','VaultDoorBrassRing','VaultDoorCenterHub','VaultBolt0','VaultBolt1','VaultBolt2','VaultBolt3','VaultBolt4','VaultBolt5','VaultBolt6','VaultBolt7','VaultWheelSpokeA','VaultWheelSpokeB'],[1100,0,132],[0,1.75,32.12]);
   const cashNames=['CashShelf'];
   for(let row=0;row<2;row++)for(let col=0;col<4;col++)for(let stack=0;stack<3;stack++)cashNames.push('CashBundle_'+row+'_'+col+'_'+stack,'CashBand_'+row+'_'+col+'_'+stack);
   addSet(cashNames,[2880,0,22],[0,0,32.2]);
@@ -955,13 +961,17 @@ function drawProneHostage(x,z,yaw){
 function drawVaultDoor(){
  const x=state.vaultOpen?2.45:0;
  const yaw=state.vaultOpen?Math.PI/2:0;
- draw(C,[x,1.75,32.12],[3.8,3.35,.35],'#626c76',yaw);
- draw(C,[x,1.75,31.91],[2.65,2.52,.09],'#7e8991',yaw);
- draw(Y,[x,1.75,31.81],[.22,.95,.22],'#d7ad55',yaw);
- draw(S,[x,1.75,31.78],[.5,.5,.16],'#c1a56f',yaw);
- for(let i=0;i<8;i++){
-  const a=i*Math.PI/4;
-  draw(S,[x+Math.cos(a)*1.25,1.75+Math.sin(a)*1.25,31.78],[.15,.15,.12],'#d5dce0',yaw);
+ if(vaultAssetObjects.length){
+  for(const part of vaultAssetObjects)draw(part.mesh,[x,1.75,32.12],[1,1,1],part.col,yaw);
+ }else{
+  draw(C,[x,1.75,32.12],[3.8,3.35,.35],'#626c76',yaw);
+  draw(C,[x,1.75,31.91],[2.65,2.52,.09],'#7e8991',yaw);
+  draw(Y,[x,1.75,31.81],[.22,.95,.22],'#d7ad55',yaw);
+  draw(S,[x,1.75,31.78],[.5,.5,.16],'#c1a56f',yaw);
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   draw(S,[x+Math.cos(a)*1.25,1.75+Math.sin(a)*1.25,31.78],[.15,.15,.12],'#d5dce0',yaw);
+  }
  }
  if(state.vaultBlastTimer>0){
   const pulse=1.1+(1.0-state.vaultBlastTimer)*1.1;
