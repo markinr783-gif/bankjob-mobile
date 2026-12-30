@@ -110,9 +110,18 @@ void AHeistCharacter::SetDowned(bool bIsDown)
 
 void AHeistCharacter::SetBound(bool bIsBound)
 {
-    SetPose(bIsBound ? EHeistPose::Bound : EHeistPose::Down);
-    GetCharacterMovement()->DisableMovement();
-    GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    if (bIsBound)
+    {
+        SetPose(EHeistPose::Bound);
+        GetCharacterMovement()->StopMovementImmediately();
+        GetCharacterMovement()->DisableMovement();
+        GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        return;
+    }
+
+    // Releasing restraints must restore collision and walking, not leave the NPC
+    // permanently in the Down pose with movement disabled.
+    SetDowned(false);
 }
 
 void AHeistCharacter::SetGrappled(bool bIsGrappled)
