@@ -82,7 +82,9 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
+          cp bankprops-data.js app/src/main/assets/bankprops-data.js
           test -s app/src/main/assets/index.html
+          test -s app/src/main/assets/bankprops-data.js
 
       - name: Build debug APK
         run: gradle --no-daemon clean :app:assembleDebug --stacktrace
