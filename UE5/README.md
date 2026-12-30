@@ -1,29 +1,29 @@
-# Bad Thef Auto — Unreal Engine 5.9
+# BAD THEFT AUTO — Unreal Engine 5.9
 
-This folder contains the **native Unreal Engine C++ project**. It is separate from the browser/WebView prototype in the repository root.
+This folder is the **main native game project**. It is not a WebView wrapper and does not embed the browser prototype.
 
-## Native UE foundation
+## Native gameplay foundation
 
-- UE 5.9 C++ project and game/editor targets.
-- Third-person ACharacter pawn with spring-arm camera and CharacterMovement collision.
-- Michael and Trevor are the only possessable characters; Q switches between them.
-- Collision-enabled bank shell, walls, teller counters, furniture, service door and vault blockout.
-- Prologue director for Brad's hostage threat, Trevor knocking, Michael calming staff, the guard opening the service door, Trevor knocking the guard down, Michael binding him, vault, cash, Trevor rescuing Michael, Brad's rear exit, chase and Brad's ending.
-- Basic HUD objective text and active hero/speed display.
-- Arcade-style controllable getaway van with an independent unscaled BoxComponent collision root, swept movement, follow camera, gas/steering, boost and brake.
-- Police pursuit car with a separate collision root and flashing red/blue beacons following the van during the escape.
-- Police pursuit car with red/blue flashing beacons that follows the van during the escape.
-- Default virtual joystick configuration for Android testing.
+- UE 5.9 C++ project with game/editor targets.
+- Third-person ACharacter pawn with CharacterMovement and spring-arm camera.
+- Michael and Trevor are the only playable/possessable characters; Q switches between them. Brad is a story NPC.
+- Runtime bank blockout with collision-enabled walls, teller counters, furniture, service door and vault.
+- Prologue director for the hostage threat, Trevor's door knock, Michael calming staff, the guard encounter, vault/cash interaction, rescue beat, rear exit, getaway and police chase.
+- Objective HUD and active hero/speed display.
+- Mobile touch buttons and Android virtual joystick configuration.
+- Arcade-style getaway van with a swept collision root and a following police vehicle with flashing beacons.
+- Separate OBJ/MTL bank prop source kit with 128 grouped low-poly objects.
 
-The bank environment is still a gameplay blockout, but a separate OBJ source kit now contains 128 grouped low-poly prop meshes (teller counter, ATM, vault door, bench, queue posts, ceiling light, cash shelf, staff door, planter and sign) with an MTL material library. Character visuals are procedural primitive blockouts with separate clothing details; final skeletal meshes, proper Animation Blueprints, sound, realistic vehicle physics and a saved UMAP still need production work. The getaway van and police pursuer are arcade-style gameplay blockouts, not simulation-grade vehicles. The native project has passed static source/asset checks, but has not yet been compiled or run inside Unreal Editor.
+The current visuals are an intentional gameplay blockout. Characters and vehicles use procedural primitive meshes; a complete production pass still needs rigged character meshes, Animation Blueprints, polished vehicle physics, sound, cinematic camera work, and a larger mission/world system. The native project has static source/asset checks, but must still be compiled and played in Unreal Editor before it can be called a tested build.
 
-## Open in Unreal Engine
+## Open and run
 
-1. Install Unreal Engine 5.9 through the Epic Games Launcher on a Windows or Linux development machine.
-2. Clone or download this repository, then open UE5/BadThefAuto.uproject.
-3. Let Unreal generate project files and compile the C++ module.
-4. Open the editor and press Play. The game mode creates the first bank blockout at runtime.
-5. The included Python scripts can create /Game/Maps/BankPrologue and import the bank OBJ kit from UE5/ArtSource into /Game/Environment/BankProps. Run them from Tools > Execute Python Script. After creating the map, set it as the Game Default Map before packaging.
+1. Install Unreal Engine 5.9.
+2. Open `BadThefAuto.uproject` and compile the C++ module when prompted.
+3. Run `Content/Python/CreateBankPrologueMap.py` using **Tools → Execute Python Script**. It creates `/Game/Maps/BankPrologue`.
+4. Press Play.
+
+The C++ GameMode creates the blockout and actors at runtime. The generated map is saved as a project asset and is the configured game default map.
 
 ## Controls
 
@@ -31,22 +31,20 @@ The bank environment is still a gameplay blockout, but a separate OBJ source kit
 - Mouse: camera
 - Left Shift: sprint
 - E: interact
-- Q: switch Michael / Trevor
+- Q: switch between Michael and Trevor
 - Left mouse: Trevor's rescue action during the scripted rescue beat
-- In van: left joystick/WASD = throttle and steering; Space = brake; Left Shift = boost; E = exit when stopped
-- Gamepad equivalents are configured in DefaultInput.ini.
-- Android virtual joysticks are enabled in DefaultEngine.ini. A native UMG touch overlay adds Interact, Trevor's action, Switch Hero, Sprint/Boost and Brake buttons.
+- In van: WASD/left stick for throttle and steering; Space for brake; Shift for boost; E to exit while stopped
+- Gamepad mappings are in `Config/DefaultInput.ini`.
+- Android virtual joystick and native UMG touch buttons are configured in the project.
 
 ## Android packaging
 
-This repository folder is **not an APK**. To create one, open the project in UE 5.9, install the UE 5.9 Android toolchain (Android SDK 36 recommended, NDK r27c, Build Tools 36.0.0 and Java 21), configure Android SDK in Project Settings, then use Platforms > Android > Package Project. The project is configured for target API 36 because UE 5.9 lists SDK 36 as its recommended Android SDK. Store target-API policies can change independently and should be checked again when publishing.
+See the repository's [ANDROID_BUILD.md](../ANDROID_BUILD.md). The helper scripts under `Scripts` call Unreal Automation Tool and require a locally installed UE 5.9 Android toolchain. The old Gradle/WebView APK path is removed.
 
-The GitHub runner used for the previous browser prototype does not contain Unreal Engine 5.9 or the matching Android toolchain. A successful HTML/WebView build cannot be represented as a native Unreal APK.
+## Bank prop import
 
-## Blender Mobile asset bridge
+- Source: `ArtSource/BankPropsPack.obj` and `ArtSource/BankPropsPack.mtl`.
+- Import script: `Content/Python/ImportBankProps.py`.
+- The script splits grouped OBJ meshes into centered per-prop import tasks under `/Game/Environment/BankProps`.
 
-The starter source kit is in UE5/ArtSource/BankPropsPack.obj and BankPropsPack.mtl. Run UE5/Content/Python/ImportBankProps.py in the Unreal Editor to import the grouped objects. Blender Mobile can be used to adjust or extend static OBJ props where its importer/exporter supports the workflow. OBJ carries mesh geometry but not a rig or animation; animated characters require rigged FBX assets and animation retargeting.
-
-## Scope
-
-This is a native-engine playable foundation/blockout, not a finished GTA-scale game. The placeholder models are intentionally simple and must be replaced with original, properly rigged character assets before the prologue can look cinematic.
+OBJ is for static geometry; it does not carry a character rig or skeletal animation. Use properly rigged FBX assets for animated characters.
