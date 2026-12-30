@@ -234,6 +234,63 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         return;
     }
 
+    if (Beat == EPrologueBeat::DriveToNorthline)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                const FVector YardArrivalLocation(9500.0f, 3400.0f, 87.0f);
+                const float YardDistance = FVector::Dist2D(Van->GetActorLocation(), YardArrivalLocation);
+                const float VehicleSpeedKmh = FMath::Abs(Van->GetSpeedKmh());
+                if (YardDistance < 1800.0f && !bNorthlineArrivalPromptShown)
+                {
+                    bNorthlineArrivalPromptShown = true;
+                    SetBeat(EPrologueBeat::DriveToNorthline,
+                        TEXT("АВТОПАРК NORTHLINE — НЕ ПОДНИМАЙ ШУМ"),
+                        TEXT("Заедь во двор и останови фургон у внешней стены. Не приближайся к грузовикам."));
+                }
+                if (YardDistance < 650.0f && VehicleSpeedKmh <= 12.0f)
+                {
+                    Van->StopVehicle();
+                    GM->ExitVan();
+                    SetBeat(EPrologueBeat::NorthlineRecon,
+                        TEXT("МИССИЯ 4 — НАБЛЮДЕНИЕ ЗА NORTHLINE"),
+                        TEXT("Найди укрытие у разбитой стены. Из него можно проследить за погрузкой, не попавшись охране."));
+                }
+            }
+        }
+        return;
+    }
+
+    if (Beat == EPrologueBeat::NorthlineRecon)
+    {
+        if (BeatTimer > 0.0f)
+        {
+            const APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+            const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+            const FVector Lookout(8500.0f, 3900.0f, 87.0f);
+            if (!PlayerPawn || FVector::Dist2D(PlayerPawn->GetActorLocation(), Lookout) > 280.0f)
+            {
+                BeatTimer = 0.0f;
+                SetBeat(EPrologueBeat::NorthlineRecon,
+                    TEXT("НАБЛЮДЕНИЕ СОРВАНО — ВЕРНИСЬ В УКРЫТИЕ"),
+                    TEXT("Ты отошёл от точки наблюдения. Охрана заметила движение; дождись, пока двор успокоится, и начни заново."));
+            }
+            else
+            {
+                BeatTimer = FMath::Max(0.0f, BeatTimer - DeltaSeconds);
+                if (BeatTimer <= 0.0f)
+                {
+                    SetBeat(EPrologueBeat::NorthlineReconComplete,
+                        TEXT("НАБЛЮДЕНИЕ ЗАВЕРШЕНО — МАРШРУТ ГРУЗОВИКА ЗАПИСАН"),
+                        TEXT("Ты выяснил, что ночные поставки проходят через боковые ворота. Теперь можно выбрать способ проникновения."));
+                }
+            }
+        }
+        return;
+    }
+
     if (Beat == EPrologueBeat::ReturnToSafehouse)
     {
         if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
@@ -377,6 +434,27 @@ FString ABankPrologueDirector::GetWaypointStatus() const
         const FVector Target(9500.0f, 3400.0f, 87.0f);
         return FString::Printf(TEXT("ДО ПРИЧАЛА: %.0f м"),
             FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::DriveToNorthline)
+    {
+        const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+        if (!Van) return TEXT("МАРШРУТ ДО АВТОПАРКА NORTHLINE");
+        const FVector Target(9500.0f, 3400.0f, 87.0f);
+        return FString::Printf(TEXT("ДО NORTHLINE: %.0f м"),
+            FVector::Dist2D(Van->GetActorLocation(), Target) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::NorthlineRecon)
+    {
+        const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
+        const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+        if (!PlayerPawn) return TEXT("ТОЧКА НАБЛЮДЕНИЯ У СТЕНЫ");
+        const FVector Target(8500.0f, 3900.0f, 87.0f);
+        if (BeatTimer > 0.0f)
+            return FString::Printf(TEXT("ЗАПИСЬ МАРШРУТА: %.0f СЕК"), FMath::CeilToFloat(BeatTimer));
+        return FString::Printf(TEXT("ДО УКРЫТИЯ: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Target) / 100.0f);
     }
 
     if (Beat == EPrologueBeat::ReturnToSafehouse)
@@ -630,6 +708,50 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                     }
                 }
             }
+            break;
+        }
+
+        case EPrologueBeat::MissionFourReady:
+        {
+            const FVector BoardTarget(18760.0f, -450.0f, 87.0f);
+            if (!IsNear(InteractingCharacter, BoardTarget, 430.0f))
+            {
+                SetBeat(Beat, Objective, TEXT("Вернись к доске плана у дальней стены гаража."));
+                break;
+            }
+            if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+            {
+                if (AHeistVanPawn* Van = GM->GetVan())
+                {
+                    GM->EnterVan(InteractingCharacter);
+                    Van->SetActorLocation(FVector(16800.0f, 0.0f, 87.0f), false, nullptr, ETeleportType::TeleportPhysics);
+                    Van->SetActorRotation(FRotator(0.0f, 180.0f, 0.0f));
+                    bNorthlineArrivalPromptShown = false;
+                    SetBeat(EPrologueBeat::DriveToNorthline,
+                        TEXT("МИССИЯ 4 — ДОБЕРИСЬ ДО АВТОПАРКА NORTHLINE"),
+                        TEXT("Доберись до грузового двора. Не начинай перестрелку: сначала выясни, кто передаёт маршруты."));
+                }
+            }
+            break;
+        }
+
+        case EPrologueBeat::NorthlineRecon:
+        {
+            const FVector Lookout(8500.0f, 3900.0f, 87.0f);
+            if (!IsNear(InteractingCharacter, Lookout, 420.0f))
+            {
+                SetBeat(Beat, Objective, TEXT("Точка наблюдения находится у низкой разбитой стены с западной стороны двора."));
+                break;
+            }
+            if (BeatTimer > 0.0f)
+            {
+                SetBeat(Beat, Objective, TEXT("Не двигайся. Продолжай наблюдение, пока грузовик не завершит погрузку."));
+                break;
+            }
+            BeatTimer = 9.0f;
+            SetBeat(EPrologueBeat::NorthlineRecon,
+                TEXT("НАБЛЮДЕНИЕ — НЕ ВЫХОДИ ИЗ УКРЫТИЯ"),
+                TEXT("Следи за двором девять секунд. Если покинешь укрытие, охрана заметит тебя и придётся начать заново."));
             break;
         }
 
@@ -960,6 +1082,23 @@ void ABankPrologueDirector::BuildBankInterior()
         FVector(260.0f, 240.0f, 200.0f), FLinearColor(0.34f, 0.25f, 0.16f));
     DockEvidenceItem = AddBox(TEXT("DockEvidencePhone"), FVector(10150.0f, 4350.0f, 215.0f),
         FVector(62.0f, 38.0f, 18.0f), FLinearColor(0.08f, 0.52f, 0.48f), false);
+
+    // Northline stakeout set: a marked freight truck, loading pallets and a low observation wall.
+    AddBox(TEXT("NorthlineTruckBody"), FVector(10800.0f, 4700.0f, 92.0f),
+        FVector(720.0f, 245.0f, 150.0f), FLinearColor(0.10f, 0.20f, 0.29f));
+    AddBox(TEXT("NorthlineTruckCab"), FVector(11180.0f, 4700.0f, 150.0f),
+        FVector(220.0f, 235.0f, 210.0f), FLinearColor(0.16f, 0.25f, 0.32f));
+    AddBox(TEXT("NorthlineTruckCargo"), FVector(10550.0f, 4700.0f, 185.0f),
+        FVector(430.0f, 230.0f, 205.0f), FLinearColor(0.20f, 0.24f, 0.27f));
+    AddBox(TEXT("NorthlineTruckMarking"), FVector(10550.0f, 4580.0f, 195.0f),
+        FVector(230.0f, 8.0f, 58.0f), FLinearColor(0.78f, 0.66f, 0.28f), false);
+    for (int32 Pallet = 0; Pallet < 4; ++Pallet)
+    {
+        AddBox(TEXT("NorthlineCargoPallet"), FVector(10150.0f + Pallet * 170.0f, 4920.0f, 38.0f),
+            FVector(125.0f, 110.0f, 76.0f), FLinearColor(0.36f, 0.23f, 0.12f));
+    }
+    AddBox(TEXT("NorthlineLookoutWall"), FVector(8500.0f, 3900.0f, 68.0f),
+        FVector(420.0f, 85.0f, 136.0f), FLinearColor(0.25f, 0.27f, 0.25f));
     AddBox(TEXT("DockYardLampPole"), FVector(10900.0f, 4100.0f, 260.0f),
         FVector(24.0f, 24.0f, 520.0f), FLinearColor(0.13f, 0.15f, 0.17f), false);
     AddBox(TEXT("DockYardLampHead"), FVector(10900.0f, 4100.0f, 525.0f),
