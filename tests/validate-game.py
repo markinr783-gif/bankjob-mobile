@@ -61,6 +61,10 @@ require("function blockedPolice(" in js and "if(!blockedPolice(policeX,p.z))" in
         "Police pursuit checks solid street obstacles and slides along blocked axes")
 require("function choosePoliceHeading(" in js and "const offsets=[0,-.58,.58,-1.12,1.12]" in js and "if(blockedPolice(x,z))continue;" in js,
         "Police probes alternate steering angles to route around obstacles")
+require('src="bankprops-data.js"' in html and "function addBankPropModels()" in js,
+        "Original low-poly bank geometry is loaded into the WebGL scene")
+require("ATMBody" in js and "TellerCounterBody" in js and "VaultDoorSteelDisk" not in js,
+        "Imported 3D props include teller counters, ATMs, benches and bank fixtures")
 require("const policeSpeed=dd>20?13.5:10.2" in js and "state.escapeTimer>2.8" in js,
         "Pursuit pressure and getaway completion conditions exist")
 require("function exitVan(){if(!state.driving)return;if(state.stage===8)" in js,
