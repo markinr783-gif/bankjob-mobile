@@ -26,7 +26,8 @@ public:
     void TouchInteract() { Interact(); }
     void TouchBoost() { bBoost = !bBoost; }
     void TouchBrake() { bBrake = !bBrake; }
-    void StopVehicle() { ThrottleInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = true; bBoost = false; }
+    void StopVehicle() { ThrottleInput = 0.0f; SteeringInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = true; bBoost = false; }
+    void PrepareForDrive() { ThrottleInput = 0.0f; SteeringInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = false; bBoost = false; }
 
 protected:
     virtual void BeginPlay() override;
