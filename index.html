@@ -413,9 +413,9 @@ function addBankPropModels(){
   if(typeof raw!=='string'||raw.length<1000)throw new Error('Bank prop geometry asset is missing');
   const sourceVertices=[],groups=new Map();
   let current=null;
-  for(const rawLine of raw.split(/\\r?\\n/)){
+  for(const rawLine of raw.split(/\r?\n/)){
     const line=rawLine.trim();if(!line||line[0]==='#')continue;
-    const parts=line.split(/\\s+/),kind=parts[0];
+    const parts=line.split(/\s+/),kind=parts[0];
     if(kind==='o'){
       const name=parts.slice(1).join(' ');
       current={name,material:'wood',faces:[]};groups.set(name,current);
