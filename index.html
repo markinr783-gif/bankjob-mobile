@@ -638,7 +638,7 @@ function enterVan(){
  state.driving=true;state.van.speed=0;state.police.x=0;state.police.z=18;state.police.yaw=0;
  setStage(8);modeEl.textContent='ЗА РУЛЁМ';showToast('Полиция заметила фургон! Уходи от погони.');
 }
-function exitVan(){if(!state.driving)return;state.driving=false;const p=getActiveHero();p.x=state.van.x+Math.cos(state.van.yaw)*2.1;p.z=state.van.z-Math.sin(state.van.yaw)*2.1;p.yaw=state.van.yaw;modeEl.textContent='ПЕШКОМ';state.van.speed=0;showToast('Ты вышел из фургона.');}
+function exitVan(){if(!state.driving)return;if(state.stage===8){showToast('Во время погони нельзя покинуть фургон.');return;}state.driving=false;const p=getActiveHero();p.x=state.van.x+Math.cos(state.van.yaw)*2.1;p.z=state.van.z-Math.sin(state.van.yaw)*2.1;p.yaw=state.van.yaw;modeEl.textContent='ПЕШКОМ';state.van.speed=0;showToast('Ты вышел из фургона.');}
 function vehicleAction(){
  if(state.driving){exitVan();return;}
  if(state.stage===7&&dist(getActiveHero(),state.van)<4.8){enterVan();return;}
