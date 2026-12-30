@@ -108,6 +108,9 @@ private:
     UPROPERTY()
     TObjectPtr<AHeistPoliceCar> BackupPoliceCar;
 
+    UPROPERTY()
+    TArray<TObjectPtr<UStaticMeshComponent>> ChaseBlockingBarriers;
+
     bool bBackupUnitDispatched = false;
     bool bRoadHazardSpawned = false;
     bool bRoadHazardCleared = false;
