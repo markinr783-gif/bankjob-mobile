@@ -83,6 +83,26 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
             if (AHeistVanPawn* Van = GM->GetVan())
             {
                 const float DistanceFromBank = FVector::Dist2D(Van->GetActorLocation(), FVector(0.0f, 0.0f, 0.0f));
+
+                // A second patrol unit joins only after the getaway reaches the city junction.
+                if (!bBackupUnitDispatched && DistanceFromBank > 7600.0f)
+                {
+                    BackupPoliceCar = GetWorld()->SpawnActor<AHeistPoliceCar>(
+                        AHeistPoliceCar::StaticClass(),
+                        FVector(5600.0f, -1120.0f, 87.0f),
+                        FRotator::ZeroRotator);
+                    if (BackupPoliceCar)
+                    {
+                        BackupPoliceCar->SetPursuitOffset(1380.0f, -360.0f);
+                        BackupPoliceCar->Activate(Van);
+                        bBackupUnitDispatched = true;
+                        SetBeat(
+                            EPrologueBeat::PoliceChase,
+                            TEXT("ПОЛИЦИЯ ВЫЗЫВАЕТ ПОДКРЕПЛЕНИЕ"),
+                            TEXT("Второй патрульный экипаж пытается перехватить фургон. Используй перекрёсток и не теряй скорость."));
+                    }
+                }
+
                 if (Van->GetSpeedKmh() > 35.0f && DistanceFromBank > 12500.0f)
                 {
                     Van->StopVehicle();
@@ -645,6 +665,7 @@ void ABankPrologueDirector::BlowRearExit()
 void ABankPrologueDirector::FinishBradBeat()
 {
     if (PoliceCar) PoliceCar->Deactivate();
+    if (BackupPoliceCar) BackupPoliceCar->Deactivate();
     if (Brad)
     {
         Brad->SetDowned(true);
