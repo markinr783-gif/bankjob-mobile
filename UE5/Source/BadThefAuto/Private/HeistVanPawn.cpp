@@ -155,13 +155,13 @@ void AHeistVanPawn::Tick(float DeltaSeconds)
     {
         const float Direction = FMath::Sign(SpeedCmPerSecond);
         const float SteeringRate = FMath::Lerp(28.0f, 92.0f, SpeedRatio);
-        AddActorLocalRotation(FRotator(0.0f, SteeringInput * SteeringRate * Direction * DeltaSeconds, 0.0f));
+        AddActorLocalRotation(FRotator(0.0f, SteeringInput * SteeringRate * Direction * SafeDelta, 0.0f));
     }
 
     if (!FMath::IsNearlyZero(SpeedCmPerSecond))
     {
         FHitResult Hit;
-        AddActorWorldOffset(GetActorForwardVector() * SpeedCmPerSecond * DeltaSeconds, true, &Hit);
+        AddActorWorldOffset(GetActorForwardVector() * SpeedCmPerSecond * SafeDelta, true, &Hit);
         if (Hit.IsValidBlockingHit())
         {
             SpeedCmPerSecond = 0.0f;
