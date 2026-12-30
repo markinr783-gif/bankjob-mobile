@@ -100,6 +100,9 @@ private:
     TObjectPtr<UStaticMeshComponent> ChargeProp;
 
     UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> DockEvidenceItem;
+
+    UPROPERTY()
     TObjectPtr<AHeistPoliceCar> PoliceCar;
 
     UPROPERTY()
