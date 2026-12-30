@@ -767,20 +767,14 @@ void ABankPrologueDirector::FinishBradBeat()
 {
     if (PoliceCar) PoliceCar->Deactivate();
     if (BackupPoliceCar) BackupPoliceCar->Deactivate();
+    // Brad remains at the rear exit where the crew last saw him; do not teleport him to the safehouse.
     if (Brad)
     {
         Brad->SetDowned(true);
-        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
-        {
-            if (AHeistVanPawn* Van = GM->GetVan())
-            {
-                Brad->SetActorLocation(Van->GetActorLocation() - Van->GetActorForwardVector() * 520.0f);
-            }
-        }
     }
 
     SetBeat(
         EPrologueBeat::Complete,
         TEXT("ПРОЛОГ ЗАВЕРШЁН — ФУРГОН СПРЯТАН"),
-        TEXT("Майкл и Тревор добрались до укрытия. Команда получила первое безопасное место для дальнейших заданий."));
+        TEXT("Майкл и Тревор спрятали фургон. Брэд не вернулся с места ограбления."));
 }
