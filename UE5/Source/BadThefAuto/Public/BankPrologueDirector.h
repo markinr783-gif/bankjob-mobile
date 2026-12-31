@@ -104,6 +104,21 @@ private:
     TObjectPtr<UMaterialInterface> BaseShapeMaterial;
 
     UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryOilDrumMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryTireStackMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryToolChestMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryYardSignMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> RecoveryPalletMesh;
+
+    UPROPERTY()
     TObjectPtr<UStaticMeshComponent> StaffDoor;
 
     UPROPERTY()
@@ -160,6 +175,8 @@ private:
     void SpawnBankPeople();
     UStaticMeshComponent* AddBox(const TCHAR* Name, const FVector& Location,
         const FVector& Dimensions, const FLinearColor& Color, bool bBlockPlayers = true);
+    UStaticMeshComponent* AddPropMesh(const TCHAR* Name, UStaticMesh* Mesh,
+        const FVector& Location, const FVector& Scale, bool bBlockPlayers = false);
     AHeistCharacter* SpawnPerson(EHeistRole Role, const FVector& Location);
     bool IsNear(const AHeistCharacter* Character, const FVector& Target, float Radius) const;
     void SetBeat(EPrologueBeat NewBeat, const FString& NewObjective, const FString& NewHint);
