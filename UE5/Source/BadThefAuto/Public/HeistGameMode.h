@@ -19,6 +19,7 @@ public:
 
     void SwitchHero();
     void PossessRole(EHeistRole Role);
+    void UnlockFranklin();
     void EnterVan(AHeistCharacter* Driver);
     void ExitVan();
     AHeistVanPawn* GetVan() const { return Van; }
@@ -35,6 +36,9 @@ private:
     TObjectPtr<AHeistCharacter> Trevor;
 
     UPROPERTY()
+    TObjectPtr<AHeistCharacter> Franklin;
+
+    UPROPERTY()
     TObjectPtr<AHeistCharacter> Brad;
 
     UPROPERTY()
@@ -45,6 +49,8 @@ private:
 
     UPROPERTY()
     TObjectPtr<AHeistCharacter> VehicleDriver;
+
+    bool bFranklinUnlocked = false;
 
     AHeistCharacter* SpawnCharacter(EHeistRole Role, const FVector& Location);
 };
