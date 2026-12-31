@@ -253,6 +253,7 @@ jobs:
           assert "RearExitRoadStripe" in director and "FVector(10400, 0, -2), FVector(19200, 22, 4)" in director, "Getaway road marking must reach the safehouse"
           assert "SafehouseGarageLight" in director and "SetAttenuationRadius(1500.0f)" in director, "Safehouse garage lighting is missing"
           assert "SafehouseDistance < 620.0f" in director and "VehicleSpeedKmh <= 8.0f" in director, "Safehouse mission must require arriving and slowing down"
+          assert director.count("<= 8.0f") >= 6 and "<= 12.0f" not in director, "Every vehicle-arrival mission must use the same safe exit speed limit"
           assert "ПРОЛОГ ЗАВЕРШЁН — ФУРГОН СПРЯТАН" in director, "Prologue completion must follow safehouse arrival"
           hud = (root / "Source/BadThefAuto/Private/HeistHUD.cpp").read_text()
           assert "BAD THEF AUTO / КАМПАНИЯ" in hud, "HUD title must not remain in prologue after the next mission starts"
