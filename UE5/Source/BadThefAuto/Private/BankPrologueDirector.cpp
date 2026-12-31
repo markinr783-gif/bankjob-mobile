@@ -31,6 +31,18 @@ ABankPrologueDirector::ABankPrologueDirector()
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> ShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     if (CubeAsset.Succeeded()) CubeMesh = CubeAsset.Object;
     if (ShapeMaterial.Succeeded()) BaseShapeMaterial = ShapeMaterial.Object;
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryOilDrumAsset(TEXT("/Game/Environment/BankProps/RecoveryOilDrum.RecoveryOilDrum"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryTireStackAsset(TEXT("/Game/Environment/BankProps/RecoveryTireStack.RecoveryTireStack"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryToolChestAsset(TEXT("/Game/Environment/BankProps/RecoveryToolChestBodyPart01.RecoveryToolChestBodyPart01"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryYardSignAsset(TEXT("/Game/Environment/BankProps/RecoveryYardSignFacePart01.RecoveryYardSignFacePart01"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryPalletAsset(TEXT("/Game/Environment/BankProps/RecoveryPalletBasePart01.RecoveryPalletBasePart01"));
+    if (RecoveryOilDrumAsset.Succeeded()) RecoveryOilDrumMesh = RecoveryOilDrumAsset.Object;
+    if (RecoveryTireStackAsset.Succeeded()) RecoveryTireStackMesh = RecoveryTireStackAsset.Object;
+    if (RecoveryToolChestAsset.Succeeded()) RecoveryToolChestMesh = RecoveryToolChestAsset.Object;
+    if (RecoveryYardSignAsset.Succeeded()) RecoveryYardSignMesh = RecoveryYardSignAsset.Object;
+    if (RecoveryPalletAsset.Succeeded()) RecoveryPalletMesh = RecoveryPalletAsset.Object;
+
 }
 
 void ABankPrologueDirector::Initialize(
@@ -1157,6 +1169,36 @@ void ABankPrologueDirector::HandleFire(AHeistCharacter* FiringCharacter)
     SwitchTo(EHeistRole::Michael);
 }
 
+UStaticMeshComponent* ABankPrologueDirector::AddPropMesh(
+    const TCHAR* Name,
+    UStaticMesh* Mesh,
+    const FVector& Location,
+    const FVector& Scale,
+    bool bBlockPlayers)
+{
+    if (!Mesh) return nullptr;
+
+    UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this, FName(Name));
+    if (!Component) return nullptr;
+
+    Component->SetupAttachment(RootComponent);
+    Component->SetStaticMesh(Mesh);
+    Component->SetRelativeLocation(Location);
+    Component->SetRelativeScale3D(Scale);
+    Component->SetGenerateOverlapEvents(false);
+    if (bBlockPlayers)
+    {
+        Component->SetCollisionProfileName(TEXT("BlockAll"));
+        Component->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+    }
+    else
+    {
+        Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    }
+    Component->RegisterComponent();
+    return Component;
+}
+
 void ABankPrologueDirector::BuildBankInterior()
 {
     AddBox(TEXT("MarbleFloor"), FVector(0, 0, -55), FVector(2800, 3800, 100), FLinearColor(0.55f, 0.53f, 0.49f));
@@ -1441,11 +1483,26 @@ void ABankPrologueDirector::BuildBankInterior()
 
     for (int32 Drum = 0; Drum < 3; ++Drum)
     {
-        AddBox(TEXT("RepoOilDrum"), FVector(15100.0f + Drum * 155.0f, -3650.0f, 78.0f),
-            FVector(95.0f, 95.0f, 156.0f), Drum == 1
-                ? FLinearColor(0.54f, 0.14f, 0.09f)
-                : FLinearColor(0.18f, 0.27f, 0.30f));
+        const FVector DrumLocation(15100.0f + Drum * 155.0f, -3650.0f, 78.0f);
+        if (RecoveryOilDrumMesh)
+        {
+            AddPropMesh(TEXT("RepoOilDrumImported"), RecoveryOilDrumMesh, DrumLocation, FVector(1.0f), false);
+        }
+        else
+        {
+            AddBox(TEXT("RepoOilDrumFallback"), DrumLocation, FVector(95.0f, 95.0f, 156.0f),
+                Drum == 1 ? FLinearColor(0.54f, 0.14f, 0.09f) : FLinearColor(0.18f, 0.27f, 0.30f));
+        }
     }
+
+    if (RecoveryTireStackMesh)
+        AddPropMesh(TEXT("RepoTireStackImported"), RecoveryTireStackMesh, FVector(14900.0f, -3400.0f, 58.0f), FVector(1.0f), false);
+    if (RecoveryToolChestMesh)
+        AddPropMesh(TEXT("RepoToolChestImported"), RecoveryToolChestMesh, FVector(13150.0f, -2600.0f, 60.0f), FVector(1.0f), false);
+    if (RecoveryYardSignMesh)
+        AddPropMesh(TEXT("RepoYardSignImported"), RecoveryYardSignMesh, FVector(14750.0f, -2040.0f, 360.0f), FVector(1.0f), false);
+    if (RecoveryPalletMesh)
+        AddPropMesh(TEXT("RepoPalletImported"), RecoveryPalletMesh, FVector(15000.0f, -3180.0f, 25.0f), FVector(1.0f), false);
     AddBox(TEXT("RepoYardSign"), FVector(14750.0f, -2040.0f, 360.0f),
         FVector(700.0f, 34.0f, 150.0f), FLinearColor(0.13f, 0.20f, 0.26f), false);
     AddBox(TEXT("RepoYardSignStripe"), FVector(14750.0f, -2060.0f, 360.0f),
