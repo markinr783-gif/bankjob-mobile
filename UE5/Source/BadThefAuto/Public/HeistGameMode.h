@@ -23,6 +23,8 @@ public:
     void EnterVan(AHeistCharacter* Driver);
     void ExitVan();
     AHeistVanPawn* GetVan() const { return Van; }
+    AHeistVanPawn* GetRepoCar() const { return RepoCar; }
+    void EnterRepoCar(AHeistCharacter* Driver);
     AHeistCharacter* GetFranklin() const { return Franklin; }
     ABankPrologueDirector* GetDirector() const { return Director; }
     FString GetObjective() const;
@@ -49,9 +51,16 @@ private:
     TObjectPtr<AHeistVanPawn> Van;
 
     UPROPERTY()
+    TObjectPtr<AHeistVanPawn> RepoCar;
+
+    UPROPERTY()
+    TObjectPtr<AHeistVanPawn> DrivenVehicle;
+
+    UPROPERTY()
     TObjectPtr<AHeistCharacter> VehicleDriver;
 
     bool bFranklinUnlocked = false;
 
+    void EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* Vehicle);
     AHeistCharacter* SpawnCharacter(EHeistRole Role, const FVector& Location);
 };
