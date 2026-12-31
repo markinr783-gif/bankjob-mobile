@@ -192,7 +192,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                             TEXT("Заедь внутрь гаража и полностью останови фургон. Нажми «ТОРМОЗ» перед завершением задания."));
                     }
 
-                    if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 12.0f)
+                    if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 8.0f)
                     {
                         Van->StopVehicle();
                         FinishBradBeat();
@@ -227,7 +227,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         TEXT("Сверни с проспекта на подъездную дорогу и остановись во дворе склада."));
                 }
 
-                if (DockDistance < 650.0f && VehicleSpeedKmh <= 12.0f)
+                if (DockDistance < 650.0f && VehicleSpeedKmh <= 8.0f)
                 {
                     Van->StopVehicle();
                     GM->ExitVan();
@@ -262,7 +262,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         TEXT("АВТОПАРК NORTHLINE — НЕ ПОДНИМАЙ ШУМ"),
                         TEXT("Заедь во двор и останови фургон у внешней стены. Не приближайся к грузовикам."));
                 }
-                if (YardDistance < 650.0f && VehicleSpeedKmh <= 12.0f)
+                if (YardDistance < 650.0f && VehicleSpeedKmh <= 8.0f)
                 {
                     Van->StopVehicle();
                     GM->ExitVan();
@@ -319,7 +319,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         TEXT("ПЛОЩАДКА ВПЕРЕДИ — ЗАЕЗЖАЙ ВО ДВОР"),
                         TEXT("Сбавь скорость и остановись возле офиса хранения. Не въезжай в сервисный бокс."));
                 }
-                if (Distance < 620.0f && Speed <= 12.0f)
+                if (Distance < 620.0f && Speed <= 8.0f)
                 {
                     Van->StopVehicle();
                     GM->ExitVan();
@@ -350,7 +350,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         TEXT("ГАРАЖ ВПЕРЕДИ — ПРИПАРКУЙ КУПЕ"),
                         TEXT("Заедь в гараж и полностью останови автомобиль в отмеченной зоне."));
                 }
-                if (Distance < 620.0f && Speed <= 12.0f)
+                if (Distance < 620.0f && Speed <= 8.0f)
                 {
                     Car->StopVehicle();
                     GM->ExitVan();
@@ -382,7 +382,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
                         TEXT("Заедь в гараж и останови фургон. Нужно прослушать найденную запись."));
                 }
 
-                if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 12.0f)
+                if (SafehouseDistance < 620.0f && VehicleSpeedKmh <= 8.0f)
                 {
                     Van->StopVehicle();
                     GM->ExitVan();
