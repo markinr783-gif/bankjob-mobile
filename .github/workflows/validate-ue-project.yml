@@ -183,6 +183,10 @@ jobs:
           assert "RepoCar = GetWorld()->SpawnActor<AHeistVanPawn>" in game_mode and "RepoCar->SetActorHiddenInGame(true)" in game_mode, "Recovery coupe must be staged locked at the yard"
           exit_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
           assert "DrivenVehicle->GetSpeedKmh()" in exit_vehicle and "Van->GetSpeedKmh()" not in exit_vehicle, "Exiting either vehicle must check the actual driven vehicle speed"
+          enter_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::EnterVehicle"):game_mode.index("\nvoid ABadThefAutoGameMode::ExitVan")]
+          assert "TArray<AHeistCharacter*> HiddenCrew" in enter_vehicle and "HiddenCrew.Add(CrewMember)" in enter_vehicle, "Vehicle entry must track only companions hidden by the current handoff"
+          assert "PC->GetPawn() != Vehicle" in enter_vehicle and "VehicleDriver = nullptr" in enter_vehicle and "DrivenVehicle = nullptr" in enter_vehicle, "Failed vehicle possession must roll back vehicle state"
+          assert "CrewMember->SetActorHiddenInGame(false)" in enter_vehicle and "CrewMember->SetActorEnableCollision(true)" in enter_vehicle, "Failed vehicle possession must restore companion visibility and collision"
           assert "FranklinDriveToYard" in director_header and "FranklinTakeCar" in director_header and "FranklinDriveToGarage" in director_header, "Franklin recovery mission states are incomplete"
           assert "RepoKeysProp" in director_header and "RepoContact" in director_header and "RepoCar" in game_mode_header, "Recovery mission actors and vehicle references are missing"
           assert "FranklinContactDialogue" in director and "BeatTimer = 3.0f" in director, "Recovery contact dialogue beat is missing"
