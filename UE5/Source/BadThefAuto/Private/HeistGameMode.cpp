@@ -220,14 +220,14 @@ bool ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* 
     return true;
 }
 
-void ABadThefAutoGameMode::ExitVan()
+bool ABadThefAutoGameMode::ExitVan()
 {
-    if (!DrivenVehicle || !VehicleDriver) return;
+    if (!DrivenVehicle || !VehicleDriver) return false;
     // Signed velocity allowed exiting while reversing quickly. Check magnitude instead.
-    if (FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f) return;
+    if (FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f) return false;
 
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-    if (!PC) return;
+    if (!PC || PC->GetPawn() != DrivenVehicle) return false;
 
     AHeistCharacter* Driver = VehicleDriver;
     const FRotator ExitRotation(0.0f, DrivenVehicle->GetActorRotation().Yaw, 0.0f);
@@ -241,6 +241,7 @@ void ABadThefAutoGameMode::ExitVan()
     Driver->SetFollowTarget(nullptr);
 
     AHeistCharacter* Crew[] = { Michael, Trevor, Franklin };
+    TArray<AHeistCharacter*> ShownCrew;
     int32 CompanionIndex = 0;
     for (AHeistCharacter* CrewMember : Crew)
     {
@@ -260,12 +261,29 @@ void ABadThefAutoGameMode::ExitVan()
         CrewMember->SetActorHiddenInGame(false);
         CrewMember->SetActorEnableCollision(true);
         CrewMember->SetFollowTarget(Driver);
+        ShownCrew.Add(CrewMember);
         ++CompanionIndex;
     }
 
     PC->Possess(Driver);
+    if (PC->GetPawn() != Driver)
+    {
+        // Roll the exit back if control cannot be returned to the on-foot character.
+        Driver->SetActorHiddenInGame(true);
+        Driver->SetActorEnableCollision(false);
+        for (AHeistCharacter* CrewMember : ShownCrew)
+        {
+            if (!CrewMember) continue;
+            CrewMember->SetFollowTarget(nullptr);
+            CrewMember->SetActorHiddenInGame(true);
+            CrewMember->SetActorEnableCollision(false);
+        }
+        return false;
+    }
+
     VehicleDriver = nullptr;
     DrivenVehicle = nullptr;
+    return true;
 }
 
 void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
