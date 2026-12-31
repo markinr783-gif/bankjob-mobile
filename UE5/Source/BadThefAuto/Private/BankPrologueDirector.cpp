@@ -361,10 +361,21 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
             break;
 
         case EPrologueBeat::SafehouseDebrief:
+            if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+            {
+                GM->UnlockFranklin();
+            }
             SetBeat(
-                EPrologueBeat::CampaignReady,
-                TEXT("ПОДГОТОВКА К СЛЕДУЮЩЕЙ РАБОТЕ"),
-                TEXT("Подойди к доске у задней стены гаража и изучи отметку старого причала."));
+                EPrologueBeat::MeetFranklin,
+                TEXT("СПУСТЯ ГОДЫ — НАЙДИ ФРАНКЛИНА"),
+                TEXT("Майкл снова оказался в Лос-Сантосе. Франклин ждёт у выезда из гаража — подойди и познакомься."));
+            break;
+
+        case EPrologueBeat::FranklinIntroduction:
+            SetBeat(
+                EPrologueBeat::FranklinMissionReady,
+                TEXT("ФРАНКЛИН ДОСТУПЕН — ТРИ ГЕРОЯ В ОДНОЙ КАМПАНИИ"),
+                TEXT("Теперь можно переключаться между Майклом, Тревором и Франклином. У каждого героя будет собственная роль в истории."));
             break;
 
         case EPrologueBeat::DockContactDialogue:
@@ -410,6 +421,19 @@ FString ABankPrologueDirector::GetWaypointStatus() const
 
     const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
     const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+
+    if (Beat == EPrologueBeat::MeetFranklin)
+    {
+        const AHeistCharacter* Franklin = GM ? GM->GetFranklin() : nullptr;
+        if (!PlayerPawn || !Franklin) return TEXT("НАЙДИ ФРАНКЛИНА У ГАРАЖА");
+        return FString::Printf(TEXT("ДО ФРАНКЛИНА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Franklin->GetActorLocation()) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FranklinMissionReady)
+    {
+        return TEXT("ПЕРЕКЛЮЧЕНИЕ ГЕРОЕВ: МАЙКЛ / ТРЕВОР / ФРАНКЛИН");
+    }
 
     if (Beat == EPrologueBeat::MeetAtWorkbench)
     {
@@ -724,6 +748,25 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
                         SetBeat(Beat, Objective, TEXT("Фургон стоит во дворе склада. Подойди к водительской двери и нажми E."));
                     }
                 }
+            }
+            break;
+        }
+
+        case EPrologueBeat::MeetFranklin:
+        {
+            const ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistCharacter* Franklin = GM ? GM->GetFranklin() : nullptr;
+            if (Franklin && IsNear(InteractingCharacter, Franklin->GetActorLocation(), 520.0f))
+            {
+                SetBeat(
+                    EPrologueBeat::FranklinIntroduction,
+                    TEXT("ФРАНКЛИН: ДАВНО НЕ ВИДЕЛИСЬ, МАЙКЛ"),
+                    TEXT("Майкл предлагает Франклину держаться рядом: впереди работа, в которой пригодятся три разных взгляда."));
+                BeatTimer = 4.5f;
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Франклин стоит у выезда из гаража. Подойди к нему и нажми E."));
             }
             break;
         }
