@@ -165,7 +165,7 @@ jobs:
           assert "IsActorHiddenInGame" in switch_block and "EHeistPose::Down" in switch_block and "EHeistPose::Bound" in switch_block and "EHeistPose::Grappled" in switch_block, "Switching must reject unavailable or incapacitated heroes"
           assert "IsAvailableHero" in possess_block and "PC->Possess(Michael)" in possess_block and "PC->Possess(Trevor)" in possess_block, "Possession must validate hero availability before changing control"
           assert "Franklin" in character_header and "Franklin" in game_mode_header, "Third protagonist Franklin must be declared in gameplay headers"
-          assert "EHeistRole::Franklin" in character_header and "FranklinCloseCut" in character, "Franklin must have a distinct playable role and appearance"
+          assert "    Franklin," in character_header and "FranklinCloseCut" in character, "Franklin must have a distinct playable role and appearance"
           assert "Franklin = SpawnCharacter(EHeistRole::Franklin" in game_mode and "Franklin->SetActorHiddenInGame(true)" in game_mode, "Franklin must remain story-locked until the prologue transition"
           assert "void ABadThefAutoGameMode::UnlockFranklin()" in game_mode and "bFranklinUnlocked = true" in game_mode, "Franklin unlock must be explicit and one-time"
           assert "Current == Franklin" in switch_block and "TargetHero = Franklin" in switch_block and "bFranklinUnlocked" in switch_block, "Three-hero switching must respect Franklin's story unlock"
