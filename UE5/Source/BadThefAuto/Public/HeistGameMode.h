@@ -23,6 +23,7 @@ public:
     void EnterVan(AHeistCharacter* Driver);
     void ExitVan();
     AHeistVanPawn* GetVan() const { return Van; }
+    AHeistCharacter* GetFranklin() const { return Franklin; }
     ABankPrologueDirector* GetDirector() const { return Director; }
     FString GetObjective() const;
     FString GetHint() const;
