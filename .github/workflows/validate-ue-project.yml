@@ -112,7 +112,7 @@ jobs:
           recovery_assets = {
               "RecoveryOilDrum", "RecoveryTireStack", "RecoveryToolChestBody",
               "RecoveryYardSignFace", "RecoveryPalletBase",
-              "RecoveryServiceLiftBase", "RecoveryFencePostLeftPart01"
+              "RecoveryServiceLiftBase", "RecoveryFencePostLeft"
           }
           assert recovery_assets.issubset(set(objects)), "Recovery-yard low-poly art pack is incomplete"
           assert "runpy.run_path(IMPORT_SCRIPT)" in create_map and "ImportBankProps.py" in create_map, "Map setup must import the OBJ prop pack before cooking"
