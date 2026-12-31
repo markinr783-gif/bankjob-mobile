@@ -28,6 +28,12 @@ void ABadThefAutoGameMode::BeginPlay()
     Michael = SpawnCharacter(EHeistRole::Michael, FVector(0.0f, -650.0f, 87.0f));
     Trevor = SpawnCharacter(EHeistRole::Trevor, FVector(-340.0f, -520.0f, 87.0f));
     Brad = SpawnCharacter(EHeistRole::Brad, FVector(-760.0f, -180.0f, 87.0f));
+    Franklin = SpawnCharacter(EHeistRole::Franklin, FVector(17600.0f, -1120.0f, 87.0f));
+    if (Franklin)
+    {
+        Franklin->SetActorHiddenInGame(true);
+        Franklin->SetActorEnableCollision(false);
+    }
 
     if (APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0))
     {
@@ -72,6 +78,24 @@ AHeistCharacter* ABadThefAutoGameMode::SpawnCharacter(EHeistRole Role, const FVe
     return Character;
 }
 
+void ABadThefAutoGameMode::UnlockFranklin()
+{
+    if (bFranklinUnlocked || !Franklin) return;
+
+    bFranklinUnlocked = true;
+    Franklin->SetActorLocation(FVector(17600.0f, -1120.0f, 87.0f), false, nullptr, ETeleportType::TeleportPhysics);
+    Franklin->SetActorRotation(FRotator(0.0f, 90.0f, 0.0f));
+    Franklin->SetActorHiddenInGame(false);
+    Franklin->SetActorEnableCollision(true);
+
+    APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+    AHeistCharacter* ActiveCharacter = PC ? Cast<AHeistCharacter>(PC->GetPawn()) : nullptr;
+    if (ActiveCharacter && ActiveCharacter != Franklin)
+    {
+        Franklin->SetFollowTarget(ActiveCharacter);
+    }
+}
+
 void ABadThefAutoGameMode::SwitchHero()
 {
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
@@ -86,27 +110,40 @@ void ABadThefAutoGameMode::SwitchHero()
     AHeistCharacter* Current = Cast<AHeistCharacter>(PC->GetPawn());
     if (!Current) return;
 
-    // Only the two active crew members are switchable in the current story chapter.
-    // Brad is a story NPC here and must not be selected while his prologue fate is unresolved.
+    // Cycle only the active protagonists. Brad and civilian roles remain story NPCs.
     AHeistCharacter* TargetHero = nullptr;
     if (Current == Michael) TargetHero = Trevor;
-    else if (Current == Trevor) TargetHero = Michael;
+    else if (Current == Trevor) TargetHero = Franklin;
+    else if (Current == Franklin) TargetHero = Michael;
     else return;
 
-    if (!TargetHero || TargetHero->IsActorHiddenInGame() ||
-        TargetHero->GetPose() == EHeistPose::Down ||
-        TargetHero->GetPose() == EHeistPose::Bound ||
-        TargetHero->GetPose() == EHeistPose::Grappled)
+    auto IsAvailableHero = [](const AHeistCharacter* Hero)
     {
-        return;
-    }
+        return Hero && !Hero->IsActorHiddenInGame() &&
+            Hero->GetPose() != EHeistPose::Down &&
+            Hero->GetPose() != EHeistPose::Bound &&
+            Hero->GetPose() != EHeistPose::Grappled;
+    };
 
-    PossessRole(TargetHero->GetRole());
+    for (int32 Attempt = 0; Attempt < 3; ++Attempt)
+    {
+        const bool bUnlocked = TargetHero != Franklin || bFranklinUnlocked;
+        if (TargetHero && TargetHero != Current && bUnlocked && IsAvailableHero(TargetHero))
+        {
+            PossessRole(TargetHero->GetRole());
+            return;
+        }
+
+        if (TargetHero == Michael) TargetHero = Trevor;
+        else if (TargetHero == Trevor) TargetHero = Franklin;
+        else TargetHero = Michael;
+    }
 }
 
 void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
 {
-    if (!Driver || !Van || VehicleDriver) return;
+    if (!Driver || !Van || VehicleDriver ||
+        (Driver == Franklin && !bFranklinUnlocked)) return;
 
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
     if (!PC) return;
@@ -118,13 +155,23 @@ void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
     Driver->SetActorHiddenInGame(true);
     Driver->SetActorEnableCollision(false);
 
-    AHeistCharacter* Passenger = Driver == Michael ? Trevor : Michael;
-    if (Passenger)
+    // All unlocked, able crew members ride with the driver; incapacitated characters
+    // are not silently revived or removed from the world.
+    AHeistCharacter* Crew[] = { Michael, Trevor, Franklin };
+    for (AHeistCharacter* CrewMember : Crew)
     {
-        Passenger->SetFollowTarget(nullptr);
-        Passenger->GetCharacterMovement()->StopMovementImmediately();
-        Passenger->SetActorHiddenInGame(true);
-        Passenger->SetActorEnableCollision(false);
+        if (!CrewMember || CrewMember == Driver || CrewMember->IsActorHiddenInGame() ||
+            CrewMember->GetPose() == EHeistPose::Down ||
+            CrewMember->GetPose() == EHeistPose::Bound ||
+            CrewMember->GetPose() == EHeistPose::Grappled)
+        {
+            continue;
+        }
+
+        CrewMember->SetFollowTarget(nullptr);
+        CrewMember->GetCharacterMovement()->StopMovementImmediately();
+        CrewMember->SetActorHiddenInGame(true);
+        CrewMember->SetActorEnableCollision(false);
     }
 
     PC->Possess(Van);
@@ -140,28 +187,37 @@ void ABadThefAutoGameMode::ExitVan()
     if (!PC) return;
 
     AHeistCharacter* Driver = VehicleDriver;
-    const FVector ExitLocation = Van->GetActorLocation()
-        - Van->GetActorForwardVector() * 265.0f
-        + Van->GetActorRightVector() * 235.0f;
-
-    const FVector PassengerLocation = Van->GetActorLocation()
-        - Van->GetActorForwardVector() * 265.0f
-        - Van->GetActorRightVector() * 235.0f;
-
-    AHeistCharacter* Passenger = Driver == Michael ? Trevor : Michael;
-    Driver->SetActorLocation(ExitLocation, false, nullptr, ETeleportType::TeleportPhysics);
-    Driver->SetActorRotation(FRotator(0.0f, Van->GetActorRotation().Yaw, 0.0f));
+    const FRotator ExitRotation(0.0f, Van->GetActorRotation().Yaw, 0.0f);
+    Driver->SetActorLocation(
+        Van->GetActorLocation() - Van->GetActorForwardVector() * 265.0f
+            + Van->GetActorRightVector() * 235.0f,
+        false, nullptr, ETeleportType::TeleportPhysics);
+    Driver->SetActorRotation(ExitRotation);
     Driver->SetActorHiddenInGame(false);
     Driver->SetActorEnableCollision(true);
     Driver->SetFollowTarget(nullptr);
 
-    if (Passenger)
+    AHeistCharacter* Crew[] = { Michael, Trevor, Franklin };
+    int32 CompanionIndex = 0;
+    for (AHeistCharacter* CrewMember : Crew)
     {
-        Passenger->SetActorLocation(PassengerLocation, false, nullptr, ETeleportType::TeleportPhysics);
-        Passenger->SetActorRotation(Driver->GetActorRotation());
-        Passenger->SetActorHiddenInGame(false);
-        Passenger->SetActorEnableCollision(true);
-        Passenger->SetFollowTarget(Driver);
+        if (!CrewMember || CrewMember == Driver || !CrewMember->IsActorHiddenInGame() ||
+            (CrewMember == Franklin && !bFranklinUnlocked))
+        {
+            continue;
+        }
+
+        const float SideOffset = CompanionIndex == 0 ? -235.0f : 235.0f;
+        const float BackOffset = CompanionIndex < 2 ? 265.0f : 430.0f;
+        const FVector CompanionLocation = Van->GetActorLocation()
+            - Van->GetActorForwardVector() * BackOffset
+            + Van->GetActorRightVector() * SideOffset;
+        CrewMember->SetActorLocation(CompanionLocation, false, nullptr, ETeleportType::TeleportPhysics);
+        CrewMember->SetActorRotation(ExitRotation);
+        CrewMember->SetActorHiddenInGame(false);
+        CrewMember->SetActorEnableCollision(true);
+        CrewMember->SetFollowTarget(Driver);
+        ++CompanionIndex;
     }
 
     PC->Possess(Driver);
@@ -181,17 +237,36 @@ void ABadThefAutoGameMode::PossessRole(EHeistRole Role)
             Hero->GetPose() != EHeistPose::Grappled;
     };
 
+    AHeistCharacter* TargetHero = nullptr;
     if (Role == EHeistRole::Michael && IsAvailableHero(Michael))
     {
         PC->Possess(Michael);
-        Michael->SetFollowTarget(nullptr);
-        if (Trevor && IsAvailableHero(Trevor)) Trevor->SetFollowTarget(Michael);
+        TargetHero = Michael;
     }
     else if (Role == EHeistRole::Trevor && IsAvailableHero(Trevor))
     {
         PC->Possess(Trevor);
-        Trevor->SetFollowTarget(nullptr);
-        if (Michael && IsAvailableHero(Michael)) Michael->SetFollowTarget(Trevor);
+        TargetHero = Trevor;
+    }
+    else if (Role == EHeistRole::Franklin && bFranklinUnlocked && IsAvailableHero(Franklin))
+    {
+        PC->Possess(Franklin);
+        TargetHero = Franklin;
+    }
+
+    if (!TargetHero) return;
+
+    AHeistCharacter* Crew[] = { Michael, Trevor, Franklin };
+    for (AHeistCharacter* CrewMember : Crew)
+    {
+        if (!CrewMember || CrewMember == TargetHero) continue;
+        if (CrewMember == Franklin && !bFranklinUnlocked)
+        {
+            CrewMember->SetFollowTarget(nullptr);
+            continue;
+        }
+
+        CrewMember->SetFollowTarget(IsAvailableHero(CrewMember) ? TargetHero : nullptr);
     }
 }
 
@@ -222,6 +297,7 @@ FString ABadThefAutoGameMode::GetActiveHeroLabel() const
     {
         case EHeistRole::Michael: return TEXT("МАЙКЛ");
         case EHeistRole::Trevor: return TEXT("ТРЕВОР");
+        case EHeistRole::Franklin: return TEXT("ФРАНКЛИН");
         default: return TEXT("КОМАНДА");
     }
 }
