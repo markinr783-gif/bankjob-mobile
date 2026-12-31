@@ -150,28 +150,28 @@ void ABadThefAutoGameMode::SwitchHero()
     }
 }
 
-void ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
+bool ABadThefAutoGameMode::EnterVan(AHeistCharacter* Driver)
 {
-    EnterVehicle(Driver, Van);
+    return EnterVehicle(Driver, Van);
 }
 
-void ABadThefAutoGameMode::EnterRepoCar(AHeistCharacter* Driver)
+bool ABadThefAutoGameMode::EnterRepoCar(AHeistCharacter* Driver)
 {
-    if (!RepoCar || RepoCar->IsActorHiddenInGame()) return;
-    EnterVehicle(Driver, RepoCar);
+    if (!RepoCar || RepoCar->IsActorHiddenInGame()) return false;
+    return EnterVehicle(Driver, RepoCar);
 }
 
-void ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* Vehicle)
+bool ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* Vehicle)
 {
     if (!Driver || !Vehicle || VehicleDriver || Driver->IsActorHiddenInGame() ||
         Driver->GetPose() == EHeistPose::Down || Driver->GetPose() == EHeistPose::Bound ||
         Driver->GetPose() == EHeistPose::Grappled || (Driver == Franklin && !bFranklinUnlocked))
     {
-        return;
+        return false;
     }
 
     APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-    if (!PC) return;
+    if (!PC || PC->GetPawn() != Driver) return false;
 
     VehicleDriver = Driver;
     DrivenVehicle = Vehicle;
@@ -215,7 +215,9 @@ void ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* 
         }
         VehicleDriver = nullptr;
         DrivenVehicle = nullptr;
+        return false;
     }
+    return true;
 }
 
 void ABadThefAutoGameMode::ExitVan()
