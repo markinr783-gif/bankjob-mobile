@@ -15,6 +15,7 @@ enum class EHeistRole : uint8
 {
     Michael,
     Trevor,
+    Franklin,
     Brad,
     SecurityGuard,
     Hostage,
