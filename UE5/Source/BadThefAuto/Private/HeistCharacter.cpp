@@ -297,6 +297,13 @@ void AHeistCharacter::RebuildVisuals()
         Skin = FLinearColor(0.72f, 0.48f, 0.34f);
         Hair = FLinearColor(0.26f, 0.20f, 0.14f);
     }
+    else if (Role == EHeistRole::Franklin)
+    {
+        Shirt = FLinearColor(0.08f, 0.29f, 0.15f);
+        Pants = FLinearColor(0.075f, 0.09f, 0.11f);
+        Skin = FLinearColor(0.39f, 0.25f, 0.18f);
+        Hair = FLinearColor(0.018f, 0.018f, 0.02f);
+    }
     else if (Role == EHeistRole::Brad)
     {
         Shirt = FLinearColor(0.32f, 0.12f, 0.12f);
@@ -351,6 +358,12 @@ void AHeistCharacter::RebuildVisuals()
         AddVisualPart(TEXT("TrevorTattooL"), FVector(3, -23, 110), FVector(15, 4, 29), FLinearColor(0.25f, 0.20f, 0.17f));
         AddVisualPart(TEXT("TrevorTattooR"), FVector(3, 23, 110), FVector(15, 4, 29), FLinearColor(0.25f, 0.20f, 0.17f));
     }
+    else if (Role == EHeistRole::Franklin)
+    {
+        AddVisualPart(TEXT("FranklinCloseCut"), FVector(-3, 0, 198), FVector(27, 34, 9), Hair);
+        AddVisualPart(TEXT("FranklinJacketFront"), FVector(20, 0, 126), FVector(7, 42, 48), FLinearColor(0.045f, 0.17f, 0.09f));
+        AddVisualPart(TEXT("FranklinChain"), FVector(23, 0, 151), FVector(4, 20, 4), FLinearColor(0.78f, 0.58f, 0.18f));
+    }
     else if (Role == EHeistRole::Brad)
     {
         AddVisualPart(TEXT("BradCrewCut"), FVector(-3, 0, 199), FVector(24, 31, 8), Hair);
@@ -385,13 +398,13 @@ void AHeistCharacter::RebuildVisuals()
             FVector(13, Side * 15, 7), FVector(38, 22, 13), FLinearColor(0.025f, 0.025f, 0.03f));
     }
 
-    if (Role == EHeistRole::Michael || Role == EHeistRole::Trevor || Role == EHeistRole::Brad)
+    if (Role == EHeistRole::Michael || Role == EHeistRole::Trevor || Role == EHeistRole::Franklin || Role == EHeistRole::Brad)
     {
         MaskPart = AddVisualPart(TEXT("RobberyMask"), FVector(22, 0, 181),
             FVector(5, 28, 14), FLinearColor(0.015f, 0.018f, 0.022f));
         MaskPart->SetVisibility(bMaskVisible, true);
 
-        const bool bLongGun = Role != EHeistRole::Michael;
+        const bool bLongGun = Role == EHeistRole::Trevor || Role == EHeistRole::Brad;
         if (bLongGun)
         {
             AddVisualPart(TEXT("WeaponStock"), FVector(0, 0, 120),
