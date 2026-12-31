@@ -249,7 +249,7 @@ jobs:
           assert "DriveToDocks" in director_header and "FindDockContact" in director_header, "Third mission states are missing"
           assert "SearchDockContainer" in director_header and "MissionThreeComplete" in director_header, "Dock evidence mission completion states are missing"
           assert "DockContact" in director_header and "DockEvidenceItem" in director_header, "Dock mission actors and evidence component must be retained"
-          assert "PrepareForDrive()" in van_header and "Van->PrepareForDrive()" in game_mode, "Vehicle must clear parking inputs when re-entered"
+          assert "PrepareForDrive()" in van_header and "Vehicle->PrepareForDrive()" in game_mode, "Every entered vehicle must clear stale throttle, steering and brake inputs"
           assert "SteeringInput = 0.0f" in van_header and "bBrake = false" in van_header, "Vehicle re-entry must reset steering and parking brake"
           assert "FVector(16800.0f, 0.0f, 87.0f)" in director and "FRotator(0.0f, 180.0f, 0.0f)" in director, "Van must face the safehouse exit when the next mission starts"
           assert "EPrologueBeat::DriveToDocks" in director and "DockDistance < 650.0f" in director, "Dock arrival must be distance-gated"
