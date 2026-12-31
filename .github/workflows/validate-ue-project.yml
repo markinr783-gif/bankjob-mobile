@@ -185,6 +185,10 @@ jobs:
           assert "RepoKeysProp" in director_header and "RepoContact" in director_header and "RepoCar" in game_mode_header, "Recovery mission actors and vehicle references are missing"
           assert "FranklinContactDialogue" in director and "BeatTimer = 3.0f" in director, "Recovery contact dialogue beat is missing"
           assert "GM->EnterRepoCar(InteractingCharacter)" in director and "FranklinMissionComplete" in director, "Recovered coupe must be drivable and deliverable to the safehouse"
+          franklin_delivery = director[director.index("case EPrologueBeat::FranklinDriveToGarage:", director.index("void ABankPrologueDirector::HandleInteract")):director.index("case EPrologueBeat::FranklinMissionComplete:", director.index("void ABankPrologueDirector::HandleInteract"))]
+          assert "Role == EHeistRole::Franklin" in franklin_delivery, "Only Franklin may deliver the recovery coupe"
+          completed_delivery = director[director.index("case EPrologueBeat::FranklinMissionComplete:", director.index("void ABankPrologueDirector::HandleInteract")):director.index("case EPrologueBeat::MissionFourReady:", director.index("void ABankPrologueDirector::HandleInteract"))]
+          assert "GM->EnterRepoCar(InteractingCharacter)" in completed_delivery and "GM->EnterVan(InteractingCharacter)" in completed_delivery, "Completed recovery job must retain access to both vehicles"
           assert "RepoServiceBayRoof" in director and "RepoLiftColumnA" in director and "RepoYardSign" in director, "Recovery yard environment art is incomplete"
           assert "RepoFenceNorthWest" in director and "RepoFenceNorthEast" in director, "Recovery yard gate opening must remain traversable"
           assert "    Franklin," in character_header and "FranklinCloseCut" in character, "Franklin must have a distinct playable role and appearance"
