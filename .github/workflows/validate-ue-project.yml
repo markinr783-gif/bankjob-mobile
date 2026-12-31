@@ -183,6 +183,9 @@ jobs:
           exit_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
           assert "DrivenVehicle->GetSpeedKmh()" in exit_vehicle and "Van->GetSpeedKmh()" not in exit_vehicle, "Exiting either vehicle must check the actual driven vehicle speed"
           assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
+          assert "PC->GetPawn() != DrivenVehicle" in exit_vehicle and "PC->GetPawn() != Driver" in exit_vehicle, "Vehicle exit must validate controller ownership before and after possession"
+          assert "TArray<AHeistCharacter*> ShownCrew" in exit_vehicle and "ShownCrew.Add(CrewMember)" in exit_vehicle, "Vehicle exit must track companions for a safe rollback"
+          assert "return false" in exit_vehicle and "return true" in exit_vehicle and "VehicleDriver = nullptr" in exit_vehicle, "Vehicle exit must report success and preserve state when possession fails"
           enter_vehicle = game_mode[game_mode.index("bool ABadThefAutoGameMode::EnterVehicle"):game_mode.index("\nvoid ABadThefAutoGameMode::ExitVan")]
           assert "TArray<AHeistCharacter*> HiddenCrew" in enter_vehicle and "HiddenCrew.Add(CrewMember)" in enter_vehicle, "Vehicle entry must track only companions hidden by the current handoff"
           assert "PC->GetPawn() != Vehicle" in enter_vehicle and "VehicleDriver = nullptr" in enter_vehicle and "DrivenVehicle = nullptr" in enter_vehicle, "Failed vehicle possession must roll back vehicle state"
