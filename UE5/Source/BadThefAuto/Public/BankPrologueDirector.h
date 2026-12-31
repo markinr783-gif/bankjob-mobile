@@ -41,6 +41,13 @@ enum class EPrologueBeat : uint8
     MeetFranklin,
     FranklinIntroduction,
     FranklinMissionReady,
+    FranklinDriveToYard,
+    FranklinMeetContact,
+    FranklinContactDialogue,
+    FranklinCollectKeys,
+    FranklinTakeCar,
+    FranklinDriveToGarage,
+    FranklinMissionComplete,
     DriveToNorthline,
     NorthlineRecon,
     NorthlineReconComplete,
@@ -115,6 +122,12 @@ private:
     TObjectPtr<UStaticMeshComponent> DockEvidenceItem;
 
     UPROPERTY()
+    TObjectPtr<UStaticMeshComponent> RepoKeysProp;
+
+    UPROPERTY()
+    TObjectPtr<AHeistCharacter> RepoContact;
+
+    UPROPERTY()
     TObjectPtr<AHeistPoliceCar> PoliceCar;
 
     UPROPERTY()
@@ -131,6 +144,8 @@ private:
     bool bDockArrivalPromptShown = false;
     bool bReturnArrivalPromptShown = false;
     bool bNorthlineArrivalPromptShown = false;
+    bool bRepoYardArrivalPromptShown = false;
+    bool bRepoGarageArrivalPromptShown = false;
 
     EPrologueBeat Beat = EPrologueBeat::BradThreatensHostage;
     FString Objective;
