@@ -20,11 +20,11 @@ public:
     void SwitchHero();
     void PossessRole(EHeistRole Role);
     void UnlockFranklin();
-    void EnterVan(AHeistCharacter* Driver);
+    bool EnterVan(AHeistCharacter* Driver);
     void ExitVan();
     AHeistVanPawn* GetVan() const { return Van; }
     AHeistVanPawn* GetRepoCar() const { return RepoCar; }
-    void EnterRepoCar(AHeistCharacter* Driver);
+    bool EnterRepoCar(AHeistCharacter* Driver);
     AHeistCharacter* GetFranklin() const { return Franklin; }
     ABankPrologueDirector* GetDirector() const { return Director; }
     FString GetObjective() const;
@@ -61,6 +61,6 @@ private:
 
     bool bFranklinUnlocked = false;
 
-    void EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* Vehicle);
+    bool EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* Vehicle);
     AHeistCharacter* SpawnCharacter(EHeistRole Role, const FVector& Location);
 };
