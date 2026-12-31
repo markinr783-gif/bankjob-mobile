@@ -297,7 +297,7 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         {
             if (AHeistVanPawn* Van = GM->GetVan())
             {
-                const FVector YardTarget(13200.0f, -2920.0f, 87.0f);
+                const FVector YardTarget(14600.0f, -2400.0f, 87.0f);
                 const float Distance = FVector::Dist2D(Van->GetActorLocation(), YardTarget);
                 const float Speed = FMath::Abs(Van->GetSpeedKmh());
                 if (Distance < 1850.0f && !bRepoYardArrivalPromptShown)
@@ -494,7 +494,7 @@ FString ABankPrologueDirector::GetWaypointStatus() const
         const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
         if (!Van) return TEXT("МАРШРУТ ДО ПЛОЩАДКИ ХРАНЕНИЯ");
         return FString::Printf(TEXT("ДО ПЛОЩАДКИ: %.0f м"),
-            FVector::Dist2D(Van->GetActorLocation(), FVector(13200.0f, -2920.0f, 87.0f)) / 100.0f);
+            FVector::Dist2D(Van->GetActorLocation(), FVector(14600.0f, -2400.0f, 87.0f)) / 100.0f);
     }
 
     if (Beat == EPrologueBeat::FranklinMeetContact)
@@ -508,7 +508,7 @@ FString ABankPrologueDirector::GetWaypointStatus() const
     {
         if (!PlayerPawn) return TEXT("ЗАБЕРИ КЛЮЧИ В ОФИСЕ");
         return FString::Printf(TEXT("ДО КЛЮЧЕЙ: %.0f м"),
-            FVector::Dist2D(PlayerPawn->GetActorLocation(), FVector(12820.0f, -2860.0f, 87.0f)) / 100.0f);
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), FVector(12820.0f, -2600.0f, 87.0f)) / 100.0f);
     }
 
     if (Beat == EPrologueBeat::FranklinTakeCar)
@@ -925,7 +925,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
 
         case EPrologueBeat::FranklinCollectKeys:
         {
-            const FVector KeyTarget(12820.0f, -2860.0f, 260.0f);
+            const FVector KeyTarget(12820.0f, -2600.0f, 260.0f);
             if (IsNear(InteractingCharacter, KeyTarget, 420.0f))
             {
                 if (RepoKeysProp) RepoKeysProp->SetVisibility(false, true);
@@ -1415,21 +1415,23 @@ void ABankPrologueDirector::BuildBankInterior()
         FVector(18.0f, 250.0f, 150.0f), FLinearColor(0.12f, 0.29f, 0.36f), false);
     AddBox(TEXT("RepoOfficeDoor"), FVector(12400.0f, -3540.0f, 150.0f),
         FVector(22.0f, 115.0f, 300.0f), FLinearColor(0.08f, 0.12f, 0.15f), false);
-    AddBox(TEXT("RepoCounter"), FVector(12650.0f, -2860.0f, 115.0f),
+    AddBox(TEXT("RepoCounter"), FVector(12650.0f, -2600.0f, 115.0f),
         FVector(360.0f, 170.0f, 230.0f), FLinearColor(0.29f, 0.19f, 0.12f));
-    AddBox(TEXT("RepoCounterTop"), FVector(12650.0f, -2860.0f, 238.0f),
+    AddBox(TEXT("RepoCounterTop"), FVector(12650.0f, -2600.0f, 238.0f),
         FVector(390.0f, 190.0f, 16.0f), FLinearColor(0.54f, 0.48f, 0.38f), false);
-    RepoKeysProp = AddBox(TEXT("RepoKeyFob"), FVector(12820.0f, -2860.0f, 260.0f),
+    RepoKeysProp = AddBox(TEXT("RepoKeyFob"), FVector(12820.0f, -2600.0f, 260.0f),
         FVector(38.0f, 25.0f, 12.0f), FLinearColor(0.88f, 0.68f, 0.22f), false);
     if (RepoKeysProp) RepoKeysProp->SetVisibility(false, true);
 
-    for (int32 FenceX : {13000, 14400, 15800})
+    for (int32 FenceX : {13000, 14250, 15150, 15800})
     {
         AddBox(TEXT("RepoFencePost"), FVector(FenceX, -2020.0f, 125.0f),
             FVector(28.0f, 28.0f, 250.0f), FLinearColor(0.16f, 0.19f, 0.20f), false);
     }
-    AddBox(TEXT("RepoFenceNorth"), FVector(14400.0f, -2020.0f, 120.0f),
-        FVector(2850.0f, 16.0f, 190.0f), FLinearColor(0.30f, 0.34f, 0.35f), false);
+    AddBox(TEXT("RepoFenceNorthWest"), FVector(13650.0f, -2020.0f, 120.0f),
+        FVector(1250.0f, 16.0f, 190.0f), FLinearColor(0.30f, 0.34f, 0.35f), false);
+    AddBox(TEXT("RepoFenceNorthEast"), FVector(15475.0f, -2020.0f, 120.0f),
+        FVector(650.0f, 16.0f, 190.0f), FLinearColor(0.30f, 0.34f, 0.35f), false);
     AddBox(TEXT("RepoLiftColumnA"), FVector(13500.0f, -3510.0f, 185.0f),
         FVector(70.0f, 70.0f, 370.0f), FLinearColor(0.77f, 0.28f, 0.08f));
     AddBox(TEXT("RepoLiftColumnB"), FVector(13900.0f, -3510.0f, 185.0f),
