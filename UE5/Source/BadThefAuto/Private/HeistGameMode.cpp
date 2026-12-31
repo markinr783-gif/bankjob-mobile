@@ -182,6 +182,7 @@ void ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* 
     Driver->SetActorEnableCollision(false);
 
     AHeistCharacter* Crew[] = { Michael, Trevor, Franklin };
+    TArray<AHeistCharacter*> HiddenCrew;
     for (AHeistCharacter* CrewMember : Crew)
     {
         if (!CrewMember || CrewMember == Driver || CrewMember->IsActorHiddenInGame() ||
@@ -194,9 +195,27 @@ void ABadThefAutoGameMode::EnterVehicle(AHeistCharacter* Driver, AHeistVanPawn* 
         CrewMember->GetCharacterMovement()->StopMovementImmediately();
         CrewMember->SetActorHiddenInGame(true);
         CrewMember->SetActorEnableCollision(false);
+        HiddenCrew.Add(CrewMember);
     }
 
     PC->Possess(Vehicle);
+    if (PC->GetPawn() != Vehicle)
+    {
+        // Possession can fail if the controller or pawn changes during the handoff.
+        // Restore every character hidden by this attempt so nobody gets stranded invisible.
+        Driver->SetActorHiddenInGame(false);
+        Driver->SetActorEnableCollision(true);
+        Driver->SetFollowTarget(nullptr);
+        for (AHeistCharacter* CrewMember : HiddenCrew)
+        {
+            if (!CrewMember) continue;
+            CrewMember->SetActorHiddenInGame(false);
+            CrewMember->SetActorEnableCollision(true);
+            CrewMember->SetFollowTarget(Driver);
+        }
+        VehicleDriver = nullptr;
+        DrivenVehicle = nullptr;
+    }
 }
 
 void ABadThefAutoGameMode::ExitVan()
