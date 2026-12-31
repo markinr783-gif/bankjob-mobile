@@ -72,6 +72,8 @@ jobs:
 
           character = (root / "Source/BadThefAuto/Private/HeistCharacter.cpp").read_text()
           character_header = (root / "Source/BadThefAuto/Public/HeistCharacter.h").read_text()
+          create_map = (root / "Content/Python/CreateBankPrologueMap.py").read_text()
+          import_props = (root / "Content/Python/ImportBankProps.py").read_text()
           assert "GetWorld()->LineTraceSingleByChannel" in character and "ECC_Visibility" in character, "Player firing must perform a world hitscan trace"
           assert "FollowCamera->GetForwardVector() * 4500.0f" in character, "Weapon trace range must be bounded"
           assert "HitCharacter->GetRole() == EHeistRole::SecurityGuard" in character, "Player hitscan must not damage crew or civilians"
@@ -104,9 +106,19 @@ jobs:
           objects = [line[2:] for line in obj_lines if line.startswith("o ")]
           vertex_count = sum(line.startswith("v ") for line in obj_lines)
           face_lines = [line for line in obj_lines if line.startswith("f ")]
-          assert len(objects) >= 100, "Bank prop OBJ groups are missing"
+          assert len(objects) >= 150, "Bank and recovery-yard OBJ prop groups are missing"
           assert len(objects) == len(set(objects)), "OBJ object names must be unique"
           assert vertex_count >= 1500 and len(face_lines) >= 1500, "Bank prop OBJ geometry is incomplete"
+          recovery_assets = {
+              "RecoveryOilDrum", "RecoveryTireStack", "RecoveryToolChestBodyPart01",
+              "RecoveryYardSignFacePart01", "RecoveryPalletBasePart01",
+              "RecoveryServiceLiftBasePart01", "RecoveryFencePostLeftPart01"
+          }
+          assert recovery_assets.issubset(set(objects)), "Recovery-yard low-poly art pack is incomplete"
+          assert "runpy.run_path(IMPORT_SCRIPT)" in create_map and "ImportBankProps.py" in create_map, "Map setup must import the OBJ prop pack before cooking"
+          assert "import_asset_tasks(tasks)" in import_props and "BankPropsPack.obj" in import_props, "Recovery-yard source meshes must be imported as Unreal assets"
+          assert "RecoveryOilDrum.RecoveryOilDrum" in director and "RecoveryTireStack.RecoveryTireStack" in director, "Recovery-yard imported meshes must be referenced by gameplay code"
+          assert "AddPropMesh" in director and "RecoveryToolChestMesh" in director_header, "Imported recovery props must be attached to the game world"
           assert "mtllib BankPropsPack.mtl" in obj_lines, "OBJ material library link missing"
           active_object = None
           active_material = None
