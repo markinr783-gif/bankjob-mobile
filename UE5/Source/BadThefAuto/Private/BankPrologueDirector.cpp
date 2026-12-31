@@ -968,10 +968,16 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (Role == EHeistRole::Franklin && Car && !Car->IsActorHiddenInGame() &&
                 IsNear(InteractingCharacter, Car->GetActorLocation(), 620.0f))
             {
-                GM->EnterRepoCar(InteractingCharacter);
-                SetBeat(EPrologueBeat::FranklinDriveToGarage,
-                    TEXT("ДОСТАВЬ КУПЕ В ГАРАЖ"),
-                    TEXT("Верни автомобиль к гаражу Майкла. Следи за поворотами: купе манёвреннее фургона."));
+                if (GM->EnterRepoCar(InteractingCharacter))
+                {
+                    SetBeat(EPrologueBeat::FranklinDriveToGarage,
+                        TEXT("ДОСТАВЬ КУПЕ В ГАРАЖ"),
+                        TEXT("Верни автомобиль к гаражу Майкла. Следи за поворотами: купе манёвреннее фургона."));
+                }
+                else
+                {
+                    SetBeat(Beat, Objective, TEXT("Не удалось сесть за руль. Подойди к водительской двери и попробуй ещё раз."));
+                }
             }
             else
             {
@@ -987,7 +993,10 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (Role == EHeistRole::Franklin && Car &&
                 IsNear(InteractingCharacter, Car->GetActorLocation(), 760.0f))
             {
-                GM->EnterRepoCar(InteractingCharacter);
+                if (!GM->EnterRepoCar(InteractingCharacter))
+                {
+                    SetBeat(Beat, Objective, TEXT("Не удалось сесть в купе. Освободи место и попробуй ещё раз."));
+                }
             }
             else
             {
