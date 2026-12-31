@@ -152,7 +152,7 @@ jobs:
           assert "Health <= 0.0f" in sprint_start and "EHeistPose::Down" in sprint_start and "EHeistPose::Bound" in sprint_start and "EHeistPose::Grappled" in sprint_start, "Incapacitated characters must not start sprinting"
           downed_block = character[character.index("void AHeistCharacter::SetDowned"):character.index("\nvoid AHeistCharacter::SetBound")]
           assert "bSprinting = false" in downed_block and "MaxWalkSpeed = 360.0f" in downed_block, "Downing or reviving must clear sprint speed"
-          grapple_block = character[character.index("void AHeistCharacter::SetGrappled"):character.index("\\nUStaticMeshComponent* AHeistCharacter::AddVisualPart")]
+          grapple_block = character[character.index("void AHeistCharacter::SetGrappled"):character.index("\nUStaticMeshComponent* AHeistCharacter::AddVisualPart")]
           assert "MaxWalkSpeed = 360.0f" in grapple_block and "bSprinting = false" in grapple_block, "Grapple release must not preserve sprint speed"
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
