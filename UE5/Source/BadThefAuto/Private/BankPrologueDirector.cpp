@@ -34,9 +34,9 @@ ABankPrologueDirector::ABankPrologueDirector()
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryOilDrumAsset(TEXT("/Game/Environment/BankProps/RecoveryOilDrum.RecoveryOilDrum"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryTireStackAsset(TEXT("/Game/Environment/BankProps/RecoveryTireStack.RecoveryTireStack"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryToolChestAsset(TEXT("/Game/Environment/BankProps/RecoveryToolChestBodyPart01.RecoveryToolChestBodyPart01"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryYardSignAsset(TEXT("/Game/Environment/BankProps/RecoveryYardSignFacePart01.RecoveryYardSignFacePart01"));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryPalletAsset(TEXT("/Game/Environment/BankProps/RecoveryPalletBasePart01.RecoveryPalletBasePart01"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryToolChestAsset(TEXT("/Game/Environment/BankProps/RecoveryToolChestBody.RecoveryToolChestBody"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryYardSignAsset(TEXT("/Game/Environment/BankProps/RecoveryYardSignFace.RecoveryYardSignFace"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> RecoveryPalletAsset(TEXT("/Game/Environment/BankProps/RecoveryPalletBase.RecoveryPalletBase"));
     if (RecoveryOilDrumAsset.Succeeded()) RecoveryOilDrumMesh = RecoveryOilDrumAsset.Object;
     if (RecoveryTireStackAsset.Succeeded()) RecoveryTireStackMesh = RecoveryTireStackAsset.Object;
     if (RecoveryToolChestAsset.Succeeded()) RecoveryToolChestMesh = RecoveryToolChestAsset.Object;
