@@ -28,6 +28,8 @@ public:
     void TouchBrake() { bBrake = !bBrake; }
     void StopVehicle() { ThrottleInput = 0.0f; SteeringInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = true; bBoost = false; }
     void PrepareForDrive() { ThrottleInput = 0.0f; SteeringInput = 0.0f; SpeedCmPerSecond = 0.0f; bBrake = false; bBoost = false; }
+    void SetCompactCarStyle();
+    bool IsCompactCarStyle() const { return bCompactCarStyle; }
 
 protected:
     virtual void BeginPlay() override;
@@ -62,6 +64,7 @@ private:
     float SpeedCmPerSecond = 0.0f;
     bool bBrake = false;
     bool bBoost = false;
+    bool bCompactCarStyle = false;
 
     UStaticMeshComponent* AddVehiclePart(
         const TCHAR* Name,
