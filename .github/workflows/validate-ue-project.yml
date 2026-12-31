@@ -180,7 +180,7 @@ jobs:
           assert "Franklin" in character_header and "Franklin" in game_mode_header, "Third protagonist Franklin must be declared in gameplay headers"
           assert "SetCompactCarStyle" in van_header and "CoupeRoof" in van, "Second playable vehicle must have its own coupe appearance"
           assert "RepoCar = GetWorld()->SpawnActor<AHeistVanPawn>" in game_mode and "RepoCar->SetActorHiddenInGame(true)" in game_mode, "Recovery coupe must be staged locked at the yard"
-          exit_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
+          exit_vehicle = game_mode[game_mode.index("bool ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
           assert "DrivenVehicle->GetSpeedKmh()" in exit_vehicle and "Van->GetSpeedKmh()" not in exit_vehicle, "Exiting either vehicle must check the actual driven vehicle speed"
           assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
           assert "PC->GetPawn() != DrivenVehicle" in exit_vehicle and "PC->GetPawn() != Driver" in exit_vehicle, "Vehicle exit must validate controller ownership before and after possession"
