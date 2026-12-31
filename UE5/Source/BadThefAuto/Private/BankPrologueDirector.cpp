@@ -760,7 +760,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             {
                 SetBeat(
                     EPrologueBeat::FranklinIntroduction,
-                    TEXT("ФРАНКЛИН: ДАВНО НЕ ВИДЕЛИСЬ, МАЙКЛ"),
+                    TEXT("ФРАНКЛИН: ТЫ МАЙКЛ? Я СЛЫШАЛ, ТЕБЕ НУЖЕН ВОДИТЕЛЬ"),
                     TEXT("Майкл предлагает Франклину держаться рядом: впереди работа, в которой пригодятся три разных взгляда."));
                 BeatTimer = 4.5f;
             }
