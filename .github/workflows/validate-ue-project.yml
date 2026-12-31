@@ -169,7 +169,7 @@ jobs:
           assert "LegPartBaseTransforms" in character and "SetRelativeTransform(LegPartBaseTransforms[Index])" in character, "Character leg pose restoration missing"
           assert 'TEXT("BlockAll")' in director and "SetCollisionEnabled" in director
           assert "EHeistRole::Michael" in game_mode and "EHeistRole::Trevor" in game_mode
-          switch_block = game_mode[game_mode.index("void ABadThefAutoGameMode::SwitchHero"):game_mode.index("\nvoid ABadThefAutoGameMode::EnterVan")]
+          switch_block = game_mode[game_mode.index("void ABadThefAutoGameMode::SwitchHero"):game_mode.index("\nbool ABadThefAutoGameMode::EnterVan")]
           possess_block = game_mode[game_mode.index("void ABadThefAutoGameMode::PossessRole"):game_mode.index("\nFString ABadThefAutoGameMode::GetObjective")]
           assert "TargetHero" in switch_block and "Current == Michael" in switch_block and "Current == Trevor" in switch_block, "Hero switching must explicitly cycle only the active crew"
           assert "Current == Franklin" in switch_block and "TargetHero = Franklin" in switch_block, "Hero switching must include Franklin in the three-character cycle"
@@ -183,10 +183,14 @@ jobs:
           exit_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
           assert "DrivenVehicle->GetSpeedKmh()" in exit_vehicle and "Van->GetSpeedKmh()" not in exit_vehicle, "Exiting either vehicle must check the actual driven vehicle speed"
           assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
-          enter_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::EnterVehicle"):game_mode.index("\nvoid ABadThefAutoGameMode::ExitVan")]
+          enter_vehicle = game_mode[game_mode.index("bool ABadThefAutoGameMode::EnterVehicle"):game_mode.index("\nvoid ABadThefAutoGameMode::ExitVan")]
           assert "TArray<AHeistCharacter*> HiddenCrew" in enter_vehicle and "HiddenCrew.Add(CrewMember)" in enter_vehicle, "Vehicle entry must track only companions hidden by the current handoff"
           assert "PC->GetPawn() != Vehicle" in enter_vehicle and "VehicleDriver = nullptr" in enter_vehicle and "DrivenVehicle = nullptr" in enter_vehicle, "Failed vehicle possession must roll back vehicle state"
           assert "CrewMember->SetActorHiddenInGame(false)" in enter_vehicle and "CrewMember->SetActorEnableCollision(true)" in enter_vehicle, "Failed vehicle possession must restore companion visibility and collision"
+          assert "bool ABadThefAutoGameMode::EnterVan" in game_mode and "bool ABadThefAutoGameMode::EnterRepoCar" in game_mode, "Vehicle entry wrappers must report whether possession succeeded"
+          assert "PC->GetPawn() != Driver" in enter_vehicle and "return false" in enter_vehicle and "return true" in enter_vehicle, "Vehicle entry must only accept the currently controlled hero and report the handoff result"
+          franklin_take = director[director.index("case EPrologueBeat::FranklinTakeCar:", director.index("void ABankPrologueDirector::HandleInteract")):director.index("case EPrologueBeat::FranklinDriveToGarage:", director.index("void ABankPrologueDirector::HandleInteract"))]
+          assert "if (GM->EnterRepoCar(InteractingCharacter))" in franklin_take, "Franklin mission must advance only after successful vehicle possession"
           assert "FranklinDriveToYard" in director_header and "FranklinTakeCar" in director_header and "FranklinDriveToGarage" in director_header, "Franklin recovery mission states are incomplete"
           assert "RepoKeysProp" in director_header and "RepoContact" in director_header and "RepoCar" in game_mode_header, "Recovery mission actors and vehicle references are missing"
           assert "FranklinContactDialogue" in director and "BeatTimer = 3.0f" in director, "Recovery contact dialogue beat is missing"
