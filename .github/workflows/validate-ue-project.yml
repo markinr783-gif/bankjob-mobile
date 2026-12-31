@@ -85,6 +85,8 @@ jobs:
           assert "GetAmmoInMagazine" in character_header and "GetReserveAmmo" in character_header, "Ammo accessors are missing"
           director = (root / "Source/BadThefAuto/Private/BankPrologueDirector.cpp").read_text()
           game_mode = (root / "Source/BadThefAuto/Private/HeistGameMode.cpp").read_text()
+          game_mode_header = (root / "Source/BadThefAuto/Public/HeistGameMode.h").read_text()
+          director_header = (root / "Source/BadThefAuto/Public/BankPrologueDirector.h").read_text()
           touch = (root / "Source/BadThefAuto/Private/HeistTouchWidget.cpp").read_text()
           van = (root / "Source/BadThefAuto/Private/HeistVanPawn.cpp").read_text()
           van_header = (root / "Source/BadThefAuto/Public/HeistVanPawn.h").read_text()
