@@ -895,7 +895,7 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             if (Franklin && IsNear(InteractingCharacter, Franklin->GetActorLocation(), 560.0f))
             {
                 SetBeat(EPrologueBeat::FranklinDriveToYard,
-                    TEXT("МИССИЯ 5 — ДОБЕРИСЬ ДО ПЛОЩАДКИ ХРАНЕНИЯ"),
+                    TEXT("ПЕРВАЯ РАБОТА ФРАНКЛИНА — ДОБЕРИСЬ ДО ПЛОЩАДКИ"),
                     TEXT("Франклин знает короткий путь к машине. Подойди к фургону у гаража и отправляйся на площадку."));
                 if (GM) GM->PossessRole(EHeistRole::Franklin);
             }
@@ -984,9 +984,36 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
         {
             ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
             AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
-            if (Car && IsNear(InteractingCharacter, Car->GetActorLocation(), 760.0f))
+            if (Role == EHeistRole::Franklin && Car &&
+                IsNear(InteractingCharacter, Car->GetActorLocation(), 760.0f))
             {
                 GM->EnterRepoCar(InteractingCharacter);
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Эту машину должен доставить Франклин. Переключись на него."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinMissionComplete:
+        {
+            ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
+            AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+
+            if (Car && !Car->IsActorHiddenInGame() &&
+                IsNear(InteractingCharacter, Car->GetActorLocation(), 760.0f))
+            {
+                GM->EnterRepoCar(InteractingCharacter);
+            }
+            else if (Van && IsNear(InteractingCharacter, Van->GetActorLocation(), 760.0f))
+            {
+                GM->EnterVan(InteractingCharacter);
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Купе стоит в гараже, фургон — на площадке. Подойди к одному из автомобилей."));
             }
             break;
         }
