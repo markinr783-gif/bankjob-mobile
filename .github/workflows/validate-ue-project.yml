@@ -175,7 +175,6 @@ jobs:
           assert "Current == Franklin" in switch_block and "TargetHero = Franklin" in switch_block, "Hero switching must include Franklin in the three-character cycle"
           assert "TargetHero != Franklin || bFranklinUnlocked" in switch_block, "Hero switching must not select Franklin before his story unlock"
           assert "for (int32 Attempt = 0; Attempt < 3; ++Attempt)" in switch_block, "Hero switching must safely skip unavailable protagonists"
-          assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
           assert "IsActorHiddenInGame" in switch_block and "EHeistPose::Down" in switch_block and "EHeistPose::Bound" in switch_block and "EHeistPose::Grappled" in switch_block, "Switching must reject unavailable or incapacitated heroes"
           assert "IsAvailableHero" in possess_block and "PC->Possess(Michael)" in possess_block and "PC->Possess(Trevor)" in possess_block, "Possession must validate hero availability before changing control"
           assert "Franklin" in character_header and "Franklin" in game_mode_header, "Third protagonist Franklin must be declared in gameplay headers"
@@ -183,6 +182,7 @@ jobs:
           assert "RepoCar = GetWorld()->SpawnActor<AHeistVanPawn>" in game_mode and "RepoCar->SetActorHiddenInGame(true)" in game_mode, "Recovery coupe must be staged locked at the yard"
           exit_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::ExitVan"):game_mode.index("\nvoid ABadThefAutoGameMode::PossessRole")]
           assert "DrivenVehicle->GetSpeedKmh()" in exit_vehicle and "Van->GetSpeedKmh()" not in exit_vehicle, "Exiting either vehicle must check the actual driven vehicle speed"
+          assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
           enter_vehicle = game_mode[game_mode.index("void ABadThefAutoGameMode::EnterVehicle"):game_mode.index("\nvoid ABadThefAutoGameMode::ExitVan")]
           assert "TArray<AHeistCharacter*> HiddenCrew" in enter_vehicle and "HiddenCrew.Add(CrewMember)" in enter_vehicle, "Vehicle entry must track only companions hidden by the current handoff"
           assert "PC->GetPawn() != Vehicle" in enter_vehicle and "VehicleDriver = nullptr" in enter_vehicle and "DrivenVehicle = nullptr" in enter_vehicle, "Failed vehicle possession must roll back vehicle state"
