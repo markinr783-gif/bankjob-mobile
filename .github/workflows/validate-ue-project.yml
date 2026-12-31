@@ -296,7 +296,7 @@ jobs:
           assert "Gamepad_LeftX" in input_ini and "Gamepad_RightX" in input_ini
           assert "TargetSDKVersion=36" in engine_ini
           assert "GameDefaultMap=/Game/Maps/BankPrologue" in engine_ini, "Native bank map is not the game default"
-          assert "FMath::Abs(Van->GetSpeedKmh()) > 8.0f" in game_mode, "Van exit must block unsafe reverse speed too"
+          assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in game_mode, "Exiting a van or coupe must block unsafe forward and reverse speed"
           assert "BuildCookRun" in build_android and "-platform=Android" in build_android and "-cookflavor=ASTC" in build_android
           assert "BuildCookRun" in build_android_sh and "-platform=Android" in build_android_sh and "-cookflavor=ASTC" in build_android_sh
           assert "BankPrologue.umap" in build_android and "CreateBankPrologueMap.py" in build_android, "Windows Android packaging must reject a missing default map"
