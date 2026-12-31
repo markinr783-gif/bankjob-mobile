@@ -126,6 +126,54 @@ UStaticMeshComponent* AHeistVanPawn::AddVehiclePart(
     return Part;
 }
 
+void AHeistVanPawn::SetCompactCarStyle()
+{
+    if (bCompactCarStyle) return;
+    bCompactCarStyle = true;
+    if (CollisionBody) CollisionBody->SetBoxExtent(FVector(195.0f, 96.0f, 52.0f));
+
+    for (UStaticMeshComponent* Part : VehicleParts)
+    {
+        if (Part) Part->SetVisibility(false, true);
+    }
+
+    if (VehicleBody)
+    {
+        VehicleBody->SetRelativeLocation(FVector(0.0f, 0.0f, 34.0f));
+        VehicleBody->SetRelativeScale3D(FVector(3.8f, 1.86f, 0.68f));
+        UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(BaseShapeMaterial, this);
+        if (Paint)
+        {
+            Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.055f, 0.16f, 0.31f));
+            VehicleBody->SetMaterial(0, Paint);
+        }
+    }
+
+    AddVehiclePart(TEXT("CoupeHood"), FVector(125.0f, 0.0f, 56.0f), FVector(125.0f, 176.0f, 22.0f), FLinearColor(0.055f, 0.16f, 0.31f));
+    AddVehiclePart(TEXT("CoupeCabin"), FVector(-12.0f, 0.0f, 92.0f), FVector(190.0f, 150.0f, 70.0f), FLinearColor(0.075f, 0.19f, 0.34f));
+    AddVehiclePart(TEXT("CoupeWindshield"), FVector(62.0f, 0.0f, 112.0f), FVector(8.0f, 138.0f, 48.0f), FLinearColor(0.12f, 0.27f, 0.34f));
+    AddVehiclePart(TEXT("CoupeRearGlass"), FVector(-102.0f, 0.0f, 112.0f), FVector(8.0f, 132.0f, 43.0f), FLinearColor(0.12f, 0.27f, 0.34f));
+    AddVehiclePart(TEXT("CoupeRoof"), FVector(-12.0f, 0.0f, 131.0f), FVector(118.0f, 128.0f, 12.0f), FLinearColor(0.045f, 0.13f, 0.25f));
+
+    for (int32 Side : {-1, 1})
+    {
+        for (int32 Axle : {-1, 1})
+        {
+            AddVehiclePart(Axle > 0
+                    ? (Side < 0 ? TEXT("CoupeFrontWheelL") : TEXT("CoupeFrontWheelR"))
+                    : (Side < 0 ? TEXT("CoupeRearWheelL") : TEXT("CoupeRearWheelR")),
+                FVector(Axle * 125.0f, Side * 96.0f, -12.0f), FVector(66.0f, 34.0f, 66.0f),
+                FLinearColor(0.018f, 0.02f, 0.025f), true, FRotator(90.0f, 0.0f, 0.0f));
+        }
+        AddVehiclePart(Side < 0 ? TEXT("CoupeHeadlampL") : TEXT("CoupeHeadlampR"),
+            FVector(188.0f, Side * 57.0f, 46.0f), FVector(9.0f, 42.0f, 18.0f), FLinearColor(0.92f, 0.84f, 0.62f));
+        AddVehiclePart(Side < 0 ? TEXT("CoupeTailLampL") : TEXT("CoupeTailLampR"),
+            FVector(-188.0f, Side * 57.0f, 46.0f), FVector(9.0f, 42.0f, 18.0f), FLinearColor(0.62f, 0.045f, 0.035f));
+    }
+    AddVehiclePart(TEXT("CoupeFrontBumper"), FVector(198.0f, 0.0f, 20.0f), FVector(14.0f, 190.0f, 20.0f), FLinearColor(0.12f, 0.13f, 0.15f));
+    AddVehiclePart(TEXT("CoupeRearBumper"), FVector(-198.0f, 0.0f, 20.0f), FVector(14.0f, 190.0f, 20.0f), FLinearColor(0.12f, 0.13f, 0.15f));
+}
+
 void AHeistVanPawn::Tick(float DeltaSeconds)
 {
     // Clamp frame spikes so touch input cannot move the van through collision geometry.
