@@ -291,6 +291,66 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         return;
     }
 
+    if (Beat == EPrologueBeat::FranklinDriveToYard)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Van = GM->GetVan())
+            {
+                const FVector YardTarget(13200.0f, -2920.0f, 87.0f);
+                const float Distance = FVector::Dist2D(Van->GetActorLocation(), YardTarget);
+                const float Speed = FMath::Abs(Van->GetSpeedKmh());
+                if (Distance < 1850.0f && !bRepoYardArrivalPromptShown)
+                {
+                    bRepoYardArrivalPromptShown = true;
+                    SetBeat(EPrologueBeat::FranklinDriveToYard,
+                        TEXT("ПЛОЩАДКА ВПЕРЕДИ — ЗАЕЗЖАЙ ВО ДВОР"),
+                        TEXT("Сбавь скорость и остановись возле офиса хранения. Не въезжай в сервисный бокс."));
+                }
+                if (Distance < 620.0f && Speed <= 12.0f)
+                {
+                    Van->StopVehicle();
+                    GM->ExitVan();
+                    RepoContact = SpawnPerson(EHeistRole::BankEmployee, FVector(12820.0f, -2470.0f, 87.0f));
+                    if (RepoContact) RepoContact->SetActorRotation(FRotator(0.0f, -90.0f, 0.0f));
+                    SetBeat(EPrologueBeat::FranklinMeetContact,
+                        TEXT("НАЙДИ КОНТАКТ У ОФИСА"),
+                        TEXT("Контакт ждёт у стойки снаружи офиса. Подойди и поговори с ним."));
+                }
+            }
+        }
+        return;
+    }
+
+    if (Beat == EPrologueBeat::FranklinDriveToGarage)
+    {
+        if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+        {
+            if (AHeistVanPawn* Car = GM->GetRepoCar())
+            {
+                const FVector GarageTarget(18000.0f, 0.0f, 87.0f);
+                const float Distance = FVector::Dist2D(Car->GetActorLocation(), GarageTarget);
+                const float Speed = FMath::Abs(Car->GetSpeedKmh());
+                if (Distance < 1900.0f && !bRepoGarageArrivalPromptShown)
+                {
+                    bRepoGarageArrivalPromptShown = true;
+                    SetBeat(EPrologueBeat::FranklinDriveToGarage,
+                        TEXT("ГАРАЖ ВПЕРЕДИ — ПРИПАРКУЙ КУПЕ"),
+                        TEXT("Заедь в гараж и полностью останови автомобиль в отмеченной зоне."));
+                }
+                if (Distance < 620.0f && Speed <= 12.0f)
+                {
+                    Car->StopVehicle();
+                    GM->ExitVan();
+                    SetBeat(EPrologueBeat::FranklinMissionComplete,
+                        TEXT("РАБОТА ЗАВЕРШЕНА — КУПЕ ДОСТАВЛЕНО"),
+                        TEXT("Майкл встретит тебя в гараже. Франклин доказал, что ему можно доверить дело."));
+                }
+            }
+        }
+        return;
+    }
+
     if (Beat == EPrologueBeat::ReturnToSafehouse)
     {
         if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
@@ -374,8 +434,15 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         case EPrologueBeat::FranklinIntroduction:
             SetBeat(
                 EPrologueBeat::FranklinMissionReady,
-                TEXT("ФРАНКЛИН ДОСТУПЕН — ТРИ ГЕРОЯ В ОДНОЙ КАМПАНИИ"),
-                TEXT("Теперь можно переключаться между Майклом, Тревором и Франклином. У каждого героя будет собственная роль в истории."));
+                TEXT("ФРАНКЛИН — ПЕРВАЯ РАБОТА В ЛОС-САНТОСЕ"),
+                TEXT("Франклин предлагает вернуть автомобиль с площадки хранения. Подойди к нему и согласись на работу."));
+            break;
+
+        case EPrologueBeat::FranklinContactDialogue:
+            SetBeat(
+                EPrologueBeat::FranklinCollectKeys,
+                TEXT("ЗАБЕРИ КЛЮЧИ ОТ КУПЕ"),
+                TEXT("Контакт оставил брелок на стойке офиса. Забери его, затем осмотри машину у подъёмника."));
             break;
 
         case EPrologueBeat::DockContactDialogue:
@@ -395,8 +462,8 @@ void ABankPrologueDirector::Tick(float DeltaSeconds)
         case EPrologueBeat::PhoneAnalysisDialogue:
             SetBeat(
                 EPrologueBeat::MissionFourReady,
-                TEXT("НОВАЯ ЗАЦЕПКА — НАЙТИ АВТОПАРК NORTHLINE"),
-                TEXT("На записи упоминается грузовой автопарк Northline. Команда должна выяснить, кто из его сотрудников связан с утечкой."));
+                TEXT("ВЕРНИСЬ К МАЙКЛУ — ОБСУДИТЕ СЛЕДУЮЩУЮ РАБОТУ"),
+                TEXT("Запись подтверждает, что за утечкой стоит кто-то из старого окружения. Майкл хочет подключить Франклина к поискам."));
             break;
 
         default:
@@ -421,6 +488,44 @@ FString ABankPrologueDirector::GetWaypointStatus() const
 
     const APlayerController* PC = GM ? UGameplayStatics::GetPlayerController(GM, 0) : nullptr;
     const APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+
+    if (Beat == EPrologueBeat::FranklinDriveToYard)
+    {
+        const AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+        if (!Van) return TEXT("МАРШРУТ ДО ПЛОЩАДКИ ХРАНЕНИЯ");
+        return FString::Printf(TEXT("ДО ПЛОЩАДКИ: %.0f м"),
+            FVector::Dist2D(Van->GetActorLocation(), FVector(13200.0f, -2920.0f, 87.0f)) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FranklinMeetContact)
+    {
+        if (!PlayerPawn || !RepoContact) return TEXT("НАЙДИ КОНТАКТ У ОФИСА");
+        return FString::Printf(TEXT("ДО КОНТАКТА: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), RepoContact->GetActorLocation()) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FranklinCollectKeys)
+    {
+        if (!PlayerPawn) return TEXT("ЗАБЕРИ КЛЮЧИ В ОФИСЕ");
+        return FString::Printf(TEXT("ДО КЛЮЧЕЙ: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), FVector(12820.0f, -2860.0f, 87.0f)) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FranklinTakeCar)
+    {
+        const AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
+        if (!PlayerPawn || !Car) return TEXT("ЗАБЕРИ КУПЕ У ПОДЪЁМНИКА");
+        return FString::Printf(TEXT("ДО КУПЕ: %.0f м"),
+            FVector::Dist2D(PlayerPawn->GetActorLocation(), Car->GetActorLocation()) / 100.0f);
+    }
+
+    if (Beat == EPrologueBeat::FranklinDriveToGarage)
+    {
+        const AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
+        if (!Car) return TEXT("МАРШРУТ ДО ГАРАЖА");
+        return FString::Printf(TEXT("ДО ГАРАЖА: %.0f м"),
+            FVector::Dist2D(Car->GetActorLocation(), FVector(18000.0f, 0.0f, 87.0f)) / 100.0f);
+    }
 
     if (Beat == EPrologueBeat::MeetFranklin)
     {
@@ -767,6 +872,109 @@ void ABankPrologueDirector::HandleInteract(AHeistCharacter* InteractingCharacter
             else
             {
                 SetBeat(Beat, Objective, TEXT("Франклин стоит у выезда из гаража. Подойди к нему и нажми E."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinMissionReady:
+        {
+            ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistCharacter* Franklin = GM ? GM->GetFranklin() : nullptr;
+            if (Franklin && IsNear(InteractingCharacter, Franklin->GetActorLocation(), 560.0f))
+            {
+                SetBeat(EPrologueBeat::FranklinDriveToYard,
+                    TEXT("МИССИЯ 5 — ДОБЕРИСЬ ДО ПЛОЩАДКИ ХРАНЕНИЯ"),
+                    TEXT("Франклин знает короткий путь к машине. Подойди к фургону у гаража и отправляйся на площадку."));
+                if (GM) GM->PossessRole(EHeistRole::Franklin);
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Франклин ждёт у выезда из гаража. Подойди к нему."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinDriveToYard:
+        {
+            ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistVanPawn* Van = GM ? GM->GetVan() : nullptr;
+            if (Van && IsNear(InteractingCharacter, Van->GetActorLocation(), 760.0f))
+            {
+                GM->EnterVan(InteractingCharacter);
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Фургон стоит у гаража. Подойди к водительской двери и нажми E."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinMeetContact:
+            if (RepoContact && IsNear(InteractingCharacter, RepoContact->GetActorLocation(), 480.0f))
+            {
+                SetBeat(EPrologueBeat::FranklinContactDialogue,
+                    TEXT("КОНТАКТ: МАШИНА ГОТОВА, НО КЛЮЧИ У МЕНЯ"),
+                    TEXT("Он проверяет документы и просит забрать брелок со стойки офиса."));
+                BeatTimer = 3.0f;
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Контакт стоит возле офиса, рядом с площадкой. Подойди ближе."));
+            }
+            break;
+
+        case EPrologueBeat::FranklinCollectKeys:
+        {
+            const FVector KeyTarget(12820.0f, -2860.0f, 260.0f);
+            if (IsNear(InteractingCharacter, KeyTarget, 420.0f))
+            {
+                if (RepoKeysProp) RepoKeysProp->SetVisibility(false, true);
+                if (ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode()))
+                {
+                    if (AHeistVanPawn* Car = GM->GetRepoCar())
+                    {
+                        Car->SetActorHiddenInGame(false);
+                        Car->SetActorEnableCollision(true);
+                        Car->PrepareForDrive();
+                    }
+                }
+                SetBeat(EPrologueBeat::FranklinTakeCar,
+                    TEXT("ЗАБЕРИ КУПЕ У ПОДЪЁМНИКА"),
+                    TEXT("Автомобиль открыт. Подойди к водительской двери и нажми E."));
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Брелок лежит на стойке возле окна офиса."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinTakeCar:
+        {
+            ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
+            if (Role == EHeistRole::Franklin && Car && !Car->IsActorHiddenInGame() &&
+                IsNear(InteractingCharacter, Car->GetActorLocation(), 620.0f))
+            {
+                GM->EnterRepoCar(InteractingCharacter);
+                SetBeat(EPrologueBeat::FranklinDriveToGarage,
+                    TEXT("ДОСТАВЬ КУПЕ В ГАРАЖ"),
+                    TEXT("Верни автомобиль к гаражу Майкла. Следи за поворотами: купе манёвреннее фургона."));
+            }
+            else
+            {
+                SetBeat(Beat, Objective, TEXT("Управлять машиной должен Франклин. Подойди к купе и нажми E."));
+            }
+            break;
+        }
+
+        case EPrologueBeat::FranklinDriveToGarage:
+        {
+            ABadThefAutoGameMode* GM = Cast<ABadThefAutoGameMode>(GetWorld()->GetAuthGameMode());
+            AHeistVanPawn* Car = GM ? GM->GetRepoCar() : nullptr;
+            if (Car && IsNear(InteractingCharacter, Car->GetActorLocation(), 760.0f))
+            {
+                GM->EnterRepoCar(InteractingCharacter);
             }
             break;
         }
@@ -1190,6 +1398,59 @@ void ABankPrologueDirector::BuildBankInterior()
         FVector(24.0f, 24.0f, 520.0f), FLinearColor(0.13f, 0.15f, 0.17f), false);
     AddBox(TEXT("DockYardLampHead"), FVector(10900.0f, 4100.0f, 525.0f),
         FVector(130.0f, 90.0f, 30.0f), FLinearColor(0.85f, 0.72f, 0.45f), false);
+    // Franklin's first city job: a small recovery yard with a service bay and a marked coupe slot.
+    AddBox(TEXT("RepoLotAsphalt"), FVector(13700.0f, -2920.0f, -5.0f),
+        FVector(3000.0f, 1850.0f, 18.0f), FLinearColor(0.12f, 0.14f, 0.15f), false);
+    AddBox(TEXT("RepoLotAccessLane"), FVector(14600.0f, -1880.0f, -5.0f),
+        FVector(1050.0f, 2200.0f, 18.0f), FLinearColor(0.10f, 0.12f, 0.13f), false);
+    AddBox(TEXT("RepoServiceBayWall"), FVector(13700.0f, -3890.0f, 370.0f),
+        FVector(2500.0f, 120.0f, 740.0f), FLinearColor(0.22f, 0.26f, 0.28f));
+    AddBox(TEXT("RepoServiceBayRoof"), FVector(13700.0f, -3260.0f, 770.0f),
+        FVector(2500.0f, 1200.0f, 90.0f), FLinearColor(0.12f, 0.15f, 0.18f));
+    AddBox(TEXT("RepoOfficeFront"), FVector(12450.0f, -3280.0f, 220.0f),
+        FVector(110.0f, 900.0f, 440.0f), FLinearColor(0.25f, 0.28f, 0.29f));
+    AddBox(TEXT("RepoOfficeSide"), FVector(12820.0f, -2850.0f, 220.0f),
+        FVector(850.0f, 110.0f, 440.0f), FLinearColor(0.25f, 0.28f, 0.29f));
+    AddBox(TEXT("RepoOfficeWindow"), FVector(12400.0f, -3060.0f, 280.0f),
+        FVector(18.0f, 250.0f, 150.0f), FLinearColor(0.12f, 0.29f, 0.36f), false);
+    AddBox(TEXT("RepoOfficeDoor"), FVector(12400.0f, -3540.0f, 150.0f),
+        FVector(22.0f, 115.0f, 300.0f), FLinearColor(0.08f, 0.12f, 0.15f), false);
+    AddBox(TEXT("RepoCounter"), FVector(12650.0f, -2860.0f, 115.0f),
+        FVector(360.0f, 170.0f, 230.0f), FLinearColor(0.29f, 0.19f, 0.12f));
+    AddBox(TEXT("RepoCounterTop"), FVector(12650.0f, -2860.0f, 238.0f),
+        FVector(390.0f, 190.0f, 16.0f), FLinearColor(0.54f, 0.48f, 0.38f), false);
+    RepoKeysProp = AddBox(TEXT("RepoKeyFob"), FVector(12820.0f, -2860.0f, 260.0f),
+        FVector(38.0f, 25.0f, 12.0f), FLinearColor(0.88f, 0.68f, 0.22f), false);
+    if (RepoKeysProp) RepoKeysProp->SetVisibility(false, true);
+
+    for (int32 FenceX : {13000, 14400, 15800})
+    {
+        AddBox(TEXT("RepoFencePost"), FVector(FenceX, -2020.0f, 125.0f),
+            FVector(28.0f, 28.0f, 250.0f), FLinearColor(0.16f, 0.19f, 0.20f), false);
+    }
+    AddBox(TEXT("RepoFenceNorth"), FVector(14400.0f, -2020.0f, 120.0f),
+        FVector(2850.0f, 16.0f, 190.0f), FLinearColor(0.30f, 0.34f, 0.35f), false);
+    AddBox(TEXT("RepoLiftColumnA"), FVector(13500.0f, -3510.0f, 185.0f),
+        FVector(70.0f, 70.0f, 370.0f), FLinearColor(0.77f, 0.28f, 0.08f));
+    AddBox(TEXT("RepoLiftColumnB"), FVector(13900.0f, -3510.0f, 185.0f),
+        FVector(70.0f, 70.0f, 370.0f), FLinearColor(0.77f, 0.28f, 0.08f));
+    AddBox(TEXT("RepoLiftArm"), FVector(13700.0f, -3510.0f, 210.0f),
+        FVector(500.0f, 90.0f, 24.0f), FLinearColor(0.78f, 0.31f, 0.08f), false);
+
+    for (int32 Drum = 0; Drum < 3; ++Drum)
+    {
+        AddBox(TEXT("RepoOilDrum"), FVector(15100.0f + Drum * 155.0f, -3650.0f, 78.0f),
+            FVector(95.0f, 95.0f, 156.0f), Drum == 1
+                ? FLinearColor(0.54f, 0.14f, 0.09f)
+                : FLinearColor(0.18f, 0.27f, 0.30f));
+    }
+    AddBox(TEXT("RepoYardSign"), FVector(14750.0f, -2040.0f, 360.0f),
+        FVector(700.0f, 34.0f, 150.0f), FLinearColor(0.13f, 0.20f, 0.26f), false);
+    AddBox(TEXT("RepoYardSignStripe"), FVector(14750.0f, -2060.0f, 360.0f),
+        FVector(520.0f, 8.0f, 14.0f), FLinearColor(0.86f, 0.62f, 0.23f), false);
+    AddBox(TEXT("RepoCoupeParkingMarker"), FVector(14100.0f, -2920.0f, 8.0f),
+        FVector(620.0f, 18.0f, 8.0f), FLinearColor(0.87f, 0.68f, 0.24f), false);
+
 
     AddBox(TEXT("LeftWall"), FVector(-1400, 0, 300), FVector(80, 3600, 600), FLinearColor(0.31f, 0.32f, 0.33f));
     // Split the east wall around the rear exit.
