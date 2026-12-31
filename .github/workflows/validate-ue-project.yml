@@ -110,9 +110,9 @@ jobs:
           assert len(objects) == len(set(objects)), "OBJ object names must be unique"
           assert vertex_count >= 1500 and len(face_lines) >= 1500, "Bank prop OBJ geometry is incomplete"
           recovery_assets = {
-              "RecoveryOilDrum", "RecoveryTireStack", "RecoveryToolChestBodyPart01",
-              "RecoveryYardSignFacePart01", "RecoveryPalletBasePart01",
-              "RecoveryServiceLiftBasePart01", "RecoveryFencePostLeftPart01"
+              "RecoveryOilDrum", "RecoveryTireStack", "RecoveryToolChestBody",
+              "RecoveryYardSignFace", "RecoveryPalletBase",
+              "RecoveryServiceLiftBase", "RecoveryFencePostLeftPart01"
           }
           assert recovery_assets.issubset(set(objects)), "Recovery-yard low-poly art pack is incomplete"
           assert "runpy.run_path(IMPORT_SCRIPT)" in create_map and "ImportBankProps.py" in create_map, "Map setup must import the OBJ prop pack before cooking"
