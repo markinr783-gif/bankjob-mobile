@@ -21,7 +21,7 @@ public:
     void PossessRole(EHeistRole Role);
     void UnlockFranklin();
     bool EnterVan(AHeistCharacter* Driver);
-    void ExitVan();
+    bool ExitVan();
     AHeistVanPawn* GetVan() const { return Van; }
     AHeistVanPawn* GetRepoCar() const { return RepoCar; }
     bool EnterRepoCar(AHeistCharacter* Driver);
