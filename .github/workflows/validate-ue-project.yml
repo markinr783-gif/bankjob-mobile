@@ -52,8 +52,6 @@ jobs:
               "Source/BadThefAuto/Public/HeistVanPawn.h",
               "Source/BadThefAuto/Private/HeistPoliceCar.cpp",
               "Source/BadThefAuto/Public/HeistPoliceCar.h",
-              "Source/BadThefAuto/Private/HeistPoliceCar.cpp",
-              "Source/BadThefAuto/Public/HeistPoliceCar.h",
               "Source/BadThefAuto/Public/HeistCharacter.h",
               "Source/BadThefAuto/Public/BankPrologueDirector.h",
               "Source/BadThefAuto/Public/HeistGameMode.h",
@@ -174,6 +172,10 @@ jobs:
           switch_block = game_mode[game_mode.index("void ABadThefAutoGameMode::SwitchHero"):game_mode.index("\nvoid ABadThefAutoGameMode::EnterVan")]
           possess_block = game_mode[game_mode.index("void ABadThefAutoGameMode::PossessRole"):game_mode.index("\nFString ABadThefAutoGameMode::GetObjective")]
           assert "TargetHero" in switch_block and "Current == Michael" in switch_block and "Current == Trevor" in switch_block, "Hero switching must explicitly cycle only the active crew"
+          assert "Current == Franklin" in switch_block and "TargetHero = Franklin" in switch_block, "Hero switching must include Franklin in the three-character cycle"
+          assert "TargetHero != Franklin || bFranklinUnlocked" in switch_block, "Hero switching must not select Franklin before his story unlock"
+          assert "for (int32 Attempt = 0; Attempt < 3; ++Attempt)" in switch_block, "Hero switching must safely skip unavailable protagonists"
+          assert "FMath::Abs(DrivenVehicle->GetSpeedKmh()) > 8.0f" in exit_vehicle, "Vehicle exit must reject high speed in either direction"
           assert "IsActorHiddenInGame" in switch_block and "EHeistPose::Down" in switch_block and "EHeistPose::Bound" in switch_block and "EHeistPose::Grappled" in switch_block, "Switching must reject unavailable or incapacitated heroes"
           assert "IsAvailableHero" in possess_block and "PC->Possess(Michael)" in possess_block and "PC->Possess(Trevor)" in possess_block, "Possession must validate hero availability before changing control"
           assert "Franklin" in character_header and "Franklin" in game_mode_header, "Third protagonist Franklin must be declared in gameplay headers"
